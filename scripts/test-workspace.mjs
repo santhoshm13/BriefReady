@@ -3,13 +3,14 @@ import { chromium } from "playwright-core";
 import { bakeryCandidates, bakeryRequest } from "../tests/fixtures/bakery.ts";
 import { verifyFindings } from "../lib/workspace/verify.ts";
 import { buildReview } from "../lib/rules/index.ts";
+import { validateMatches } from "../lib/workspace/reply.ts";
 
 const url = process.env.BRIEFREADY_URL || "http://localhost:3000";
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
 try {
-  for (const width of [1366, 390]) {
+  for (const width of [1366, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(12000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     let calls = 0;
@@ -36,6 +37,17 @@ try {
     await click("Clear");
     await click("Bakery site");
     await input.fill(bakeryRequest.text);
+    let release;
+    const paused = new Promise(resolve => { release = resolve; });
+    await page.route("**/api/analyze", async route => {
+      await paused;
+      await route.abort().catch(()=>{});
+    }, {times:1});
+    await click("Analyze request");
+    await click("Cancel analysis");
+    release();
+    await page.getByText(/Analysis cancelled/).waitFor();
+    assert.equal(await input.inputValue(), bakeryRequest.text);
     await click("Analyze request");
     await page.getByText("Temporary outage").waitFor();
     assert.equal(await input.inputValue(), bakeryRequest.text);
@@ -48,6 +60,15 @@ try {
     assert.equal(await page.locator("mark").textContent(),"bakery website");
     await page.locator(".filter1").click();
     assert.equal(await page.locator(".auditRow").count(),4);
+    await click("Clear highlight");
+    assert.equal(await page.locator("mark").count(),0);
+    await page.getByLabel("Audit topic").selectOption("features");
+    await page.getByLabel("Search audit").fill("payments");
+    assert.equal(await page.locator(".auditRow").count(),1);
+    await page.getByLabel("Search audit").fill("unknown claim");
+    await page.getByText("No findings match these filters.").waitFor();
+    await click("Reset filters");
+    assert.equal(await page.locator(".auditRow").count(),5);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     await click("Review");
     await page.locator("#group-excluded .quote").click();
@@ -58,10 +79,19 @@ try {
     await click("Confirm detail");
     const area = page.getByRole("button", { name: "Answer Where should customers be able to receive orders?" });
     await area.waitFor();
+    await area.click();
+    await page.locator("#answer").fill("Within 5 km");
+    await click("Confirm detail");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole("button", { name: /Edit Fulfilment method.*Both/ }).click();
     await page.locator("#answer").fill("Pickup only");
     await click("Confirm detail");
+    await click("Undo last change");
+    await page.locator(".finding strong").filter({hasText:"Within 5 km"}).waitFor();
+    await page.getByRole("button", { name: /Edit Fulfilment method.*Both/ }).click();
+    await page.locator("#answer").fill("Pickup only");
+    await click("Confirm detail");
+    assert.doesNotMatch(await page.locator(".review").innerText(),/Within 5 km/);
     await area.waitFor({state:"detached"});
     await click("Resolve Timeline");
     await click("Doesn’t apply");
@@ -78,6 +108,53 @@ try {
     assert.match(await page.getByLabel("Copy text").inputValue(), /- \[ \] .*Pickup only/);
     await click("Close");
     await click("Questions");
+    let replies = 0;
+    await page.route("**/api/reply", route => {
+      const {reply,targets} = route.request().postDataJSON();
+      if (++replies === 1) return route.fulfill({status:503,json:{error:{message:"Retry reply"}}});
+      const suggestions = validateMatches(reply,targets,[
+        {id:"budget",quote:"₹25,000",kind:"answer"},
+        {id:"content",quote:"We supply photos",kind:"answer"},
+        {id:"pay",quote:"Add online payments",kind:"answer"},
+      ]);
+      return route.fulfill({json:{suggestions}});
+    });
+    await click("Review client reply");
+    const replyText = "₹25,000. We supply photos. Add online payments.";
+    await page.locator("#reply").fill(replyText);
+    let resume;
+    const waiting = new Promise(resolve=>{resume=resolve;});
+    await page.route("**/api/reply",async route=>{
+      await waiting;
+      await route.abort().catch(()=>{});
+    },{times:1});
+    await click("Match answers");
+    await click("Cancel matching");
+    resume();
+    assert.equal(await page.locator("#reply").inputValue(),replyText);
+    await click("Match answers");
+    await page.getByText("Retry reply").waitFor();
+    assert.equal(await page.locator("#reply").inputValue(),replyText);
+    await click("Match answers");
+    await page.locator(".replyRow").first().waitFor();
+    assert.equal(await page.locator(".replyRow .primary").count(),2);
+    await page.locator(".replyRow").nth(1).getByText("Reject").click();
+    await click("Approve");
+    await page.getByText("Approved",{exact:true}).waitFor();
+    assert.ok(await page.locator("dialog.reply").evaluate(el => el.scrollWidth <= el.clientWidth));
+    await click("Done");
+    await page.reload();
+    await page.locator(".finding strong").filter({hasText:"₹25,000"}).waitFor();
+    await click("Audit");
+    await page.locator(".decisionLog summary").click();
+    assert.match(await page.locator(".decisionLog").innerText(),/₹25,000/);
+    assert.doesNotMatch(await page.locator(".decisionLog").innerText(),/We supply photos/);
+    await click("Questions");
+    assert.match(await page.locator(".review").innerText(), /Who will supply/);
+    assert.doesNotMatch(await page.locator(".review").innerText(), /What budget/);
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }),
+    );
     await page.getByLabel("Question format").selectOption("email");
     await click("Copy questions");
     assert.match(await page.getByLabel("Copy text").inputValue(), /^Subject:/);
@@ -98,6 +175,11 @@ try {
     await page.reload();
     await page.locator("textarea[aria-label='Client message']:enabled").waitFor();
     assert.equal(await input.inputValue(), "");
+    await page.evaluate(() => localStorage.setItem("briefready.draft.v1",
+      JSON.stringify({text:"Recover this request",source:"",result:{findings:null}})));
+    await page.reload();
+    await page.getByText(/Recovered your message/).waitFor();
+    assert.equal(await input.inputValue(),"Recover this request");
     assert.deepEqual(errors, []);
     console.log("Workspace journey passed at", width, "px");
     await page.close();

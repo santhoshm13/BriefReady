@@ -37,6 +37,7 @@ import { labels as topics } from "@/lib/rules/questions";
 import { formatBrief, formatQuestions } from "@/lib/outputs";
 import { Illustration } from "./illustration";
 import { Audit } from "./audit";
+import { Reply } from "./reply";
 import { auditEvidence } from "@/lib/ai/audit";
 
 const presets = [
@@ -135,6 +136,7 @@ function Source({ text, selected, blocked }: { text: string; selected?: Finding;
 
 export default function Workspace() {
   const [draft, setDraft] = useState<Draft>(blank);
+  const [history, setHistory] = useState<Decision[][]>([]);
   const { text, source, result } = draft;
   const [ready, setReady] = useState(false);
   const [storage, setStorage] = useState(true);
@@ -167,9 +169,10 @@ export default function Workspace() {
       try {
         const saved = localStorage.getItem(key);
         if (saved) {
-          const value = JSON.parse(saved);
+          let value;
+          try { value = JSON.parse(saved); } catch { value = null; }
           if (
-            typeof value.text === "string" &&
+            typeof value?.text === "string" &&
             typeof value.source === "string" &&
             (!value.result ||
               (["findings", "decisions", "questions", "warnings", "checklist", "blockedClaims"].every(
@@ -179,8 +182,21 @@ export default function Workspace() {
                   (f: Finding) => f && typeof f.claim === "string" && typeof f.id === "string",
                 )))
           ) {
-            setDraft({...value, result:value.result ? replay(value.result) : null});
-            setEditing(!!value.result && value.text !== value.source);
+            try {
+              const result = value.result ? replay(value.result) : null;
+              if (result && auditEvidence(value.source,result).rows.some(row =>
+                !row.blockedReason && !row.evidence)) throw new Error("Invalid saved evidence");
+              setDraft({text:value.text, source:value.source, result});
+              setEditing(!!result && value.text !== value.source);
+            } catch {
+              setDraft({...blank, text:value.text});
+              setError("Recovered your message. Analyze it again to rebuild the review.");
+            }
+          } else if (typeof value?.text === "string") {
+            setDraft({...blank, text:value.text});
+            setError("Recovered your message. Analyze it again to rebuild the review.");
+          } else {
+            setError("The saved draft could not be read. Paste your request to start again.");
           }
         }
       } catch {
@@ -229,6 +245,7 @@ export default function Workspace() {
     )
       return;
     setDraft(blank);
+    setHistory([]);
     setError("");
     setTab(0);
     setSelected("");
@@ -265,18 +282,22 @@ export default function Workspace() {
         signal: request.signal,
       });
       const data = await response.json();
+      request.signal.throwIfAborted();
       if (!response.ok) {
         setError(data.error?.message || "Unable to analyze this request. Try again.");
         return;
       }
       if (!Array.isArray(data.findings)) throw new Error();
       setDraft({ text, source: text, result: replay(data) });
+      setHistory([]);
       setSelected("");
       setEditing(false);
       setTab(0);
       requestAnimationFrame(() => focusSection(right.current));
     } catch {
-      setError("Couldn’t finish the analysis. Your request is safe. Check your connection and retry.");
+      setError(request.signal.reason === "cancelled" ? "Analysis cancelled. Your message is unchanged."
+        : request.signal.aborted ? "Analysis timed out. Try again or shorten the request."
+        : "Couldn’t finish the analysis. Your request is safe. Check your connection and retry.");
     } finally {
       clearTimeout(timer);
       controller.current = null;
@@ -304,6 +325,19 @@ export default function Workspace() {
     editor.current?.showModal();
     requestAnimationFrame(() => editor.current?.querySelector("textarea")?.focus());
   }
+  function applyReview(next: Review) {
+    if (!result) return;
+    setHistory(previous => [...previous.slice(-19), result.decisions]);
+    setDraft({ ...draft, result: next });
+    setSelected("");
+  }
+  function undo() {
+    const previous = history.at(-1);
+    if (!result || !previous) return;
+    setDraft({...draft, result:replay(result,previous)});
+    setHistory(history.slice(0,-1));
+    setSelected("");
+  }
   function change(id: string, decision?: Decision) {
     if (!result) return;
     const next = replay(result, updateDecision(result.decisions,id,decision ?? null));
@@ -311,8 +345,7 @@ export default function Workspace() {
       setDecisionError("Enter a specific answer. Use an exact date or amount where needed.");
       return;
     }
-    setDraft({ ...draft, result: next });
-    setSelected("");
+    applyReview(next);
     editor.current?.close();
   }
   const briefText = result ? formatBrief(result, plain ? "plain" : "markdown") : "";
@@ -440,7 +473,11 @@ export default function Workspace() {
             {hasReview ? (
               <>
                 <Source text={source} selected={inspected} blocked={result.blockedClaims.some(c=>c.id===selected)} />
-                <p className="hint">Select a quote in the review to highlight its source.</p>
+                {inspected ? <div className="sourceSelection">
+                  <span role="status">Line {inspected.lineId} · {result.blockedClaims.some(c=>c.id===selected)
+                    ? "Blocked claim" : topics[inspected.topic]}</span>
+                  <button className="link" onClick={()=>setSelected("")}>Clear highlight</button>
+                </div> : <p className="hint">Select a quote in the review to highlight its source.</p>}
                 <button className="outline mobile" onClick={() => focusSection(right.current)}>
                   Back to {tabs[tab][0]} <ArrowRight />
                 </button>
@@ -561,6 +598,9 @@ export default function Workspace() {
                     </>
                   )}
                 </button>
+                {busy && <button className="quiet cancel" onClick={()=>controller.current?.abort("cancelled")}>
+                  Cancel analysis
+                </button>}
                 {editing && (
                   <button
                     className="quiet cancel"
@@ -596,11 +636,15 @@ export default function Workspace() {
                 </button>
               ))}
             </div>
+            {hasReview && history.length > 0 && <div className="undoBar">
+              <span role="status">Draft updated · {result.decisions.length} decisions</span>
+              <button className="link" onClick={undo}><RotateCcw/> Undo last change</button>
+            </div>}
             {tab === 3 && !busy && !editing ? (
               <Audit result={result} source={source} inspect={inspect} selected={selected}/>
             ) : !hasReview ? (
               <div className="empty" role="status">
-                <Illustration />
+                {busy ? <div className="scanLoading" aria-hidden="true"><ScanSearch/><i/><i/><i/></div> : <Illustration />}
                 <h2>
                   {busy
                     ? "Reviewing your request…"
@@ -727,6 +771,7 @@ export default function Workspace() {
                 {tab === 2 && (
                   <>
                     <h2>Client questions</h2>
+                    <Reply review={result} onApply={applyReview}/>
                     <p className="hint">
                       Example choices only. Nothing is agreed until you confirm an answer.
                     </p>

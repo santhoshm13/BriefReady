@@ -45,7 +45,9 @@ export function buildChecklist(dimensions: Dimension[]) {
             /\b(?:you|builder|developer|freelancer|designer)\b.*\b(?:(?:deploy|host|install|migrate)s?|publish(?:es)?)\b/i.test(
               f.text,
             ) ||
-            /^Hosting and deployment — Builder$/i.test(f.text),
+            /^Hosting and deployment — Builder$/i.test(f.text) ||
+            /^Maintenance owner — (?:Builder|Developer|Freelancer)$/i.test(f.text) ||
+            /^(?:the )?(?:developer|builder|freelancer|you) (?:will )?(?:handles?|provides?|manages?|performs?|takes? care of) (?:the )?(?:post[- ]launch )?(?:maintenance|support)\b/i.test(f.text),
         )
         .map(display),
     ),

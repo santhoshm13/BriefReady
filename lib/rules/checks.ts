@@ -199,8 +199,7 @@ export function hostingSettled(facts: Fact[]) {
       ["roles", "features", "deliverables"].includes(f.topic) &&
       /\b(host(?:ing|s)?|deploy\w*|publish\w*)\b/i.test(f.text) &&
       (f.status !== "confirmed" ||
-        f.topic === "roles" ||
-        /\b(client|builder|developer|you|we|my|our)\b/i.test(f.text)),
+        /\b(client|builder|developer|freelancer|designer|agency|hosting provider|you|we|i|my|our|their team)\b/i.test(f.text)),
   );
 }
 
@@ -247,7 +246,9 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
     ctx.orders &&
     !features.some(
       (f) =>
-        fulfilmentTerms.test(f.text) || /\b(delivery|shipping|collection|deliver orders)\b/i.test(f.text),
+        // Confirmed ordering alone does not specify how customers receive it.
+        fulfilmentTerms.test(f.status === "confirmed" ? f.text.replace(/\bstandard online ordering\b/gi, "") : f.text)
+        || /\b(delivery|shipping|collection|deliver orders)\b/i.test(f.text),
     )
   ) {
     const excluded = facts
@@ -276,7 +277,7 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
     }
   }
   const provider =
-    /\b(stripe|razorpay|paypal|square payments|paytm|payu|cashfree|adyen|braintree|existing (?:payment )?(?:gateway|processor|provider))\b/i;
+    /\b(stripe|razorpay|paypal|square payments|paytm|payu|cashfree|adyen|braintree|phonepe|existing (?:payment )?(?:gateway|processor|provider))\b/i;
   const paymentDecision = facts.some(
     (f) =>
       (f.topic === "features" || f.topic === "roles") &&
@@ -284,7 +285,7 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
         (f.status !== "confirmed" && /\b(?:gateway|payment (?:provider|processor))\b/i.test(f.text))),
   );
   if (
-    /\b(?:(?:online|card|digital|credit card) payments?|payment gateway|accept payments?)\b/i.test(work) &&
+    /\b(?:(?:online|card|digital|credit card|upi|recurring) payments?|payment (?:gateway|processing|integration)|accept payments?|recurring billing|paid subscriptions?)\b/i.test(work) &&
     !paymentDecision
   ) {
     const exclusions = facts
@@ -307,6 +308,28 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
         choices[1] ?? "Hosted payment link",
       ),
     );
+  }
+  const billing = active.filter(f => f.status === "confirmed" && f.topic === "features" &&
+    /\b(recurring (?:payments?|billing)|paid subscriptions?|subscription billing)\b/i.test(f.text));
+  if (billing.length && !active.some(f => f.topic === "features" &&
+    /\b(billing (?:cycle|frequency|interval)|monthly|quarterly|annually|annual|yearly|weekly|every (?:\d+ )?(?:days?|weeks?|months?|years?))\b/i.test(f.text))) {
+    add("billing-cycle", "features", "Billing cycle",
+      "The renewal interval determines how to configure recurring charges.",
+      ask(3, "How often should subscribers be charged?", "Monthly", "Quarterly", "Annually"));
+  }
+  const maintenance = active.filter(f => f.status === "confirmed" &&
+    /\b(maintenance|post[- ]launch support|ongoing support|support after launch)\b/i.test(f.text));
+  if (maintenance.length) {
+    if (!maintenance.some(f => /\b(?:client|developer|builder|freelancer|agency|you|we|i|our team|vendor)\b(?! (?:needs?|wants?|requests?|requires?)\b)/i.test(f.text))) {
+      add("maintenance-owner", "roles", "Maintenance owner",
+        "Post-launch work needs an agreed owner.",
+        ask(6, "Who will handle maintenance after launch?", "Client", "Builder", "Third party"));
+    }
+    if (!maintenance.some(f => /\b(?:(?:\d+|one|two|three|six|twelve|a) (?:days?|weeks?|months?|years?)|indefinite|retainer|as needed|month to month)\b/i.test(f.text))) {
+      add("maintenance-term", "roles", "Maintenance period",
+        "The length of support affects the estimate.",
+        ask(6, "How long should post-launch support last?", "30 days", "Three months", "Separate retainer"));
+    }
   }
   if (ctx.web && !hostingSettled(facts)) {
     add(
@@ -374,7 +397,7 @@ export function deliveryQuestions(facts: Fact[], ctx: Context): Issue[] {
     /\b(home delivery|local delivery|shipping|deliver orders|delivery service)\b/i.test(confirmed) ||
     (ctx.orders && /\b(delivery(?! (?:date|deadline|time))|fulfil+ment(?: method| details)? — both)\b/i.test(confirmed));
   if (!delivery || /\bpick[- ]?up only\b/i.test(confirmed)) return [];
-  const known = logistics.map((f) => f.text).join("\n");
+  const known = logistics.filter(f => f.status !== "excluded").map((f) => f.text).join("\n");
   const issues: Issue[] = [];
   if (
     !/\b(?:delivery|shipping) (?:areas?|zones?|radius|regions?|coverage|within|across|in|to)\b|\b(?:nationwide|worldwide|local only)\b|\d+\s*(?:km|miles?)\b/i.test(
@@ -407,7 +430,9 @@ export function deliveryQuestions(facts: Fact[], ctx: Context): Issue[] {
       label: "Delivery charges",
       hold: [],
       reason: "Delivery charges affect the total shown at checkout.",
-      prompt: ask(3, "How should delivery charges work?", "Free delivery", "Flat rate", "By delivery zone"),
+      prompt: ask(3, "How should delivery charges work?",
+        logistics.some(f => f.status === "excluded" && /\bfree (?:delivery|shipping)\b/i.test(f.text))
+          ? "By distance" : "Free delivery", "Flat rate", "By delivery zone"),
     });
   }
   return issues;

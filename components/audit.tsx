@@ -25,8 +25,8 @@ function Benchmark() {
         Recorded test run · {benchmark.date} · {benchmark.model}
       </p>
       <p className="hint">
-        One live call per synthetic request. Quotes were checked on their cited lines. Grades reflect
-        manual review of the extraction, separate from this draft.
+        Live synthetic requests, separate from this draft. Case 15 needed one retry after a service
+        error. Times cover successful calls only. Grades reflect evidence and scenario checks.
       </p>
       <div className="benchScore">
         <span>
@@ -89,6 +89,8 @@ export function Audit({
   selected: string;
 }) {
   const [filter, setFilter] = useState(0);
+  const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState("");
   if (!result)
     return (
       <div className="audit">
@@ -105,8 +107,12 @@ export function Audit({
     );
   const audit = auditEvidence(source, result);
   const counts = [audit.total, audit.passed, audit.blocked];
+  const search = query.trim().toLowerCase();
   const rows = audit.rows.filter(
-    (row) => filter === 0 || (filter === 2 ? !!row.blockedReason : !row.blockedReason),
+    ({item, blockedReason}) =>
+      (filter === 0 || (filter === 2 ? !!blockedReason : !blockedReason)) &&
+      (!topic || topic === item.topic) &&
+      [item.claim,item.quote,item.reason,blockedReason].some(value => value?.toLowerCase().includes(search)),
   );
   return (
     <div className="audit">
@@ -142,13 +148,44 @@ export function Audit({
           {audit.matched} of {audit.total} quotes match their source line
         </strong>
       </div>
+      {audit.total > 0 && <div className="auditMeter" aria-hidden="true">
+        <span style={{width: audit.passed / audit.total * 100 + "%"}}/>
+      </div>}
       <p className="hint">
-        A matching quote can still support the wrong conclusion. Check the wording before agreeing to
-        work.
+        {audit.total > 0 && <strong>{Math.round(audit.passed / audit.total * 100)}% passed verification. </strong>}
+        {audit.blocked ? "Blocked claims are left out of the brief and checklist." :
+          "Check the meaning of each quote before agreeing to work."}
       </p>
+      {result.decisions.length > 0 && (
+        <details className="decisionLog">
+          <summary>Current decisions ({result.decisions.length})</summary>
+          {result.decisions.map(d => {
+            const finding = result.findings.find(f => f.id === d.findingId);
+            return <div key={d.findingId}>
+              <strong>{finding?.claim ?? d.findingId}</strong>
+              <p>{d.action === "dismiss" ? "Dismissed" : d.answer}</p>
+            </div>;
+          })}
+        </details>
+      )}
       <Benchmark />
-      <div aria-live="polite" className="auditList">
-        {!rows.length && <p className="hint">No findings in this group.</p>}
+      <div className="auditTools">
+        <input type="search" aria-label="Search audit" placeholder="Search claims and quotes" value={query}
+          onChange={e=>setQuery(e.target.value)} />
+        <select aria-label="Audit topic" value={topic} onChange={e=>setTopic(e.target.value)}>
+          <option value="">All topics</option>
+          {Object.entries(labels).filter(([id]) => audit.rows.some(r => r.item.topic === id))
+            .map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </div>
+      <div className="auditTag">
+        <span role="status">{rows.length} of {audit.total} findings shown</span>
+        {(filter !== 0 || topic || query) && <button className="link" onClick={()=>{
+          setFilter(0); setTopic(""); setQuery("");
+        }}>Reset filters</button>}
+      </div>
+      <div className="auditList">
+        {!rows.length && <p className="hint">No findings match these filters.</p>}
         {rows.map(({ item, evidence, match, blockedReason }) => {
           const decision = result.decisions.find((d) => d.findingId === item.id);
           const held = result.conflicts.some((c) => c.relatedIds.includes(item.id));
@@ -165,7 +202,7 @@ export function Audit({
               </div>
               <h3>{item.claim}</h3>
               {evidence ? (
-                <button className="quote" onClick={() => inspect(item.id)}>
+                <button className="quote" aria-pressed={selected === item.id} onClick={() => inspect(item.id)}>
                   <b>L{item.lineId}</b>
                   <span>“{item.quote}”</span>
                 </button>
@@ -176,6 +213,12 @@ export function Audit({
                 </p>
               )}
               <p className={blockedReason ? "blockReason" : "hint"}>{blockedReason || item.reason}</p>
+              {blockedReason && <p className="hint">
+                {!match ? "Check the original wording and line number before reanalyzing." :
+                  !evidence ? "Add context around the repeated text to identify the intended passage." :
+                  /number|count/i.test(blockedReason) ? "Ask the client to confirm the quantity in writing." :
+                  "Check whether the client meant to include, postpone or exclude this item."}
+              </p>}
               <small>
                 Extracted as {item.status}
                 {item.id.startsWith("source-product-") && " · Product separated by rule"}

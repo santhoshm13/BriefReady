@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/contracts.test.mjs tests/workspace.test.mjs tests/rules/*.test.mjs && npm run test:ai",
+    "test": "node --import tsx --test tests/contracts.test.mjs tests/workspace.test.mjs tests/reply.test.mjs tests/rules/*.test.mjs && npm run test:ai",
     "demo:review": "node tests/rules/demo.mjs",
     "check": "npm run typecheck && npm run lint && npm test",
     "test:workspace": "node --import tsx scripts/test-workspace.mjs",

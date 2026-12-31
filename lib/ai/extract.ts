@@ -32,6 +32,15 @@ function providerError(error: unknown) {
 
 export const extractRequirements: ExtractRequirements = async (text) => {
   if (!text.trim()) throw new ExtractionError("EMPTY_INPUT", "Paste a project request first.");
+  const raw = await generateJson(encodeRequest(text), systemInstruction, responseJsonSchema);
+  try {
+    return guardCandidates(parseCandidates(raw), text);
+  } catch {
+    throw new ExtractionError("INVALID_RESPONSE", "Gemini returned an unusable response.", true);
+  }
+};
+
+export async function generateJson(contents: string, instruction: string, schema: object) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) throw new ExtractionError("MISSING_KEY", "Gemini is not configured on the server.");
 
@@ -42,11 +51,11 @@ export const extractRequirements: ExtractRequirements = async (text) => {
   });
   const result = await client.models.generateContent({
     model: process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
-    contents: encodeRequest(text),
+    contents,
     config: {
-      systemInstruction,
+      systemInstruction: instruction,
       responseMimeType: "application/json",
-      responseJsonSchema,
+      responseJsonSchema: schema,
     },
   }).catch((error: unknown) => { throw providerError(error); });
 
@@ -57,10 +66,5 @@ export const extractRequirements: ExtractRequirements = async (text) => {
   if (finish === "MAX_TOKENS") {
     throw new ExtractionError("TRUNCATED", "Response incomplete. Try a shorter request.");
   }
-  try {
-    // Preserve unsupported candidates so verifyFindings can report blocked evidence.
-    return guardCandidates(parseCandidates(result.text ?? ""), text);
-  } catch {
-    throw new ExtractionError("INVALID_RESPONSE", "Gemini returned an unusable response.", true);
-  }
-};
+  return result.text ?? "";
+}

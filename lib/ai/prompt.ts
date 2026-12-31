@@ -56,6 +56,12 @@ unclear / features / QR; excluded / features / Export.
 "We need an app with 4 screens. Need 9 screens." => confirmed / deliverables / App (quote "an app");
 unclear / deliverables / 4 screens;
 unclear / deliverables / 9 screens.
+The claim is used without the quote to generate questions. Repeat each exact value
+and unit in its claim, never a generic label such as "screen count" for both.
+Keep written numbers as words. Preserve currency symbols and complete dates.
+For optional, deferred and rejected work the quote must include the controlling
+words. "Maybe add maps but include export" means unclear maps (quote "Maybe add maps")
+and confirmed export (quote "include export"). Do not carry uncertainty across "but".
 "Illustrate a map and a poster. We supply photos. You send the files." =>
 confirmed / deliverables / Map; confirmed / deliverables / Poster;
 confirmed / content / Client supplies photos; confirmed / roles / Builder sends files.

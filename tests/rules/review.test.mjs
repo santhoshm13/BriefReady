@@ -28,6 +28,41 @@ const fixture = (...items) => {
 };
 const website = ["site", "deliverables", "Website"];
 
+test("paid subscriptions ask for provider and frequency until answered or removed", () => {
+  const v = fixture(website, ["plan","features","Paid subscriptions"]);
+  const review = buildReview(v);
+  for (const id of ["billing-cycle","payment-provider"]) assert.ok(review.readiness.blockers.includes(id));
+  const answers = [confirm("billing-cycle","Monthly"),confirm("payment-provider","Razorpay")];
+  const settled = buildReview(v,answers);
+  assert.match(settled.brief,/Billing cycle — Monthly/);
+  assert.match(settled.checklist.join(" "),/Razorpay/);
+  assert.doesNotMatch(buildReview(v,[...answers,dismiss("plan")]).brief,/Monthly|Razorpay/);
+  const known = buildReview(fixture(website,["plan","features","Monthly recurring payments via PhonePe"]));
+  assert.ok(!known.findings.some(f=>["payment-provider","billing-cycle"].includes(f.id)));
+});
+
+test("maintenance needs an owner and term only when in scope", () => {
+  const v = fixture(website,["care","features","Ongoing maintenance"],["host","roles","Hosting setup"]);
+  const review = buildReview(v);
+  assert.ok(review.findings.some(f => f.id==="hosting"));
+  for (const id of ["maintenance-owner","maintenance-term"]) assert.ok(review.readiness.blockers.includes(id));
+  const answers = [confirm("maintenance-owner","Builder"),confirm("maintenance-term","30 days")];
+  assert.match(buildReview(v,answers).brief,/Maintenance period — 30 days/);
+  assert.doesNotMatch(buildReview(v,[...answers,dismiss("care")]).brief,/30 days|Builder/);
+  for (const item of [["care","roles","Client handles maintenance for six months"],
+    ["care","roles","Post-launch support","excluded"]]) {
+    assert.ok(!buildReview(fixture(website,item)).findings.some(f => f.id.startsWith("maintenance-")));
+  }
+});
+
+test("excluding free delivery leaves a charge decision without suggesting free service", () => {
+  const review = buildReview(fixture(website,["d","features","Home delivery within 5 km"],
+    ["free","features","Free delivery","excluded"]));
+  const fee = review.questions.find(q=>q.findingId==="delivery-fee");
+  assert.ok(fee && !fee.options.includes("Free delivery"));
+  assert.ok(!review.readiness.blockers.includes("delivery-area"));
+});
+
 test("payment setup asks only for an unresolved provider and respects exclusions", () => {
   const pay = ["pay", "features", "Online payments"];
   const v = fixture(website, pay, ["no", "features", "Stripe", "excluded"]);

@@ -13,7 +13,11 @@ function count(item: Candidate) {
   const match = item.quote
     .trim()
     .match(/^(?:(?:we )?need |(?:a )?(?:site|app) with )?(?:exactly )?(\d+) (pages?|screens?)[.!]?$/i);
-  if (match) return { unit: match[2].toLowerCase().replace(/s$/, ""), value: Number(match[1]) };
+  if (match) return {
+    unit: match[2].toLowerCase().replace(/s$/, ""),
+    value: Number(match[1]),
+    label: match[1] + " " + match[2],
+  };
 }
 
 // Split a definite product request from disputed totals. Never infer a product
@@ -109,23 +113,41 @@ export function guardCandidates(items: Candidate[], text: string): Candidate[] {
         };
       }
     }
-    if (item.status !== "confirmed") return item;
-    if (item.topic === "timeline" && relativeDate.test(quote)) {
-      return { ...item, status: "unclear", reason: "Confirm the calendar date." };
-    }
-    if (item.topic === "features" && excluded.test(quote)) {
-      if (mixed.test(quote)) {
-        return { ...item, status: "unclear", reason: "Check which part of the request is excluded." };
-      }
-      return { ...item, status: "excluded", reason: "The client explicitly excludes this feature." };
-    }
+    // Generic identical claims collapse into one finding in the review engine.
+    // Keep both cited alternatives, leaving unsupported numbers for verification.
     const total = count(item);
     if (total && totals.some((other) => other?.unit === total.unit && other.value !== total.value)) {
       return {
         ...item,
+        claim: /\d/.test(item.claim) ? item.claim : total.label,
         status: "unclear",
-        reason: "Different counts were supplied. Confirm the total.",
+        reason: item.status === "unclear" ? item.reason : "Different counts were supplied. Confirm the total.",
       };
+    }
+    if (item.topic === "timeline" && item.status !== "excluded" && relativeDate.test(quote)) {
+      const generic = /^(?:timeline|deadline|delivery|launch|date|schedule)(?: date)?$/i.test(item.claim.trim());
+      if (item.status === "unclear" && !generic) return item;
+      return { ...item, claim: generic ? quote : item.claim, status: "unclear", reason: "Confirm the calendar date." };
+    }
+    if (item.status !== "confirmed") return item;
+    // Keep explicit responsibility when the model shortens an assigned task
+    // to a noun phrase. Never replace a claim containing unsupported numbers.
+    if (item.topic === "roles" && !mixed.test(quote) &&
+        /^(?:the )?(?:developer|builder|freelancer|client|designer|agency|we|i|you) (?:will )?(?:handles?|provides?|manages?|performs?|takes? care of) (?:the )?(?:post[- ]launch )?(?:maintenance|support)\b/i.test(quote) &&
+        /\b(maintenance|support)\b/i.test(item.claim) &&
+        !/\b(developer|builder|freelancer|client|designer|agency|we|i|you)\b/i.test(item.claim) &&
+        (item.claim.match(/\d+/g) ?? []).every(n => quote.match(/\d+/g)?.includes(n))) {
+      return {...item, claim: quote};
+    }
+    if (/^(?:maybe|perhaps|possibly|optional(?:ly)?|we might|we may)\b/i.test(quote)) {
+      return { ...item, status: "unclear", reason: "This request is tentative." };
+    }
+    if ((item.topic === "features" || item.topic === "deliverables") &&
+        (excluded.test(quote) || /\b(?:in phase (?:[2-9]|\d{2,})|out of scope)[.!]?$/i.test(quote))) {
+      if (mixed.test(quote)) {
+        return { ...item, status: "unclear", reason: "Check which part of the request is excluded." };
+      }
+      return { ...item, status: "excluded", reason: "The client excludes this from current scope." };
     }
     return item;
   });
