@@ -32,6 +32,8 @@ if (!Object.hasOwn(presetAnnotations, id)) {
       review.readiness.blockers.length +
       " blockers.",
   );
+  console.log(review.quoteGuidance.summary);
+  for (const step of review.quoteGuidance.steps) console.log("- " + step.reason);
   console.log(formatQuestions(review.questions, "whatsapp") || "No questions left.");
   if (review.remainingQuestions.length)
     console.log("\nFurther questions queued:", review.remainingQuestions.length);

@@ -193,6 +193,17 @@ export function findConflicts(facts: Fact[]): Issue[] {
   return issues;
 }
 
+export function hostingSettled(facts: Fact[]) {
+  return facts.some(
+    (f) =>
+      ["roles", "features", "deliverables"].includes(f.topic) &&
+      /\b(host(?:ing|s)?|deploy\w*|publish\w*)\b/i.test(f.text) &&
+      (f.status !== "confirmed" ||
+        f.topic === "roles" ||
+        /\b(client|builder|developer|you|we|my|our)\b/i.test(f.text)),
+  );
+}
+
 export function dependencies(facts: Fact[], ctx: Context): Issue[] {
   const issues: Issue[] = [];
   const active = facts.filter((f) => f.status !== "excluded");
@@ -264,7 +275,40 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
       );
     }
   }
-  if (ctx.web && !/\b(host(?:ing|s)?|deploy\w*|publish\w*)\b/i.test(all)) {
+  const provider =
+    /\b(stripe|razorpay|paypal|square payments|paytm|payu|cashfree|adyen|braintree|existing (?:payment )?(?:gateway|processor|provider))\b/i;
+  const paymentDecision = facts.some(
+    (f) =>
+      (f.topic === "features" || f.topic === "roles") &&
+      ((f.status !== "excluded" && provider.test(f.text)) ||
+        (f.status !== "confirmed" && /\b(?:gateway|payment (?:provider|processor))\b/i.test(f.text))),
+  );
+  if (
+    /\b(?:(?:online|card|digital|credit card) payments?|payment gateway|accept payments?)\b/i.test(work) &&
+    !paymentDecision
+  ) {
+    const exclusions = facts
+      .filter((f) => f.status === "excluded")
+      .map((f) => normalize(f.text))
+      .join(" ");
+    const choices = ["Stripe", "Razorpay", "PayPal", "Cashfree"].filter(
+      (name) => !exclusions.includes(name.toLowerCase()),
+    );
+    add(
+      "payment-provider",
+      "features",
+      "Payment provider",
+      "The payment provider determines which checkout integration to quote.",
+      ask(
+        2,
+        "Which payment provider should checkout use?",
+        "Existing provider",
+        choices[0] ?? "Bank gateway",
+        choices[1] ?? "Hosted payment link",
+      ),
+    );
+  }
+  if (ctx.web && !hostingSettled(facts)) {
     add(
       "hosting",
       "roles",
@@ -276,7 +320,11 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
   if (
     ctx.web &&
     /\b(photos?|images?)\b/i.test(content) &&
-    !/\b(copy|copywriting|text|words|written content)\b/i.test(all)
+    !facts.some(
+      (f) =>
+        (f.topic === "content" || f.status === "excluded") &&
+        /\b(copy|copywriting|text|words|written content)\b/i.test(f.text),
+    )
   ) {
     add(
       "copy",
@@ -311,6 +359,56 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
     !/\b(revisions?|rounds?|changes)\b/i.test(all)
   ) {
     add("revisions", "acceptance", "Revision limit", "The number of revision rounds is open.", revisionLimit);
+  }
+  return issues;
+}
+
+// Run after fulfilment decisions so choosing delivery takes effect in the same review.
+export function deliveryQuestions(facts: Fact[], ctx: Context): Issue[] {
+  const logistics = facts.filter((f) => ["features", "deliverables", "roles", "budget"].includes(f.topic));
+  const confirmed = logistics
+    .filter((f) => f.status === "confirmed")
+    .map((f) => f.text)
+    .join("\n");
+  const delivery =
+    /\b(home delivery|local delivery|shipping|deliver orders|delivery service)\b/i.test(confirmed) ||
+    (ctx.orders && /\b(delivery(?! (?:date|deadline|time))|fulfil+ment method — both)\b/i.test(confirmed));
+  if (!delivery || /\bpick[- ]?up only\b/i.test(confirmed)) return [];
+  const known = logistics.map((f) => f.text).join("\n");
+  const issues: Issue[] = [];
+  if (
+    !/\b(?:delivery|shipping) (?:areas?|zones?|radius|regions?|coverage|within|across|in|to)\b|\b(?:nationwide|worldwide|local only)\b|\d+\s*(?:km|miles?)\b/i.test(
+      known,
+    )
+  ) {
+    issues.push({
+      key: "delivery-area",
+      topic: "features",
+      label: "Delivery area",
+      hold: [],
+      reason: "Delivery coverage determines which addresses checkout can accept.",
+      prompt: ask(
+        3,
+        "Where should customers be able to receive orders?",
+        "Local area only",
+        "Selected postcodes",
+        "Nationwide",
+      ),
+    });
+  }
+  if (
+    !/\b(?:free (?:delivery|shipping)|(?:delivery|shipping) (?:fees?|rates?|charges?|costs?|is free|pricing)|flat rate)\b/i.test(
+      known,
+    )
+  ) {
+    issues.push({
+      key: "delivery-fee",
+      topic: "features",
+      label: "Delivery charges",
+      hold: [],
+      reason: "Delivery charges affect the total shown at checkout.",
+      prompt: ask(3, "How should delivery charges work?", "Free delivery", "Flat rate", "By delivery zone"),
+    });
   }
   return issues;
 }

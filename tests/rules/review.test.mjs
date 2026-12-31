@@ -28,6 +28,99 @@ const fixture = (...items) => {
 };
 const website = ["site", "deliverables", "Website"];
 
+test("payment setup asks only for an unresolved provider and respects exclusions", () => {
+  const pay = ["pay", "features", "Online payments"];
+  const v = fixture(website, pay, ["no", "features", "Stripe", "excluded"]);
+  const r = buildReview(v);
+  const provider = r.questions.find((q) => q.findingId === "payment-provider");
+  assert.ok(provider && !provider.options.includes("Stripe"));
+  assert.deepEqual(r.checklist, ["Website", "Online payments"]);
+  assert.ok(
+    buildReview(v, [confirm(provider.findingId, "Stripe")]).readiness.blockers.includes(provider.findingId),
+  );
+  const resolved = buildReview(v, [confirm(provider.findingId, "Razorpay")]);
+  assert.match(resolved.brief, /Razorpay \(user supplied\)/);
+  assert.ok(!resolved.readiness.blockers.includes(provider.findingId));
+  for (const extra of [[pay, ["p", "features", "PayPal"]], [[...pay, "excluded"]], [[...pay, "unclear"]]]) {
+    assert.ok(!buildReview(fixture(website, ...extra)).findings.some((f) => f.id === provider.findingId));
+  }
+});
+
+test("delivery decisions appear immediately and disappear when switched to pickup", () => {
+  const delivery = confirm("method", "Delivery");
+  const r = buildReview(bakeryVerified, [delivery]);
+  for (const id of ["delivery-area", "delivery-fee"]) assert.ok(r.readiness.blockers.includes(id));
+  const answers = [confirm("delivery-area", "Chennai"), confirm("delivery-fee", "Free delivery")];
+  const settled = buildReview(bakeryVerified, [delivery, ...answers]);
+  assert.match(settled.brief, /Chennai/);
+  assert.ok(!settled.readiness.blockers.some((id) => id.startsWith("delivery-")));
+  const pickup = buildReview(bakeryVerified, [confirm("method", "Pickup only"), ...answers]);
+  assert.doesNotMatch(pickup.brief, /Chennai|Free delivery/);
+  assert.deepEqual(pickup.decisions, [confirm("method", "Pickup only")]);
+});
+
+test("known delivery terms and project delivery dates do not generate shipping questions", () => {
+  for (const v of [
+    fixture(
+      website,
+      ["order", "features", "Online ordering"],
+      ["d", "features", "Free delivery within 5 km"],
+    ),
+    fixture(["logo", "deliverables", "Logo"], ["t", "timeline", "Delivery by 15 March 2027"]),
+  ])
+    assert.ok(!buildReview(v).findings.some((f) => f.id.startsWith("delivery-")));
+});
+
+test("hosting and copy questions use ownership evidence, ignoring unrelated wording", () => {
+  const v = fixture(
+    website,
+    ["photos", "content", "I supply photos"],
+    ["copy-button", "features", "Copy button"],
+    ["owner", "roles", "Client approves the design"],
+  );
+  const r = buildReview(v);
+  assert.ok(r.findings.some((f) => f.id === "hosting"));
+  assert.ok(r.readiness.blockers.includes("copy"));
+  const known = fixture(
+    website,
+    ["deployment", "features", "Client hosts the website"],
+    ["c", "content", "Client supplies photos and copy"],
+  );
+  assert.doesNotMatch(formatQuestions(buildReview(known).questions), /hosting|website copy/i);
+});
+
+test("guidance covers every blocker in priority order and explains a missing deliverable", () => {
+  const v = fixture(
+    website,
+    ...Array.from({ length: 9 }, (_, i) => ["x" + i, "features", "Option " + i, "unclear"]),
+  );
+  const r = buildReview(v);
+  assert.ok(r.quoteGuidance.steps.length > 7);
+  assert.deepEqual(
+    r.quoteGuidance.steps.map((s) => s.findingId),
+    r.readiness.blockers,
+  );
+  assert.ok(r.quoteGuidance.steps.every((s) => s.reason && s.question));
+  assert.match(buildReview(fixture()).quoteGuidance.summary, /deliverable/);
+});
+
+test("contradictory counts and ambiguous dates require actionable answers", () => {
+  const v = fixture(
+    website,
+    ["a", "deliverables", "Three pages"],
+    ["b", "deliverables", "5 pages"],
+    ["date", "timeline", "Next Friday"],
+  );
+  for (const answer of ["3 or 5 pages", "-2 pages", "3–5 pages", "Maybe 5 pages", "B"]) {
+    const r = buildReview(v, [confirm("conflict-page", answer), confirm("date", "Tomorrow")]);
+    assert.equal(r.conflicts.length, 1);
+    assert.deepEqual(r.checklist, ["Website"]);
+    assert.match(r.quoteGuidance.steps.find((s) => s.findingId === "date").reason, /calendar date/);
+  }
+  const fixed = buildReview(v, [confirm("conflict-page", "4 pages"), confirm("date", "10 March 2027")]);
+  assert.ok(!fixed.quoteGuidance.steps.some((s) => ["date", "conflict-page"].includes(s.findingId)));
+});
+
 test("bakery contract, evidence isolation and deterministic ordering", () => {
   const original = structuredClone(bakeryVerified);
   const r = buildReview(bakeryVerified, []);

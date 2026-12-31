@@ -48,9 +48,15 @@ The return type `Review` extends the team's `AnalysisResult`. The extra fields a
 | Brief and tasks | Agreements, unresolved items and exclusions have separate representations. Only deliverables, features and explicit builder deployment work enter the checklist. Copy a plain or Markdown brief, or format plain, WhatsApp, Slack or email questions. No messages are sent. |
 | Edits | User answers carry a separate origin. Edits can clear conflicts or remove dependent tasks. The original quotations, offsets and blocked reasons remain available for inspection. |
 
+### Explaining a quote decision
+
+Use `quoteGuidance.summary` for the overall decision. Each entry in `quoteGuidance.steps` pairs a blocker with its topic, reason, question and finding ID. The list includes questions beyond the first seven. The existing `readiness` fields still work unchanged. The demo prints the reasons after each sample review.
+
+Confirmed online payments can trigger a provider question. Choosing delivery can open coverage and fee questions. Switching to pickup only removes those follow-ups and their answers. The engine checks who is responsible for hosting and whether photos and written copy have separate owners. These English-language rules depend on the verifier separating features, responsibilities and exclusions.
+
 ## Evaluation on 31 December 2026
 
-Base commit `e853e1b` plus local review changes. Run `npm test` and look for “Annotated rules benchmark”. The team suite has 2 contract checks, 15 annotated scenarios and 22 focused regression tests. Each scenario runs twice to check deterministic results.
+Run `npm test` and look for “Annotated rules benchmark”. The team suite has 2 contract checks, 15 annotated scenarios and 28 focused regression tests. Each scenario runs twice to check deterministic results. The original PDF records the earlier 39-test run, before the six dependency and readiness regression tests were added.
 
 | Measurement | Local result |
 | --- | --- |

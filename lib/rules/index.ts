@@ -10,9 +10,11 @@ import type {
 import { buildBrief, buildChecklist, type Dimension } from "../outputs/index.ts";
 import {
   concreteChoice,
+  deliveryQuestions,
   dependencies,
   findConflicts,
   hasDate,
+  hostingSettled,
   normalize,
   subject,
   type Fact,
@@ -29,6 +31,10 @@ import {
 } from "./questions.ts";
 
 export interface Review extends AnalysisResult {
+  quoteGuidance: {
+    summary: string;
+    steps: { findingId: string; topic: Topic; reason: string; question: string }[];
+  };
   dimensions: Dimension[];
   readiness: {
     resolved: number;
@@ -152,6 +158,12 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
       if (/^(yes|include now)$/i.test(answer) && !prompt.options.includes("Include now")) return false;
       if (fact.topic === "timeline" && relativeTime.test(answer) && !hasDate(answer)) return false;
       if (excluded.some((e) => subject(e.text) === subject(answer)) && !exclusionConflict) return false;
+      if (/^(?:a|b|c|unsure|undecided|not decided|i don['’]t know)$/i.test(answer)) return false;
+      if (
+        /^conflict-(page|screen|revision)$/.test(issueKey) &&
+        (/\b(?:or|maybe|either|between|to)\b|\d\s*[-–/]\s*\d/i.test(answer) || /^-\d/.test(answer))
+      )
+        return false;
       if (!concreteChoice(issueKey, answer)) return false;
     }
     applied.push(decision);
@@ -211,8 +223,11 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     for (const topic of topics) {
       if (mentioned.has(topic)) continue;
       const ctx = getContext();
+      if (topic === "roles" && hostingSettled(current())) ctx.web = false;
       const label = topic === "roles" && ctx.web ? "Hosting and deployment" : labels[topic];
-      gap(topic, topic, label, "Not specified in the request.", missingPrompt(topic, ctx));
+      const reason =
+        topic === "roles" && ctx.web ? "Hosting and deployment need an owner." : missingReasons[topic];
+      gap(topic, topic, label, reason, missingPrompt(topic, ctx));
     }
   }
 
@@ -255,6 +270,10 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     if (pending.has(id)) warnings.push(issue.reason);
   }
 
+  for (const issue of deliveryQuestions(current(), getContext())) {
+    const id = gap(issue.key, issue.topic, issue.label, issue.reason, issue.prompt);
+    if (pending.has(id)) warnings.push(issue.reason);
+  }
   const effective = current();
   for (const fact of effective) {
     if (fact.status === "unclear") pending.set(fact.id, clarify(fact.topic, fact.text, ctx));
@@ -290,17 +309,38 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
       pending: open.map((f) => f.claim),
     };
   });
-  const blockers = ranked.filter((q) => q.priority === "blocker").map((q) => q.findingId);
+  const byId = new Map(findings.map((f) => [f.id, f]));
+  const steps = ranked
+    .filter((q) => q.priority === "blocker")
+    .map(({ findingId, question }) => {
+      const finding = byId.get(findingId)!;
+      const relative =
+        finding.topic === "timeline" &&
+        finding.status !== "missing" &&
+        relativeTime.test(finding.claim + " " + finding.quote);
+      const reason = relative
+        ? "A relative deadline needs a calendar date or an agreed flexible window."
+        : finding.reason || missingReasons[finding.topic];
+      return { findingId, topic: finding.topic, reason, question };
+    });
+  const blockers = steps.map((step) => step.findingId);
   const checklist = buildChecklist(dimensions);
   const hasDeliverable = dimensions.some((d) => d.topic === "deliverables" && d.agreed.length > 0);
-  if (mentioned.size && !hasDeliverable) warnings.push("Confirm a deliverable before preparing a quote.");
-  if (blockers.length)
-    warnings.push(
-      blockers.length +
-        (blockers.length === 1 ? " decision needs" : " decisions need") +
-        " clarification before quoting.",
-    );
+  const readyToQuote = !blockers.length && hasDeliverable;
+  const topicsToResolve = [...new Set(steps.map((step) => labels[step.topic]))];
+  const summary = readyToQuote
+    ? ranked.length
+      ? "Ready to quote. Optional questions remain."
+      : "Ready to quote. No open decisions."
+    : [
+        !hasDeliverable && "Confirm a deliverable before quoting.",
+        steps.length > 0 && "Resolve before quoting — " + topicsToResolve.join(", ") + ".",
+      ]
+        .filter(Boolean)
+        .join(" ");
+  if (!readyToQuote && mentioned.size) warnings.push(summary);
   return {
+    quoteGuidance: { summary, steps },
     findings,
     blockedClaims,
     decisions: applied.filter((d) => !inactive.has(d.findingId)),
@@ -315,7 +355,17 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     readiness: {
       resolved: dimensions.filter((d) => d.resolved).length,
       blockers,
-      readyToQuote: !blockers.length && hasDeliverable,
+      readyToQuote,
     },
   };
 }
+
+const missingReasons: Record<Topic, string> = {
+  deliverables: "The estimate needs a defined deliverable.",
+  features: "The main functions determine the work to estimate.",
+  content: "Who supplies the content affects writing and design effort.",
+  timeline: "The delivery window affects scheduling and availability.",
+  budget: "A spending limit or permission to propose an estimate sets the pricing approach.",
+  roles: "The project needs someone to approve the work.",
+  acceptance: "Agree how the finished work will be checked.",
+};
