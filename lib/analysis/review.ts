@@ -1,3 +1,5 @@
+import { backgroundNotes, supplied } from "./background";
+import { consolidate, type Frame } from "./facts";
 import { pricing, canonical, reference } from "./intent";
 import type {
   VerificationResult,
@@ -26,6 +28,7 @@ type Row = Omit<
   quote: string | null;
   status: Status;
   source: string;
+  statement?: Frame;
   priority: Priority;
   question: string;
   impact: string;
@@ -47,60 +50,24 @@ const words = (s: string) =>
     .filter((w) => w.length > 3)
     .map((w) => w.replace(/s$/, ""));
 export function summarize(d: Draft) {
-  const facts = d.data.findings;
   const source =
-    d.text || d.data.source || facts.map((f) => f.quote).join("\n");
+    d.text || d.data.source || d.data.findings.map((f) => f.quote).join("\n");
+  const { result: facts, conflicts } = consolidate(d.data.findings, source);
   const { domains, gaps, api, portfolio, work, focused, build } = context(
     facts,
     source,
   );
   const commercial = pricing(source);
+  const notes = backgroundNotes(source);
+  const coverageFacts = supplied(
+    facts
+      .filter((f) => f.status === "confirmed")
+      .map((f) => f.quote)
+      .join("\n"),
+  );
   const estimate = commercial.intents[0];
   const rough = ["ballpark", "preliminary", "pricing"].includes(estimate);
   const rows: Row[] = [];
-  const groups = new Map<string, VerifiedFinding[]>();
-  for (const f of facts) {
-    if (f.status !== "confirmed") continue;
-    if (f.intent === "constraint") continue;
-    const unit =
-      /\b(pages?|screens?|slides?|videos?|revisions?|posts?|products?|gb|tb|seconds?|minutes?|hours?)\b/i
-        .exec(f.quote)?.[1]
-        ?.toLowerCase()
-        .replace(/s$/, "");
-    if (
-      !unit ||
-      !/\d|\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(
-        f.quote,
-      )
-    )
-      continue;
-    const prefix =
-      source
-        .slice(0, f.start)
-        .split(/[.!?;,\n]/)
-        .pop() || "";
-    const object =
-      prefix.match(
-        /\b(raw|final|admin|client|public|mobile|desktop|landing|intro|outro)\b/i,
-      )?.[0] || "";
-    const id = unit + ":" + object.toLowerCase();
-    groups.set(id, [...(groups.get(id) || []), f]);
-  }
-  const conflicts = new Set<string>();
-  for (const group of groups.values()) {
-    const values = group.map((f) =>
-      key(f.claim).replace(
-        /\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g,
-        (m) =>
-          String(
-            "one two three four five six seven eight nine ten"
-              .split(" ")
-              .indexOf(m) + 1,
-          ),
-      ),
-    );
-    if (new Set(values).size > 1) for (const f of group) conflicts.add(f.id);
-  }
   for (const f of facts) {
     const clash =
       conflicts.has(f.id) ||
@@ -118,7 +85,9 @@ export function summarize(d: Draft) {
     const question = /standard.*order/i.test(f.quote)
       ? "Should orders support pickup, delivery or both?"
       : clash
-        ? "Which value applies to “" + f.claim + "” in this release?"
+        ? "Which " +
+          (f.statement.quantities[0]?.unit ?? "scope") +
+          " requirement applies to this release?"
         : f.intent === "defect"
           ? "How can we reproduce the reported issue?"
           : f.topic === "timeline"
@@ -219,7 +188,42 @@ export function summarize(d: Draft) {
       g.method,
     );
   }
+  const bespoke =
+    !work.length &&
+    facts.find(
+      (f) =>
+        f.status !== "excluded" &&
+        f.topic === "deliverables" &&
+        f.intent === "service",
+    );
+  if (bespoke && !coverageFacts.volume)
+    gap(
+      "scope-volume",
+      "deliverables",
+      "Work volume",
+      "For “" +
+        bespoke.claim +
+        "”, how many items or units of work should be included?",
+      "Volume determines effort for this service.",
+      "critical",
+      "missing",
+      bespoke.id,
+    );
+  if (bespoke && !coverageFacts.format)
+    gap(
+      "scope-output",
+      "deliverables",
+      "Handoff requirements",
+      "What finished output and quality standard should we agree for “" +
+        bespoke.claim +
+        "”?",
+      "Defines what will be accepted.",
+      "high",
+      "missing",
+      bespoke.id,
+    );
   for (const topic of Object.keys(topics) as Topic[]) {
+    if (bespoke && ["features", "roles", "content"].includes(topic)) continue;
     if (focused && !build && ["features", "roles", "content"].includes(topic))
       continue;
     if (topic === "budget" && rough) continue;
@@ -290,18 +294,55 @@ export function summarize(d: Draft) {
       f.status === "confirmed" &&
       ["deliverables", "features"].includes(f.topic) &&
       !f.parentId &&
-      !["commercial", "context", "reference", "constraint"].includes(
-        f.intent || "",
+      !notes.some(
+        (n) =>
+          f.start !== null &&
+          f.end !== null &&
+          f.start >= n.start &&
+          f.end <= n.end &&
+          n.role !== "technology",
       ) &&
+      ![
+        "commercial",
+        "context",
+        "reference",
+        "constraint",
+        "preference",
+      ].includes(f.intent || "") &&
       (f.support !== "uncertain" || f.reason === "User supplied"),
   );
   const known =
     tasks.some((f) => f.topic === "deliverables") ||
     tasks.some((f) => /chatbot|automation|booking/i.test(f.claim));
   const critical = open.filter((f) => f.priority === "critical");
-  const fixedReady =
+  const established = (topic: Topic) =>
+    visible.some(
+      (f) =>
+        f.topic === topic &&
+        f.status === "confirmed" &&
+        f.intent !== "commercial",
+    );
+  const hasScope =
     known &&
+    (work.length > 0 || (established("features") && established("roles"))) &&
     !d.data.partial &&
+    !conflicts.size;
+  const outcomes = {
+    hourlyRate: commercial.intents.includes("hourly"),
+    ballpark: known && !d.data.partial && !conflicts.size,
+    proposal: hasScope && !critical.length,
+    recurring:
+      hasScope &&
+      established("content") &&
+      /\b(?:per (?:month|week)|weekly|monthly)\b/i.test(
+        tasks.map((t) => t.claim).join(" "),
+      ) &&
+      !open.some((f) => rank[f.priority] < 2),
+  };
+  const fixedReady =
+    hasScope &&
+    established("timeline") &&
+    established("acceptance") &&
     !open.some(
       (f) =>
         rank[f.priority] <= 1 ||
@@ -311,23 +352,26 @@ export function summarize(d: Draft) {
   const implementationReady =
     fixedReady &&
     !open.some((f) => f.priority !== "low" && f.topic !== "budget");
-  const readiness =
-    !known || d.data.partial
-      ? "not ready"
-      : rough
-        ? open.length
-          ? "conditional"
-          : "ready"
-        : ["hourly", "retainer"].includes(estimate)
-          ? critical.length
-            ? "conditional"
-            : "ready"
+  const readiness = !outcomes.ballpark
+    ? "not ready"
+    : estimate === "retainer"
+      ? outcomes.recurring
+        ? "ready"
+        : "conditional"
+      : estimate === "hourly"
+        ? implementationReady
+          ? "ready"
+          : "conditional"
+        : rough
+          ? fixedReady
+            ? "ready"
+            : "conditional"
           : estimate === "proposal"
-            ? critical.length
-              ? "not ready"
-              : open.length
-                ? "conditional"
-                : "ready"
+            ? outcomes.proposal
+              ? fixedReady
+                ? "ready"
+                : "conditional"
+              : "not ready"
             : (estimate === "fixed-price" ? fixedReady : implementationReady)
               ? "ready"
               : "not ready";
@@ -374,7 +418,26 @@ export function summarize(d: Draft) {
     .filter((f) => f.status === "excluded")
     .map((f) => f.claim);
   const checklist = [
-    ...new Map(tasks.map((f) => [canonical(f.claim), f.claim])).values(),
+    ...new Map(
+      tasks
+        .filter(
+          (f) =>
+            !tasks.some(
+              (t) =>
+                t !== f &&
+                t.intent === "service" &&
+                t.start !== null &&
+                t.end !== null &&
+                f.start !== null &&
+                f.end !== null &&
+                t.start <= f.start &&
+                t.end >= f.end &&
+                t.quote !== f.quote &&
+                !/^(pdf|png|svg)$/i.test(f.claim),
+            ),
+        )
+        .map((f) => [canonical(f.claim), f.claim]),
+    ).values(),
   ];
   const output =
     brief +
@@ -400,6 +463,14 @@ export function summarize(d: Draft) {
     secondaryDomains: domains.slice(1),
     engagements: work.length ? work : ["unknown"],
     commercial,
+    notes,
+    coverageFacts,
+    limitedCoverage: !work.length || !!d.data.partial,
+    outcomes: {
+      ...outcomes,
+      fixedPrice: fixedReady,
+      implementation: implementationReady,
+    },
     implementationReady,
     estimate,
     readiness,

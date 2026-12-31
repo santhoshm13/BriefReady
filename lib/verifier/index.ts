@@ -15,14 +15,19 @@ const excluded =
 const tentative =
   /\b(maybe|might|possibly|optional|perhaps|consider|could|if possible|undecided|tbd)\b/;
 const boundary =
-  /[.!?;\n]|\b(?:but|however|instead|yet we|and (?:include|add|we need|we want))\b/i;
+  /[.!?;—\n]|\b(?:but|however|instead|yet we|and (?:include|add|we need|we want))\b/i;
 
-function classify(item: Candidate, line: string, at: number) {
-  if (item.phase === "superseded") return "excluded";
+function classify(
+  item: Candidate,
+  line: string,
+  at: number,
+): Candidate["status"] {
+  if (item.status === "excluded" || item.phase === "superseded")
+    return "excluded";
   const left = line.slice(0, at).split(boundary).pop() ?? "";
   const right = line.slice(at + item.quote.length).split(boundary)[0];
   const context = normalize(left + item.quote).replace(
-    /\bnot (?:only|just)\b/g,
+    /\b(?:not (?:only|just)|no (?:more|less|later) than|without sacrificing|no existing)\b/g,
     "",
   );
   const tail = normalize(line.slice(at + item.quote.length).split(/[.!?;]/)[0]);
@@ -180,6 +185,12 @@ export const verifyFindings: VerifyFindings = (text, candidates) => {
       item.topic,
       canonical(item.claim),
       future,
+      item.phase,
+      /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|monthly|weekly)\b/i.test(
+        item.claim,
+      )
+        ? [item.lineId, at]
+        : undefined,
     ]);
     const start = starts[item.lineId - 1] + at,
       end = start + q.length;

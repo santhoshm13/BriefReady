@@ -1,0 +1,1351 @@
+[
+  {
+    "id": "TC-001",
+    "checklist": [
+      "website",
+      "booking"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "Two-sided marketplace",
+      "Scheduling",
+      "Website"
+    ],
+    "work": [
+      "website"
+    ],
+    "questions": [
+      "Should owners manage listings and availability while customers book in the marketplace, or should the first release handle rental enquiries only?",
+      "Are bookings paid on-platform or arranged directly between participants?",
+      "Should bookings be instant, approved by a provider, or just requests?",
+      "Who can offer items, approve requests and handle disputes?",
+      "Who creates and updates listings?",
+      "How will available times be maintained and double bookings prevented?",
+      "Which actions should staff be able to perform?"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-002",
+    "checklist": [
+      "Can you give it a modern, Apple-like refresh"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "redesign"
+    ],
+    "questions": [
+      "Which screens and user journeys need design work?",
+      "Do you have editable files and a design system we should reuse?",
+      "Do you need static layouts or an interactive prototype for developer handoff?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Is “modern” in scope, and under what conditions?",
+      "Which aspects of “Apple-like” should guide the work?"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-003",
+    "checklist": [
+      "app",
+      "login",
+      "iOS",
+      "Android",
+      "workouts",
+      "progress tracking",
+      "community feed",
+      "fitness tracker"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "Fitness",
+      "Mobile application"
+    ],
+    "work": [
+      "mobile"
+    ],
+    "questions": [
+      "Which workouts need tracking, and is entry manual or synced from a device?",
+      "Who can view, post and moderate workout updates?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Can both platforms share a codebase or is native development required?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-004",
+    "checklist": [
+      "logo",
+      "packaging",
+      "templates"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "branding"
+    ],
+    "questions": [
+      "Which brand assets and file formats are in the final handoff?",
+      "How many product variants need packaging and are dielines available?",
+      "What dimensions and printer specifications apply?",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Is “need a logo plus some brand stuff (packaging, social templates, maybe a brochure)” in scope, and under what conditions?",
+      "What calendar date should we use for “soon”?",
+      "What calendar date should we use for “by Friday”?"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-005",
+    "checklist": [
+      "We need someone to rewrite our website copy",
+      "write a few SEO blog posts every month"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "copywriting"
+    ],
+    "questions": [
+      "How many pages or pieces do you need and how long should each be?",
+      "Who is the audience and what research materials will you supply?",
+      "What tone and search terms should guide the copy?",
+      "How many rounds of revisions are included?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-006",
+    "checklist": [
+      "Can you edit it into a punchy 2-minute highlight reel with cool animations, captions, and music"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "video"
+    ],
+    "questions": [
+      "How much raw footage needs review?",
+      "How many final cuts do you need and how long should they be?",
+      "Which platforms and aspect ratios should the exports fit?",
+      "Who clears music and footage rights?",
+      "How many rounds of revisions are included?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-007",
+    "checklist": [
+      "Instagram",
+      "LinkedIn"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "social"
+    ],
+    "questions": [
+      "How many posts and other pieces of content do you need each week or month?",
+      "Who supplies the copy, images and video for each post?",
+      "Should we create assets, publish supplied posts or also manage replies?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Is “consistent posting” in scope, and under what conditions?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-008",
+    "checklist": [
+      "store",
+      "payments",
+      "shipping",
+      "Shopify"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "Payment-enabled",
+      "E-commerce"
+    ],
+    "work": [
+      "commerce"
+    ],
+    "questions": [
+      "How many products and variants will be imported, and in what format?",
+      "How should customers pay, and when is payment captured?",
+      "Should we configure an existing theme or design a custom storefront?",
+      "Where do you ship and which tax rules apply?",
+      "Which actions should staff be able to perform?",
+      "What happens to payments after cancellation?",
+      "Where will stock quantities come from?"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-009",
+    "checklist": [
+      "dashboard",
+      "automate"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "Analytics dashboard",
+      "Automation"
+    ],
+    "work": [
+      "dashboard",
+      "automation"
+    ],
+    "questions": [
+      "What event starts the workflow and which systems should change?",
+      "Where is the dashboard data stored and how often must it refresh?",
+      "Can you share sample data so we can assess cleanup and volume?",
+      "Which metrics, refresh schedule and viewer permissions are required?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-010",
+    "checklist": [
+      "can answer customer questions",
+      "book demos",
+      "chatbot",
+      "AI"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "AI"
+    ],
+    "work": [
+      "ai"
+    ],
+    "questions": [
+      "What sources may the AI use to answer requests?",
+      "When should the assistant hand the conversation to a person?",
+      "Which calendar or scheduling service should receive bookings?",
+      "Which aspects of “like ChatGPT” should guide the work?",
+      "Who supplies the provider account and pays usage charges?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true
+      ]
+    ]
+  },
+  {
+    "id": "TC-011",
+    "checklist": [],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "repair",
+      "performance"
+    ],
+    "questions": [
+      "What stack is running and can we inspect the repository and staging environment?",
+      "Which steps reproduce the failure, and are logs available?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "How can we reproduce the reported issue?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "TC-012",
+    "checklist": [
+      "need our deck redesigned"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "presentation"
+    ],
+    "questions": [
+      "How many slides should the deck contain?",
+      "Will you supply the slide copy or should we develop the story?",
+      "Who will see the presentation and what editable format do you need?",
+      "What calendar date should we use for “next Thursday”?",
+      "How many rounds of revisions are included?",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV01",
+    "checklist": [
+      "one page",
+      "contact form"
+    ],
+    "excluded": [],
+    "readiness": "ready",
+    "expectedReadiness": "ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "unknown"
+    ],
+    "questions": [],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV02",
+    "checklist": [
+      "portal"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": "conditional",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "development"
+    ],
+    "questions": [
+      "Which functions are essential at launch? Example choices (not agreed) — A) Enquiries, B) Orders, C) Information only, or another answer.",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV03",
+    "checklist": [
+      "Fix intermittent upload crashes on our existing portal"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "repair"
+    ],
+    "questions": [
+      "What stack is running and can we inspect the repository and staging environment?",
+      "Which steps reproduce the failure, and are logs available?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV04",
+    "checklist": [
+      "search",
+      "webiste"
+    ],
+    "excluded": [
+      "subscriptions"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "Website"
+    ],
+    "work": [
+      "unknown"
+    ],
+    "questions": [
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV05",
+    "checklist": [
+      "three videos every week"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "video"
+    ],
+    "questions": [
+      "How many final cuts do you need and how long should they be?",
+      "Which platforms and aspect ratios should the exports fit?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Is “subtitles” in scope, and under what conditions?",
+      "How many rounds of revisions are included?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV06",
+    "checklist": [
+      "three pages"
+    ],
+    "excluded": [
+      "five pages"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "unknown"
+    ],
+    "questions": [
+      "Which functions are essential at launch? Example choices (not agreed) — A) Enquiries, B) Orders, C) Information only, or another answer.",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV07",
+    "checklist": [
+      "dashboard"
+    ],
+    "excluded": [
+      "AI"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "Analytics dashboard"
+    ],
+    "work": [
+      "dashboard"
+    ],
+    "questions": [
+      "Where is the dashboard data stored and how often must it refresh?",
+      "Which metrics, refresh schedule and viewer permissions are required?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV08",
+    "checklist": [
+      "Design 5 to 7 screens for a kiosk"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "design"
+    ],
+    "questions": [
+      "Do you have editable files and a design system we should reuse?",
+      "Do you need static layouts or an interactive prototype for developer handoff?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "How many rounds of revisions are included?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV09",
+    "checklist": [],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "unknown"
+    ],
+    "questions": [
+      "What should be delivered at launch? Example choices (not agreed) — A) One page, B) Multiple pages, C) Prototype, or another answer.",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Is “login” in scope, and under what conditions?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV10",
+    "checklist": [],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "unknown"
+    ],
+    "questions": [
+      "What should be delivered at launch? Example choices (not agreed) — A) One page, B) Multiple pages, C) Prototype, or another answer.",
+      "Which functions are essential at launch? Example choices (not agreed) — A) Enquiries, B) Orders, C) Information only, or another answer.",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "DEV11",
+    "checklist": [],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "unknown"
+    ],
+    "questions": [
+      "Which screen requirement applies to this release?",
+      "Which functions are essential at launch? Example choices (not agreed) — A) Enquiries, B) Orders, C) Information only, or another answer.",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV12",
+    "checklist": [
+      "Translate a safety manual into Tamil"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "translation"
+    ],
+    "questions": [
+      "How many words need translation in each target language?",
+      "Which editable source files or reference glossaries can you supply?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV13",
+    "checklist": [
+      "Edit a concert video",
+      "write an article"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "video",
+      "copywriting"
+    ],
+    "questions": [
+      "How many pages or pieces do you need and how long should each be?",
+      "How much raw footage needs review?",
+      "How many final cuts do you need and how long should they be?",
+      "Who is the audience and what research materials will you supply?",
+      "Which platforms and aspect ratios should the exports fit?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV14",
+    "checklist": [
+      "Move it to a new server"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "migration"
+    ],
+    "questions": [
+      "What stack is running and can we inspect the repository and staging environment?",
+      "Which systems and data must move, and what downtime is acceptable?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV15",
+    "checklist": [
+      "catalogue"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": null,
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "unknown"
+    ],
+    "questions": [
+      "Which functions are essential at launch? Example choices (not agreed) — A) Enquiries, B) Orders, C) Information only, or another answer.",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Who will supply or create these materials?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "DEV16",
+    "checklist": [
+      "dashboard"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "Analytics dashboard"
+    ],
+    "work": [
+      "dashboard"
+    ],
+    "questions": [
+      "Where is the dashboard data stored and how often must it refresh?",
+      "Which metrics, refresh schedule and viewer permissions are required?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-001",
+    "checklist": [
+      "We need our 42-page HR onboarding handbook localized into Spanish and French (Latin American Spanish, European French)"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "translation"
+    ],
+    "questions": [
+      "How many words need translation in each target language?",
+      "Which editable source files or reference glossaries can you supply?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-002",
+    "checklist": [
+      "Looking for someone to edit our bi-weekly founder podcast",
+      "audio cleanup",
+      "intro/outro music",
+      "show notes"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": "conditional",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "audio"
+    ],
+    "questions": [
+      "What are the source and target runtimes and how many episodes are involved?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Is “around 45 minutes” in scope, and under what conditions?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-003",
+    "checklist": [
+      "need 4 photorealistic 3D interior renders"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": "conditional",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "visualization"
+    ],
+    "questions": [
+      "Which views should be rendered and what models or drawings are available?",
+      "What resolution, retouching and file formats do you need?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-004",
+    "checklist": [
+      "Before our enterprise audit next month, we need a penetration test of our customer web app and REST API"
+    ],
+    "excluded": [
+      "social engineering",
+      "phishing"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "assessment"
+    ],
+    "questions": [
+      "Which parts should be reviewed and what should the final report cover?",
+      "What existing materials or access will be available for review?",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What calendar date should we use for “next month”?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-005",
+    "checklist": [
+      "We're moving off HubSpot to Salesforce for our 30-person sales team"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "migration"
+    ],
+    "questions": [
+      "What stack is running and can we inspect the repository and staging environment?",
+      "Which systems and data must move, and what downtime is acceptable?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-006",
+    "checklist": [
+      "need clear API docs, a quickstart guide, and 5 runnable code tutorials"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": "conditional",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "documentation"
+    ],
+    "questions": [
+      "Which interfaces and user journeys must the documentation cover?",
+      "What existing materials or access will be available for review?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-007",
+    "checklist": [
+      "Our university website needs a WCAG 2.1 AA accessibility audit covering key templates before fall semester",
+      "audit report only"
+    ],
+    "excluded": [
+      "Remediation"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "assessment"
+    ],
+    "questions": [
+      "Which parts should be reviewed and what should the final report cover?",
+      "What existing materials or access will be available for review?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-008",
+    "checklist": [
+      "someone to set up automated welcome",
+      "abandoned-cart email flows in Klaviyo",
+      "write the emails"
+    ],
+    "excluded": [],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "Automation"
+    ],
+    "work": [
+      "automation",
+      "copywriting"
+    ],
+    "questions": [
+      "How many pages or pieces do you need and how long should each be?",
+      "What event starts the workflow and which systems should change?",
+      "Who is the audience and what research materials will you supply?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "What tone and search terms should guide the copy?",
+      "How many rounds of revisions are included?"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-009",
+    "checklist": [
+      "need clean white-background e-commerce shots"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "photography"
+    ],
+    "questions": [
+      "How many products need shooting, and how many finished views per product?",
+      "Where will the shoot happen and who provides styling or models?",
+      "What resolution, retouching and file formats do you need?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-010",
+    "checklist": [
+      "We need both Figma UI design and Next.js frontend development for a 6-page B2B marketing site"
+    ],
+    "excluded": [
+      "existing WordPress blog"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "design",
+      "development"
+    ],
+    "questions": [
+      "Which screens and user journeys need design work?",
+      "Do you have editable files and a design system we should reuse?",
+      "Do you need static layouts or an interactive prototype for developer handoff?",
+      "Which functions are essential at launch? Example choices (not agreed) — A) Enquiries, B) Orders, C) Information only, or another answer.",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "How many rounds of revisions are included?"
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-011",
+    "checklist": [
+      "Design one A4 printable event flyer in PDF and PNG",
+      "PDF",
+      "PNG",
+      "Two revision rounds"
+    ],
+    "excluded": [],
+    "readiness": "ready",
+    "expectedReadiness": "ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "branding"
+    ],
+    "questions": [],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-012",
+    "checklist": [
+      "portal",
+      "invoice history",
+      "reorder button"
+    ],
+    "excluded": [
+      "8 screens",
+      "mobile app",
+      "SMS alerts"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "development"
+    ],
+    "questions": [
+      "Which screen requirement applies to this release?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer.",
+      "Is “£15,000” in scope, and under what conditions?",
+      "Is “SSO” in scope, and under what conditions?",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+      "Who will handle the final handoff? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true
+      ]
+    ]
+  },
+  {
+    "id": "HOLD-013",
+    "checklist": [
+      "We need a privacy policy and terms of service reviewed"
+    ],
+    "excluded": [],
+    "readiness": "conditional",
+    "expectedReadiness": "conditional",
+    "domains": [
+      "General project · domain uncertain"
+    ],
+    "work": [
+      "assessment"
+    ],
+    "questions": [
+      "Which parts should be reviewed and what should the final report cover?",
+      "What existing materials or access will be available for review?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "How will we know the work is complete? Example choices (not agreed) — A) Client approval, B) Test scenario, C) Review checklist, or another answer."
+    ],
+    "checks": [
+      [
+        true
+      ],
+      []
+    ]
+  },
+  {
+    "id": "HOLD-014",
+    "checklist": [
+      "3 to 5 doctors",
+      "booknig"
+    ],
+    "excluded": [
+      "WhatsApp"
+    ],
+    "readiness": "not ready",
+    "expectedReadiness": "not ready",
+    "domains": [
+      "Scheduling",
+      "Healthcare"
+    ],
+    "work": [
+      "development"
+    ],
+    "questions": [
+      "What patient information must be stored and who may see it?",
+      "Should bookings be instant, approved by a provider, or just requests?",
+      "How will available times be maintained and double bookings prevented?",
+      "When should the first version be ready? Example choices (not agreed) — A) Within a week, B) Within a month, C) Flexible, or another answer.",
+      "Is “Patient” in scope, and under what conditions?",
+      "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+      "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer."
+    ],
+    "checks": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      []
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+[local] HOLD-001 (Translation & Localization) -> partial_pass (31.06ms)
+[local] HOLD-002 (Podcast Production) -> partial_pass (14.03ms)
+[local] HOLD-003 (Architectural Visualization) -> fail (2.69ms)
+[local] HOLD-004 (Cybersecurity Assessment) -> fail (1.84ms)
+[local] HOLD-005 (CRM Migration) -> fail (0.88ms)
+[local] HOLD-006 (Technical Documentation) -> partial_pass (0.99ms)
+[local] HOLD-007 (Accessibility Auditing) -> fail (2.39ms)
+[local] HOLD-008 (Email Marketing) -> partial_pass (2.49ms)
+[local] HOLD-009 (Product Photography) -> fail (0.84ms)
+[local] HOLD-010 (Mixed Design & Development) -> partial_pass (1.76ms)
+[local] HOLD-011 (Detailed Fixed-Price Ready Brief) -> unscored (2.02ms)
+[local] HOLD-012 (Multiline Exclusions & Contradictions) -> partial_pass (5.39ms)
+[local] HOLD-013 (Legal / Non-Software Advisory Boundary) -> partial_pass (1.31ms)
+[local] HOLD-014 (Multilingual / Typo & Quantity Range Preservation) -> partial_pass (1.56ms)
+
+=== Evaluation Summary ===
+[local] total=14 executed=14 pass=0 partial=8 fail=5 errors=0
+JSON report: C:\Users\SANTHOSHMOHAN\OneDrive\Documents\ChatGPT\meet&hack\BriefReady\phase2\prior-holdout.json
+Markdown report: C:\Users\SANTHOSHMOHAN\OneDrive\Documents\ChatGPT\meet&hack\BriefReady\phase2\prior-holdout.md

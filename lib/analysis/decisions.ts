@@ -1,9 +1,65 @@
+import { supplied } from "./background";
 import { services, type Service } from "./intent";
 import type { Gap } from "./context";
 import type { VerifiedFinding, Priority } from "../contracts";
 // Service, decision, question, evidence resolving it, optional relevance gate, priority.
 type Decision = [Service[], string, string, RegExp, RegExp?, Priority?];
 const rules: Decision[] = [
+  [
+    ["photography"],
+    "Shoot volume",
+    "How many products need shooting, and how many finished views per product?",
+    /\d+ (?:photos|images|views) per (?:item|product)/i,
+  ],
+  [
+    ["photography"],
+    "Shoot setup",
+    "Where will the shoot happen and who provides styling or models?",
+    /studio provided|on location at/i,
+    undefined,
+    "high",
+  ],
+  [
+    ["photography", "visualization"],
+    "Image handoff",
+    "What resolution, retouching and file formats do you need?",
+    /\d+\s*[x×]\s*\d+.{0,30}(?:jpg|png|tiff)/i,
+    undefined,
+    "high",
+  ],
+  [
+    ["visualization"],
+    "Views and inputs",
+    "Which views should be rendered and what models or drawings are available?",
+    /views? (?:are|:)/i,
+  ],
+  [
+    ["audio"],
+    "Audio workload",
+    "What are the source and target runtimes and how many episodes are involved?",
+    /\d+ episodes.{0,60}\d+ minutes/i,
+  ],
+  [
+    ["assessment"],
+    "Review boundary",
+    "Which parts should be reviewed and what should the final report cover?",
+    /scope defined in|review scope:/i,
+  ],
+  [
+    ["documentation"],
+    "Documentation coverage",
+    "Which interfaces and user journeys must the documentation cover?",
+    /documentation scope:/i,
+  ],
+  [
+    ["documentation", "assessment"],
+    "Inputs and access",
+    "What existing materials or access will be available for review?",
+    /access provided|files attached/i,
+    undefined,
+    "high",
+  ],
+
   [
     ["translation"],
     "Word count",
@@ -133,7 +189,7 @@ const rules: Decision[] = [
   [
     ["social", "marketing"],
     "Posting cadence",
-    "Which channels should we cover and how many posts per week?",
+    "How many posts and other pieces of content do you need each week or month?",
     /\d+ posts? (?:per|a|each) (?:week|month)/i,
   ],
   [
@@ -264,6 +320,18 @@ export function decisions(
   text: string,
 ) {
   const gaps: Gap[] = [];
+  const evidence = facts
+    .filter((f) => f.status === "confirmed")
+    .map((f) => f.quote)
+    .join("\n");
+  const coverage = supplied(evidence);
+  const established: Record<string, boolean> = {
+    "Revision rounds": coverage.revisions,
+    "Print specifications": coverage.sizes && coverage.quality,
+    "Brand deliverables": coverage.format,
+    "Posting cadence": coverage.cadence,
+    "Content responsibility": coverage.materialSource,
+  };
   for (const [
     jobs,
     title,
@@ -273,9 +341,25 @@ export function decisions(
     priority = "critical",
   ] of rules) {
     const job = jobs.find((j) => work.includes(j));
-    if (!job || answered.test(text) || (when && !when.test(text))) continue;
+    if (
+      job === "social" &&
+      title === "Community management" &&
+      coverage.materialSource
+    )
+      continue;
+    if (
+      !job ||
+      established[title] ||
+      answered.test(evidence) ||
+      (when && !when.test(text))
+    )
+      continue;
     const parent = facts.find(
-      (f) => f.status !== "excluded" && services[job].test(f.quote),
+      (f) =>
+        f.status !== "excluded" &&
+        (services[job].test(f.quote) ||
+          (job === "social" &&
+            /instagram|linkedin|facebook|tiktok/i.test(f.quote))),
     );
     if (!parent) continue;
     gaps.push({
@@ -288,6 +372,22 @@ export function decisions(
       kind: "missing",
       impact: title + " affects the work needed for " + job + ".",
     });
+  }
+  if (work.includes("social") && !coverage.materialSource) {
+    const parent = facts.find((f) =>
+      /instagram|linkedin|facebook|tiktok|social media/i.test(f.quote),
+    );
+    if (parent)
+      gaps.push({
+        parent,
+        title: "Content creation responsibility",
+        question: "Who supplies the copy, images and video for each post?",
+        topic: "content",
+        impact: "Production effort changes the recurring price.",
+        priority: "critical",
+        kind: "missing",
+        method: "engagement rule",
+      });
   }
   return gaps;
 }

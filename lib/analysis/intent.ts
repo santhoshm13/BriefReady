@@ -1,31 +1,40 @@
+import { segment } from "./segments";
 // Work is identified separately from the platform on which it takes place.
 export const services = {
+  assessment:
+    /\b(?:audit|assess(?:ment)?|review(?:ed|ing)?|inspect|penetration test|evaluate)\b/i,
+  documentation: /\b(?:docs|document|documentation|technical writing)\b/i,
+  photography: /\b(?:photograph(?:y|ing)?|photo shoot|shots?)\b/i,
+  audio: /\b(?:podcast|audio editing|audio production)\b/i,
+  visualization: /\b(?:visuali[sz]ation|renders?|rendering)\b/i,
+
   repair:
     /\b(?:fix(?:ing)?|bugs?|broken|fails?|crash(?:es|ing)?|debug|troubleshoot|not working)\b/i,
   performance:
     /\b(?:optimi[sz]e|loading speed|slow|speed up|performance tuning)\b/i,
   migration:
-    /\b(?:migrat\w*|move\b.{0,45}\b(?:server|host|platform)|port to)\b/i,
+    /\b(?:migrat\w*|moving off|move\b.{0,45}\b(?:server|host|platform)|port to)\b/i,
   maintenance:
     /\b(?:maintain|maintenance|ongoing support|manage\b.{0,35}\b(?:site|website|server))\b/i,
-  redesign: /\b(?:redesign|refresh|revamp|facelift|moderni[sz]e|makeover)\b/i,
+  redesign:
+    /\b(?:redesign(?:ed|ing)?|refresh|revamp|facelift|moderni[sz]e|makeover)\b/i,
   design:
-    /\b(?:ui|ux|wireframes?|mockups?|figma|design system|interface design)\b/i,
+    /\b(?:design (?:(?:\d+|to|\s)+ )?screens?|ui|ux|wireframes?|mockups?|figma|design system|interface design)\b/i,
   presentation:
-    /\b(?:pitch deck|presentation|slide deck|powerpoint|investor deck|slides)\b/i,
+    /\b(?:deck redesigned|pitch deck|presentation|slide deck|powerpoint|investor deck|slides)\b/i,
   copywriting:
     /\b(?:copywriting|copywriter|website copy|web copy|sales copy|write|rewrite|writing|blog posts?|articles?|product descriptions?)\b/i,
   social:
-    /\b(?:social media|manage\b.{0,45}(?:instagram|tiktok|facebook)|run (?:our|my) socials|posting schedule)\b/i,
-  translation: /\b(?:translate|locali[sz]e|translation)\b/i,
+    /\b(?:social media|(?:take over|manage)\b.{0,55}(?:instagram|linkedin|tiktok|facebook)|run (?:our|my) socials|posting schedule)\b/i,
+  translation: /\b(?:translate|locali[sz]ed?|translation)\b/i,
   marketing:
-    /\b(?:marketing|ad campaign|lead generation|paid ads|seo campaign)\b/i,
+    /\b(?:marketing(?! site)|ad campaign|lead generation|paid ads|seo campaign)\b/i,
   video:
     /\b(?:video editing|video editor|footage|highlight reel|edit\b.{0,45}\bvideo|videos?|reels?)\b/i,
   motion:
     /\b(?:motion graphics|animated explainer|animator|animation project)\b/i,
   branding:
-    /\b(?:branding|brand identity|logo|packaging|brochures?|graphic design|business cards?)\b/i,
+    /\b(?:flyers?|branding|brand identity|logo|packaging|brochures?|graphic design|business cards?)\b/i,
   commerce: /\b(?:shopify|woocommerce|e-?commerce|online store)\b/i,
   analytics:
     /\b(?:analytics|data analysis|analyse|analyze|reporting|power bi|spreadsheets?)\b/i,
@@ -40,6 +49,11 @@ export const services = {
 };
 export type Service = keyof typeof services;
 export const nonBuild = new Set<Service>([
+  "assessment",
+  "documentation",
+  "photography",
+  "visualization",
+  "audio",
   "repair",
   "performance",
   "migration",
@@ -75,24 +89,7 @@ export function safeText(text: string) {
     .join("\n");
 }
 export function clauses(line: string) {
-  const out: { quote: string; at: number }[] = [];
-  for (const m of line
-    .split(ignoreInstruction)[0]
-    .matchAll(/(?:[^.!?;\n]|(?<=\d)\.(?=\d))+/g)) {
-    let start = m.index!;
-    for (const part of m[0].split(
-      /\b(?:but|however|and (?=(?:we |i |also )?(?:build|fix|write|redesign|create|need|want|add|design|manage|migrate|edit|provide|send|translate)\b))\b|[—;]|,\s*(?=(?:no(?! (?:more|later|less) than)|without|exclude|do not|don['’]t)\b)/i,
-    )) {
-      const at = line.indexOf(part, start);
-      start = at + part.length;
-      if (part.trim())
-        out.push({
-          quote: part.trim(),
-          at: at + part.length - part.trimStart().length,
-        });
-    }
-  }
-  return out;
+  return segment(line.split(ignoreInstruction)[0]);
 }
 export function engagements(text: string) {
   const found = new Set<Service>();
@@ -110,9 +107,34 @@ export function engagements(text: string) {
           ))
       )
         continue;
+      if (
+        /^(?:i|we|client|you) (?:will )?(?:supply|supplies|provide|provides|maintain the hosting)\b/i.test(
+          s,
+        )
+      )
+        continue;
       const hits = (Object.keys(services) as Service[]).filter((k) =>
         services[k].test(s),
       );
+      const main = hits.find((k) =>
+        [
+          "documentation",
+          "assessment",
+          "photography",
+          "visualization",
+          "audio",
+          "migration",
+          "translation",
+        ].includes(k),
+      );
+      if (main) {
+        found.add(main);
+        continue;
+      }
+      if (hits.includes("presentation")) {
+        found.add("presentation");
+        continue;
+      }
       const focused = hits.filter((k) => nonBuild.has(k));
       if (hits.includes("repair") || hits.includes("redesign"))
         hits.sort((a, b) => Number(nonBuild.has(b)) - Number(nonBuild.has(a)));
@@ -138,6 +160,16 @@ export function engagements(text: string) {
         found.add(k);
       }
     }
+  if (
+    [...found].some((k) => nonBuild.has(k)) &&
+    !/\b(?:build|develop|code|implement|integrate|set up|frontend development)\b/i.test(
+      text,
+    )
+  ) {
+    for (const k of found) if (!nonBuild.has(k)) found.delete(k);
+  }
+  if (/\b(?:frontend|backend|software) development\b/i.test(text))
+    found.add("development");
   return [...found];
 }
 const prices = [

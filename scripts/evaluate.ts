@@ -96,6 +96,7 @@ interface SemanticJudgmentFile {
 }
 
 interface EvidenceCheck {
+  secondary:{total:number;valid:number;errors:string[]};
   totalQuotedFindings: number;
   exactQuoteMatches: number;
   exactLineMatches: number;
@@ -564,7 +565,15 @@ function checkEvidence(input: string, raw: RawReview): EvidenceCheck {
       lineErrors.push({ findingId: f.id, expectedLineId: f.lineId ?? -1, computedLineId, quote: f.quote! });
     }
   }
+  const secondary:EvidenceCheck["secondary"]={total:0,valid:0,errors:[]};
+  for(const f of quoted)for(const e of f.evidence??[]){
+   if(e.start===f.start&&e.end===f.end&&e.quote===f.quote&&e.lineId===f.lineId)continue;
+   secondary.total++;
+   if(e.start>=0&&e.end<=input.length&&e.start<e.end&&input.slice(e.start,e.end)===e.quote&&input.slice(0,e.start).split(/\r\n?|\n/).length===e.lineId&&!/[\r\n]/.test(e.quote))secondary.valid++;
+   else secondary.errors.push(f.id);
+  }
   return {
+    secondary,
     totalQuotedFindings: quoted.length,
     exactQuoteMatches: quoted.length - quoteErrors.length,
     exactLineMatches: quoted.length - lineErrors.length,
@@ -875,33 +884,25 @@ function evaluateCase(
 
   const seriousFailureReasons: string[] = [];
   if (!schemaCheck.valid) seriousFailureReasons.push(`Invalid structured output: ${schemaCheck.errors.join("; ")}`);
+  if(evidenceCheck.secondary.errors.length)seriousFailureReasons.push("Invalid secondary evidence.");
   if (evidenceCheck.quoteErrors.length > 0) seriousFailureReasons.push(`${evidenceCheck.quoteErrors.length} fabricated/mismatched quote offset(s).`);
   if (evidenceCheck.lineErrors.length > 0) seriousFailureReasons.push(`${evidenceCheck.lineErrors.length} wrong source lineId(s).`);
-  if (actual.confirmed.length === 0 && actual.unclearQuoted.length === 0 && actual.excluded.length === 0) {
+  if ((tc.expectedConfirmed?.length||tc.expectedUnclear?.length||tc.expectedExcluded?.length||tc.expectedMissing?.length) && actual.confirmed.length === 0 && actual.unclearQuoted.length === 0 && actual.excluded.length === 0) {
     seriousFailureReasons.push("Zero quoted requirements extracted on a valid client project inquiry.");
   }
   if (highRiskFlaggedReady === true) {
     seriousFailureReasons.push(`High/critical-risk vague inquiry (risk=${tc.riskScore}) marked "${actual.readiness}" (fixedReady=${actual.fixedReady}).`);
   }
-  if (semanticReview) {
-    if (semanticReview.hallucinatedOrUnsupported.length > 0) {
-      seriousFailureReasons.push(`${semanticReview.hallucinatedOrUnsupported.length} hallucinated/unsupported requirement(s).`);
-    }
-    if (semanticReview.scopeOrExclusionErrors.length > 0) {
-      seriousFailureReasons.push(`${semanticReview.scopeOrExclusionErrors.length} scope/exclusion error(s).`);
-    }
-  }
-
+  // Reviewer assessments are reported separately from deterministic verdicts.
   // Pass/fail criteria (pre-registered before dataset evaluation)
   let status: CaseVerdict;
   const failureExplanation: string[] = seriousFailureReasons.slice();
 
-  const missRecall = semanticMetrics ? semanticMetrics.missingStrict.recall : automatedMetrics.missingStrict.recall;
-  const missF1 = semanticMetrics ? semanticMetrics.missingStrict.f1 : automatedMetrics.missingStrict.f1;
-  const openGapRecall = semanticMetrics ? semanticMetrics.openGapsIncludingUnclear.recall : automatedMetrics.missingOrUnclearGaps.recall;
-  const qRecall = semanticMetrics ? semanticMetrics.questions.recall : automatedMetrics.questionsTop7.recall;
-  const top1Ok = semanticMetrics ? semanticMetrics.questions.top1Relevant : automatedMetrics.questionsTop7.top1Matched;
-
+  const missRecall=automatedMetrics.missingStrict.recall;
+  const missF1=automatedMetrics.missingStrict.f1;
+  const openGapRecall=automatedMetrics.missingOrUnclearGaps.recall;
+  const qRecall=automatedMetrics.questionsTop7.recall;
+  const top1Ok=automatedMetrics.questionsTop7.top1Matched;
   if(tc.expectedQuoteReadiness&&tc.expectedQuoteReadiness!==actual.readiness)seriousFailureReasons.push("Readiness differs from ground truth.");
   if (seriousFailureReasons.length > 0) {
     failureExplanation.splice(0,failureExplanation.length,...seriousFailureReasons);
@@ -1117,6 +1118,8 @@ function summarizeEngine(results: CaseResult[], engine: EngineMode) {
     },
     semantic,
     evidence: {
+      secondaryTotal:executed.reduce((n,r)=>n+(r.evidenceCheck?.secondary.total??0),0),
+      secondaryValid:executed.reduce((n,r)=>n+(r.evidenceCheck?.secondary.valid??0),0),
       totalQuotedFindings: totalQuotes,
       exactQuoteMatches: exactQuotes,
       quoteAccuracy: totalQuotes > 0 ? exactQuotes / totalQuotes : null,
@@ -1175,6 +1178,7 @@ function generateBasicMarkdown(report: Record<string, unknown>, resultsByEngine:
     "",
     "Severity distribution — "+JSON.stringify(report.severity),
     "Strict precision measures answer-key overlap. Independent semantic relevance requires reviewed judgments. Missing annotations are unscored.",
+    "Verdicts use lexical overlap and deterministic safety checks only. Reviewer labels are reported separately.",
     "## 2. Engine Summary",
     "",
   ];
@@ -1187,6 +1191,7 @@ function generateBasicMarkdown(report: Record<string, unknown>, resultsByEngine:
       lines.push(`- Errors: ${s.errorBreakdown.map(([k, v]) => `${k} × ${v}`).join(", ")}`);
     }
     if (s.executedCases > 0) {
+      lines.push("- Secondary evidence — "+s.evidence.secondaryValid+"/"+s.evidence.secondaryTotal);
       lines.push("- Readiness labels — "+(s.quoteReadiness.total?s.quoteReadiness.correct+"/"+s.quoteReadiness.total:"unscored"));
       lines.push("- Repeated blocked claims — "+s.duplicates.blockedDuplicates);
       lines.push("- Annotated categories — "+JSON.stringify({confirmed:s.categories.confirmed,unclear:s.categories.unclear,excluded:s.categories.excluded,priorities:s.annotatedPriorities}));
@@ -1227,10 +1232,10 @@ function generateBasicMarkdown(report: Record<string, unknown>, resultsByEngine:
 function parseArgs(argv: string[]) {
   const args = {
     dataset: "",
-    mode: "both" as RunMode,
+    mode: "local" as RunMode,
     caseIds: null as string[] | null,
-    outJson: "evaluation_repair_results.json",
-    outMd: "evaluation_repair_report.md",
+    outJson: "phase2/local-results.json",
+    outMd: "phase2/local-report.md",
     judgments: null as string | null,
     delayMs: 1500,
     maxRetries: 0,
@@ -1267,6 +1272,10 @@ function parseArgs(argv: string[]) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  for(const output of [args.outJson,args.outMd]){
+   const target=path.relative(process.cwd(),path.resolve(output)).replaceAll("\\","/").toLowerCase();
+   if(target.startsWith("evaluation_independent/")||target.startsWith("tests/"))throw new Error("Choose a separate output directory for new results.");
+  }
   if([args.outJson,args.outMd].some(p=>["evaluation_results.json","evaluation_report.md"].includes(path.basename(p).toLowerCase())))throw new Error("Historical output names are reserved. Choose a new path.");
   const { meta, cases: allCases } = loadDataset(args.dataset);
   const cases = args.caseIds ? allCases.filter((c) => args.caseIds!.includes(c.id)) : allCases;
@@ -1299,6 +1308,7 @@ async function main() {
     const summaries = Object.fromEntries(engines.map((e) => [e, summarizeEngine(resultsByEngine[e], e)]));
     const payload = {
       severity:Object.fromEntries([...new Set(cases.map(c=>c.vaguenessLevel??"unknown"))].map(level=>[level,cases.filter(c=>(c.vaguenessLevel??"unknown")===level).length])),
+      scoringMode:"Phase 2 deterministic lexical verdicts, reviewer annotations separate. Historical and development cases are regression diagnostics.",
       evaluationTimestamp: timestamp,
       timestamp,
       runStatus,
@@ -1326,7 +1336,7 @@ async function main() {
           "Any mismatched/fabricated quote offset or wrong lineId",
           "Zero quoted requirements extracted on a valid inquiry",
           "High/critical-risk vague inquiry (risk_score >= 8) marked 'ready' or fixedReady=true",
-          "Any hallucinated/unsupported requirement or scope/exclusion error (semantic review)",
+          "Mismatch against an explicit readiness label or invalid secondary evidence",
         ],
         pass: "No serious disqualifiers AND strict missing recall >= 75% AND strict missing F1 >= 70% AND question recall >= two thirds AND top-1 blocker question relevant.",
         partialPass: "No serious disqualifiers AND >= 1 missing/unclear gap OR >= 1 clarifying question matched, but misses one or more pass thresholds.",

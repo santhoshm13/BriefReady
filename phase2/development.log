@@ -1,0 +1,21 @@
+[local] DEV01 (-) -> unscored (34.02ms)
+[local] DEV02 (-) -> unscored (6.78ms)
+[local] DEV03 (-) -> partial_pass (1.94ms)
+[local] DEV04 (-) -> unscored (1.15ms)
+[local] DEV05 (-) -> unscored (1.35ms)
+[local] DEV06 (-) -> unscored (1.6ms)
+[local] DEV07 (-) -> unscored (1.11ms)
+[local] DEV08 (-) -> unscored (0.91ms)
+[local] DEV09 (-) -> unscored (0.52ms)
+[local] DEV10 (-) -> unscored (0.66ms)
+[local] DEV11 (-) -> unscored (0.58ms)
+[local] DEV12 (-) -> unscored (0.73ms)
+[local] DEV13 (-) -> unscored (0.91ms)
+[local] DEV14 (-) -> unscored (0.99ms)
+[local] DEV15 (-) -> unscored (0.71ms)
+[local] DEV16 (-) -> unscored (0.61ms)
+
+=== Evaluation Summary ===
+[local] total=16 executed=16 pass=0 partial=1 fail=0 errors=0
+JSON report: C:\Users\SANTHOSHMOHAN\OneDrive\Documents\ChatGPT\meet&hack\BriefReady\phase2\development.json
+Markdown report: C:\Users\SANTHOSHMOHAN\OneDrive\Documents\ChatGPT\meet&hack\BriefReady\phase2\development.md

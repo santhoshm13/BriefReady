@@ -1,0 +1,17 @@
+[local] TC-001 (Web Development) -> fail (27.96ms)
+[local] TC-002 (UI/UX Design) -> partial_pass (4.59ms)
+[local] TC-003 (Mobile App Development) -> fail (9.54ms)
+[local] TC-004 (Branding & Graphic Design) -> partial_pass (1.59ms)
+[local] TC-005 (Copywriting & Content) -> partial_pass (1.09ms)
+[local] TC-006 (Video Editing & Motion Graphics) -> partial_pass (2.04ms)
+[local] TC-007 (Social Media Management) -> partial_pass (1.09ms)
+[local] TC-008 (E-commerce Setup) -> partial_pass (1.27ms)
+[local] TC-009 (Data Analytics & Automation) -> partial_pass (0.79ms)
+[local] TC-010 (AI & Chatbot Integration) -> fail (1.53ms)
+[local] TC-011 (Software Maintenance & Bug Fixing) -> partial_pass (1.43ms)
+[local] TC-012 (Presentation & Pitch Deck Design) -> partial_pass (0.75ms)
+
+=== Evaluation Summary ===
+[local] total=12 executed=12 pass=0 partial=9 fail=3 errors=0
+JSON report: C:\Users\SANTHOSHMOHAN\OneDrive\Documents\ChatGPT\meet&hack\BriefReady\phase2\original.json
+Markdown report: C:\Users\SANTHOSHMOHAN\OneDrive\Documents\ChatGPT\meet&hack\BriefReady\phase2\original.md

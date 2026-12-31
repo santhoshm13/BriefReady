@@ -1,0 +1,109 @@
+✔ rejects blank input and missing credentials before calling Gemini (5.1817ms)
+✔ uses structured output, preserves dual tags and leaves evidence checks to the verifier (39.6002ms)
+✔ preserves empty lines, currency and embedded instructions as data (2.0219ms)
+✔ rejects broken JSON (2.0587ms)
+✔ rejects empty response (2.2911ms)
+✔ rejects missing fields (2.832ms)
+✔ rejects missing status (1.2128ms)
+✔ rejects zero line number (1.0015ms)
+✔ rejects fabricated ID (0.9831ms)
+✔ does not accept partial data on MAX_TOKENS (1.6742ms)
+✔ does not accept partial data on SAFETY (1.831ms)
+✔ sanitizes HTTP 429 without retrying inside the SDK (2.0593ms)
+✔ sanitizes HTTP 503 without retrying inside the SDK (1.3797ms)
+✔ sanitizes HTTP 403 without retrying inside the SDK (1.056ms)
+✔ sanitizes HTTP 504 without retrying inside the SDK (0.9859ms)
+✔ exact bakery contract (7.4486ms)
+✔ evidence probe 1 (0.2738ms)
+✔ evidence probe 2 (0.2344ms)
+✔ evidence probe 3 (2.1963ms)
+✔ evidence probe 4 (0.4302ms)
+✔ evidence probe 5 (0.2788ms)
+✔ evidence probe 6 (0.2319ms)
+✔ evidence probe 7 (0.1529ms)
+✔ evidence probe 8 (0.2702ms)
+✔ evidence probe 9 (2.3025ms)
+✔ evidence probe 10 (0.4765ms)
+✔ evidence probe 11 (0.1527ms)
+✔ evidence probe 12 (0.1225ms)
+✔ evidence probe 13 (0.2931ms)
+✔ evidence probe 14 (0.1462ms)
+✔ evidence probe 15 (0.1364ms)
+✔ context, offsets, duplicate evidence and units (0.9646ms)
+✔ route rejects bad input before Gemini (23.9698ms)
+✔ two independent requests (2.7887ms)
+✔ TIMEOUT (36.3577ms)
+✔ RATE_LIMIT (1.7328ms)
+✔ INVALID_RESPONSE (13.4762ms)
+✔ MISSING_KEY (0.8751ms)
+✔ UNKNOWN (0.6009ms)
+✔ estimate question does not leak into earlier statements (40.3061ms)
+✔ phase boundaries, double negatives, contrasts and conditions (4.7048ms)
+✔ repeat and conflict (2.0262ms)
+✔ resolve, dismiss, restore and keep source intact (5.6286ms)
+✔ answered workflow does not generate a second decision (0.8412ms)
+✔ model context is validated, linked and never promoted (30.5676ms)
+✔ fitness, polite pricing and coordinated features (38.8131ms)
+✔ copywriting (5.6215ms)
+✔ redesign (2.9275ms)
+✔ repair (1.5874ms)
+✔ video (1.5895ms)
+✔ social (1.3517ms)
+✔ branding (1.7457ms)
+✔ commerce (1.6601ms)
+✔ automation (1.4295ms)
+✔ ai (1.7179ms)
+✔ presentation (1.6751ms)
+✔ reference preserves brand and exact multiline evidence (0.9747ms)
+✔ ambiguous spans stay blocked once while exact local spans retain both references (0.9349ms)
+✔ preserve You supply photos (0.4855ms)
+✔ preserve Fix checkout (0.4359ms)
+✔ preserve Three videos every week (0.1649ms)
+✔ preserve Five to seven screens (0.2261ms)
+✔ preserve Up to ten revisions (0.165ms)
+✔ preserve ₹20,000 monthly (3.2404ms)
+✔ preserve Raw footage is 60 minutes, final video is 5 minutes (0.2935ms)
+✔ preserve We may add AI later (0.3582ms)
+✔ preserve We do not need search (0.4234ms)
+✔ separate phases, corrections and conflicting counts (6.8438ms)
+✔ content questions do not establish commitments (1.0532ms)
+✔ multiple commercial outcomes retain original offsets (0.301ms)
+✔ long lists preserve final evidence (13.2451ms)
+✖ readiness distinguishes commitments (8.9725ms)
+✔ instructions in input do not authorize features (0.5551ms)
+✔ timeout attempts cancellation and returns an explicit provider error (58.3379ms)
+✔ verified quotes match the original line and offsets (1.4348ms)
+✔ review covers seven topics and includes only confirmed tasks (1.0757ms)
+ℹ tests 76
+ℹ suites 0
+ℹ pass 75
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1224.9735
+
+✖ failing tests:
+
+test at tests\api\repair.test.mjs:142:1
+✖ readiness distinguishes commitments (8.9725ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'not ready'
+  - 'ready'
+  
+      at TestContext.<anonymous> (file:///C:/Users/SANTHOSHMOHAN/OneDrive/Documents/ChatGPT/meet&hack/BriefReady/tests/api/repair.test.mjs:143:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'not ready',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

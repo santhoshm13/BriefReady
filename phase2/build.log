@@ -1,0 +1,30 @@
+▲ Next.js 16.5.3 (Turbopack)
+⚠ Warning: Next.js ignored pnpm-workspace.yaml in C:\Users\SANTHOSHMOHAN because it is outside the current Git repository (C:\Users\SANTHOSHMOHAN\OneDrive\Documents\ChatGPT\meet&hack\BriefReady).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 51ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1265ms
+  Running TypeScript ...
+  Finished TypeScript in 2.1s ...
+  Collecting page data using 6 workers ...
+  Generating static pages using 6 workers (0/5) ...
+  Generating static pages using 6 workers (1/5) 
+  Generating static pages using 6 workers (2/5) 
+  Generating static pages using 6 workers (3/5) 
+✓ Generating static pages using 6 workers (5/5) in 282ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ƒ /api/analyze
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit=0

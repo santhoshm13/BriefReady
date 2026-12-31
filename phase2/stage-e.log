@@ -1,0 +1,141 @@
+✔ rejects blank input and missing credentials before calling Gemini (3.1246ms)
+✔ uses structured output, preserves dual tags and leaves evidence checks to the verifier (31.4964ms)
+✔ preserves empty lines, currency and embedded instructions as data (2.1974ms)
+✔ rejects broken JSON (1.5695ms)
+✔ rejects empty response (1.4183ms)
+✔ rejects missing fields (2.8531ms)
+✔ rejects missing status (1.759ms)
+✔ rejects zero line number (1.5614ms)
+✔ rejects fabricated ID (1.4415ms)
+✔ does not accept partial data on MAX_TOKENS (1.4109ms)
+✔ does not accept partial data on SAFETY (1.3318ms)
+✔ sanitizes HTTP 429 without retrying inside the SDK (1.7437ms)
+✔ sanitizes HTTP 503 without retrying inside the SDK (1.395ms)
+✔ sanitizes HTTP 403 without retrying inside the SDK (0.9799ms)
+✔ sanitizes HTTP 504 without retrying inside the SDK (0.7643ms)
+✔ exact bakery contract (6.9679ms)
+✔ evidence probe 1 (0.2935ms)
+✔ evidence probe 2 (0.5088ms)
+✔ evidence probe 3 (2.6571ms)
+✔ evidence probe 4 (0.1939ms)
+✔ evidence probe 5 (0.1002ms)
+✔ evidence probe 6 (0.116ms)
+✔ evidence probe 7 (0.0863ms)
+✔ evidence probe 8 (0.0912ms)
+✔ evidence probe 9 (0.3204ms)
+✔ evidence probe 10 (0.2023ms)
+✔ evidence probe 11 (0.0814ms)
+✔ evidence probe 12 (0.0608ms)
+✔ evidence probe 13 (0.1355ms)
+✔ evidence probe 14 (0.063ms)
+✔ evidence probe 15 (0.0697ms)
+✔ context, offsets, duplicate evidence and units (0.5074ms)
+✔ route rejects bad input before Gemini (13.096ms)
+✔ two independent requests (1.8864ms)
+✔ TIMEOUT (24.1589ms)
+✔ RATE_LIMIT (14.9704ms)
+✔ INVALID_RESPONSE (16.0398ms)
+✔ MISSING_KEY (0.4254ms)
+✔ UNKNOWN (0.2416ms)
+✔ estimate question does not leak into earlier statements (34.2879ms)
+✔ phase boundaries, double negatives, contrasts and conditions (5.7944ms)
+✔ repeat and conflict (2.0096ms)
+✔ resolve, dismiss, restore and keep source intact (1.6546ms)
+✔ answered workflow does not generate a second decision (0.8041ms)
+✔ model context is validated, linked and never promoted (20.5327ms)
+✖ recurring service is not a scope commitment (44.9653ms)
+✔ rates, rough estimates and signed scope have different evidence requirements (6.5713ms)
+✔ print job distinguishes inputs, output, revision allowance and acceptance (5.9341ms)
+✔ objectives and commercial questions cannot authorize work (3.1541ms)
+✔ video quantity cannot conflict with its parent (5.0058ms)
+✔ HOLD-004 exclusions (2.7964ms)
+✔ HOLD-007 exclusions (9.2163ms)
+✔ HOLD-010 exclusions (2.0835ms)
+✔ HOLD-014 exclusions (7.6456ms)
+✔ No linen, thread or wax. (1.0626ms)
+✔ Neither glazing nor polishing. (0.8225ms)
+✔ Do not modify the legacy microsite. (0.7174ms)
+✔ We no longer need bindery services. (0.4173ms)
+✔ Leave the footnotes unchanged. (0.3732ms)
+✔ Everything except engraving. (0.2965ms)
+✔ Grading is not required. (0.4463ms)
+✔ Do not include payments or subscriptions. (0.4115ms)
+✔ Without paper proofs. (0.3488ms)
+✔ No problem. No later than Friday. Not only search but also filters. Without sacrificing performance. No more than five screens. We have no existing backend. (1.2664ms)
+✔ equivalent facts retain secondary spans (1.2113ms)
+✔ conflicts block quoting but respect unit, object, bounds, phase and frequency (5.4551ms)
+✔ quantitative constraints keep comparators, formats and units (0.2418ms)
+✔ protected boundaries preserve UTF-16 positions (2.4336ms)
+✔ coordinated items inherit their own action (2.4614ms)
+✔ Write documentation for our existing payment API. (1.1569ms)
+✔ Photograph products for our Shopify store. (0.9666ms)
+✔ Audit our website for accessibility. (0.7986ms)
+✔ Our SaaS dashboard feels outdated. Redesign it. (0.4209ms)
+✔ unfamiliar service is preserved with reduced coverage (1.526ms)
+✔ wrong actor and unsupported feature cannot be verified by a matching quote (0.3736ms)
+✔ all existing regression inputs retain exact primary and alternate evidence (50.6992ms)
+✔ fitness, polite pricing and coordinated features (44.3056ms)
+✔ copywriting (5.4428ms)
+✔ redesign (2.1167ms)
+✔ repair (1.547ms)
+✔ video (1.791ms)
+✔ social (1.7629ms)
+✔ branding (1.8941ms)
+✔ commerce (1.6993ms)
+✔ automation (1.3851ms)
+✔ ai (1.3341ms)
+✔ presentation (0.9451ms)
+✔ reference preserves brand and exact multiline evidence (0.6576ms)
+✔ ambiguous spans stay blocked once while exact local spans retain both references (0.7566ms)
+✔ preserve You supply photos (0.225ms)
+✔ preserve Fix checkout (0.1653ms)
+✔ preserve Three videos every week (0.07ms)
+✔ preserve Five to seven screens (0.1527ms)
+✔ preserve Up to ten revisions (0.1401ms)
+✔ preserve ₹20,000 monthly (1.8973ms)
+✔ preserve Raw footage is 60 minutes, final video is 5 minutes (0.1627ms)
+✔ preserve We may add AI later (0.1623ms)
+✔ preserve We do not need search (0.137ms)
+✔ separate phases, corrections and conflicting counts (6.2129ms)
+✔ content questions do not establish commitments (1.0026ms)
+✔ multiple commercial outcomes retain original offsets (0.2363ms)
+✔ long lists preserve final evidence (9.7951ms)
+✔ readiness distinguishes commitments (11.9495ms)
+✔ instructions in input do not authorize features (0.7942ms)
+✔ timeout attempts cancellation and returns an explicit provider error (44.6819ms)
+✔ verified quotes match the original line and offsets (1.3641ms)
+✔ review covers seven topics and includes only confirmed tasks (1.2456ms)
+ℹ tests 107
+ℹ suites 0
+ℹ pass 106
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 914.5122
+
+✖ failing tests:
+
+test at tests\api\phase2.test.mjs:14:1
+✖ recurring service is not a scope commitment (44.9653ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'consistent posting',
+      'Instagram',
+      'LinkedIn'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/SANTHOSHMOHAN/OneDrive/Documents/ChatGPT/meet&hack/BriefReady/tests/api/phase2.test.mjs:16:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'consistent posting', 'Instagram', 'LinkedIn' ],
+    expected: [ 'Instagram', 'LinkedIn' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

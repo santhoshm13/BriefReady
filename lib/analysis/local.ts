@@ -1,3 +1,5 @@
+import { quantities } from "./facts";
+import { exclusions, listItems } from "./segments";
 import {
   clauses,
   services,
@@ -19,7 +21,7 @@ const patterns: [Topic, RegExp, boolean?][] = [
   ],
   [
     "features",
-    /\b(?:online ordering|(?:online )?payments?|login|guest checkout|checkout|contact form|search|sms|subscriptions|animations|booking|SVG|PNG)\b/gi,
+    /\b(?:online ordering|(?:online )?payments?|login|filters?|wishlist|guest checkout|checkout|contact form|search|sms|subscriptions|animations|booking|PDF|SVG|PNG)\b/gi,
   ],
   [
     "features",
@@ -28,7 +30,7 @@ const patterns: [Topic, RegExp, boolean?][] = [
   ],
   [
     "timeline",
-    /\b(?:quickly|asap|tomorrow|soon|next \w+|by (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/gi,
+    /\b(?:quickly|asap|tomorrow|soon|no later than \w+|next \w+|by (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/gi,
     true,
   ],
   [
@@ -43,7 +45,7 @@ const patterns: [Topic, RegExp, boolean?][] = [
   ["timeline", /\b\d{4}-\d{2}-\d{2}\b/g],
   [
     "content",
-    /\b(?:I|we|you|client) (?:(?:will|might|may|can) )?(?:supply|provide|send|write|create) [^.!?;]+/gi,
+    /\b(?:I|we|you|client) (?:(?:will|might|may|can) )?(?:supply|supplies|provide|provides|send|write|create) [^.!?;]+/gi,
   ],
   ["roles", /\b(?:you|we|I) (?:will )?(?:deploy|host|maintain) [^.!?;]+/gi],
   ["acceptance", /\bdone when [^.!?;]+/gi],
@@ -83,7 +85,7 @@ patterns.push(
   ],
   [
     "deliverables",
-    /\b(?:pitch deck|presentations?|social media(?: management)?|instagram|tiktok|facebook|branding|packaging|brochures?|templates?|highlight reel|product descriptions?|website copy|blog posts?|shopify|automate|motion graphics|fitness tracker|rentals?|leasing|lease)\b/gi,
+    /\b(?:pitch deck|presentations?|social media(?: management)?|instagram|linkedin|tiktok|facebook|branding|packaging|brochures?|templates?|highlight reel|product descriptions?|website copy|blog posts?|shopify|automate|motion graphics|fitness tracker|rentals?|leasing|lease)\b/gi,
   ],
   [
     "deliverables",
@@ -155,6 +157,53 @@ export function localReview(text: string): VerificationResult {
       })),
     );
     const segments = clauses(line);
+    const bullet = /^\s*(?:[-•*]|\d+[.)])\s+/.exec(line);
+    if (bullet && segments.length === 1) {
+      const heading = text
+        .split(/\r\n?|\n/)
+        .slice(0, i)
+        .reverse()
+        .find((v) => v.trim() && !/^\s*(?:[-•*]|\d+[.)])\s+/.test(v));
+      if (
+        heading &&
+        /^(?:(?:we )?(?:need|require|include|build|deliver)|features|deliverables|exclude|without|out of scope)\s*:\s*$/i.test(
+          heading.trim(),
+        )
+      ) {
+        const b = segments[0];
+        if (/exclude|without|out of scope/i.test(heading)) {
+          push(i, b.at, b.quote, "requirement", "features", "excluded");
+          return;
+        }
+        if (!spans.length) push(i, b.at, b.quote, "requirement", "features");
+      }
+    }
+    for (const q of quantities(line)) {
+      if (
+        !/^(?:image|doctor|revision|administrator|photo|post|article|user|video|page|screen|slide|product|minute|second|gb|mb|tb|dpi)$/.test(
+          q.unit,
+        )
+      )
+        continue;
+      if (!spans.some((s) => s.at === q.offset && s.quote === q.raw))
+        spans.push({
+          topic: "deliverables",
+          quote: q.raw,
+          at: q.offset,
+          vague: q.approximate,
+        });
+    }
+    const denied = segments.flatMap(exclusions);
+    const clausesOfContext = segments.filter(
+      (s) =>
+        /^(?:(?:we|i|client|you) (?:will )?(?:filmed|have (?!a great idea|an idea)|already have|currently use|built|suppl(?:y|ies)|provide[sd]?|maintain|send)|our .{1,55}(?:feels|is outdated)|done when|delivery deadline|files are)\b/i.test(
+          s.quote,
+        ) && !/\b(?:need|want|add|include|request)\b/i.test(s.quote),
+    );
+    for (const x of denied) {
+      push(i, x.at, x.quote, "requirement", "features", "excluded");
+      if (x.future) items[items.length - 1].phase = "future";
+    }
     const replacement =
       /\b(?:initially|originally|previously)\b[^.!?;]*?\b(\d+|\w+) (pages?|screens?|videos?|slides?|revisions?)\b[, ]+(?:but )?(?:now|instead|actually) (?:only )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i.exec(
         line,
@@ -181,10 +230,47 @@ export function localReview(text: string): VerificationResult {
     }
     for (const { quote, at } of segments) {
       if (/^(?:we |i )?(?:already have|currently use)\b/i.test(quote)) continue;
+      if (clausesOfContext.some((s) => s.at === at)) continue;
+      if (
+        !work.length &&
+        !denied.length &&
+        /^(?:please )?(?:train|test|consult|configure|integrate|restore|convert|prepare|produce|record|compile|craft|compose|illustrate|develop)\s+/i.test(
+          quote,
+        ) &&
+        !commercial.test(quote)
+      ) {
+        push(i, at, quote, "service", "deliverables");
+        continue;
+      }
+      if (
+        !denied.length &&
+        !work.length &&
+        !commercial.test(quote) &&
+        /^(?:please )?(?:[a-z]+ (?:our|the|my|a|an) |(?:we need|i need) (?:someone to |a |an ))/i.test(
+          quote,
+        ) &&
+        !/^((?:we|i) (?:have|want|need)|need a project|build|create|include|if|no|without|leave|do not|except)\b/i.test(
+          quote,
+        ) &&
+        !spans.some((s) => s.at >= at && s.at < at + quote.length)
+      )
+        push(i, at, quote, "service", "deliverables", "unclear");
+      if (denied.some((d) => d.at >= at && d.at < at + quote.length)) continue;
       const job = work.find((k) => nonBuild.has(k) && services[k].test(quote));
       const defect = job === "repair" || job === "performance";
       if (
         job &&
+        !quantities(quote).some(
+          (q) =>
+            quote
+              .replace(/^(?:(?:we|i) )?(?:need|want|include|deliver) /i, "")
+              .trim()
+              .toLowerCase() === q.raw.toLowerCase(),
+        ) &&
+        !(
+          job === "social" &&
+          /\b(instagram|linkedin|facebook|tiktok)\b/i.test(quote)
+        ) &&
         !/\b(?:already have|previously had|will provide|will send)\b/i.test(
           quote,
         ) &&
@@ -192,10 +278,13 @@ export function localReview(text: string): VerificationResult {
         !commercial.test(quote) &&
         !/^no\b/i.test(quote)
       ) {
+        const requested = quote.split(
+          /\s+(?:so (?:we|it)|to grow|to boost|to increase|to improve|plus maybe|for our (?:shopify|investor|saas))\b/i,
+        )[0];
         push(
           i,
           at,
-          quote,
+          requested,
           defect ? "defect" : "service",
           "deliverables",
           defect && !/\b(fix|repair|improve|optimize|debug)\b/i.test(quote)
@@ -208,40 +297,51 @@ export function localReview(text: string): VerificationResult {
         /\b(?:need|want|include|support|add|build|implement|must have|should have|require|features include|just)\s+(?!to\b)/i.exec(
           quote,
         );
-      if (!lead || commercial.test(quote) || courtesy.test(quote) || job)
+      if (
+        !lead ||
+        commercial.test(quote) ||
+        courtesy.test(quote) ||
+        job ||
+        /\b(?:need it to|want it to|want more|want better)\b/i.test(quote)
+      )
         continue;
       const base = lead.index + lead[0].length;
-      for (const m of quote.slice(base).matchAll(/[^,]+/g)) {
-        let pos = base + m.index!;
-        for (const piece of m[0].split(/\b(?:and|with|plus)\b/i)) {
-          const start = quote.indexOf(piece, pos);
-          pos = start + piece.length;
-          const token = piece.trim().replace(/^(?:a |an |the )/i, "");
-          const offset = at + start + piece.indexOf(token);
-          if (
-            !token ||
-            token.length > 80 ||
-            !/[a-z]/i.test(token) ||
-            /^(?:a|an|the|it|this|that|both|you|we|some|anything|help|project|something|not|no|maybe|if|our|your)\b/i.test(
-              token,
-            ) ||
-            background.test(token) ||
-            reference.test(token)
-          )
-            continue;
-          if (spans.some((s) => s.at >= offset && s.at < offset + token.length))
-            continue;
-          push(
-            i,
-            offset,
+      for (const part of listItems(quote.slice(base))) {
+        const token = part.quote.replace(/^(?:a |an |the )/i, "");
+        const offset = at + base + part.at + part.quote.indexOf(token);
+        if (
+          !token ||
+          token.length > 80 ||
+          !/[a-z]/i.test(token) ||
+          /^(?:a|an|the|it|this|that|both|you|we|some|anything|help|project|something|not|no|maybe|if|our|your)\b/i.test(
             token,
-            "requirement",
-            /build|create/i.test(lead[0]) ? "deliverables" : "features",
-            /^(?:do|should|could|can) we/i.test(quote)
-              ? "unclear"
-              : "confirmed",
-          );
+          ) ||
+          background.test(token) ||
+          reference.test(token)
+        )
+          continue;
+        if (
+          /^(?:regular|consistent|frequent|occasional|ongoing)\b/i.test(token)
+        ) {
+          push(i, offset, token, "preference", "features", "unclear");
+          continue;
         }
+        if (
+          /^(?:more|better|higher|improved|increased|good|great|nice|cleaner|easier|be|look|feel|grow|boost|tells?|get)\b/i.test(
+            token,
+          )
+        )
+          continue;
+        if (spans.some((s) => s.at >= offset && s.at < offset + token.length))
+          continue;
+        push(
+          i,
+          offset,
+          token,
+          "requirement",
+          /build|create/i.test(lead[0]) ? "deliverables" : "features",
+          /^(?:do|should|could|can) we/i.test(quote) ? "unclear" : "confirmed",
+        );
       }
     }
     for (const m of line.matchAll(/\b[a-z]{6,15}\b/gi)) {
@@ -264,10 +364,70 @@ export function localReview(text: string): VerificationResult {
         quote.endsWith(replacement[2])
       )
         continue;
+      if (
+        denied.some(
+          (d) => at < d.at + d.quote.length && d.at < at + quote.length,
+        )
+      )
+        continue;
       const segment = segments.find(
         (s) => s.at <= at && at < s.at + s.quote.length,
       );
       const phrase = segment?.quote || line;
+      if (
+        clausesOfContext.includes(segment!) &&
+        ["features", "deliverables"].includes(topic)
+      )
+        continue;
+      if (topic === "budget" && commercial.test(quote)) continue;
+      if (
+        /^(?:instagram|linkedin|facebook|tiktok)$/i.test(quote) &&
+        !work.includes("social")
+      )
+        continue;
+      if (
+        /^(?:SaaS|delivery)$/i.test(quote) &&
+        !/\b(?:build|include|develop|support|need|add)\b/i.test(phrase)
+      )
+        continue;
+      if (
+        /^(?:website|site|api|portal|e-commerce|templates?|brochure|store|dashboard|saas|app|web app)$/i.test(
+          quote,
+        ) &&
+        ((work.some((k) =>
+          [
+            "assessment",
+            "photography",
+            "visualization",
+            "documentation",
+            "repair",
+            "migration",
+            "redesign",
+          ].includes(k),
+        ) &&
+          !/\b(?:build|develop|implement|create)\b/i.test(phrase)) ||
+          (/\b(?:our|existing|my|current) (?:\w+ )?$/i.test(
+            line.slice(0, at),
+          ) &&
+            work.includes("ai")))
+      )
+        continue;
+      if (
+        /^(?:by )?\d+[ -](?:minute|day|hour|second)s?$/i.test(quote) &&
+        services.video.test(phrase)
+      )
+        continue;
+      if (
+        topic === "deliverables" &&
+        items.some(
+          (f) =>
+            f.lineId === i + 1 &&
+            f.intent === "service" &&
+            f.quote.includes(quote) &&
+            quantities(quote).length > 0,
+        )
+      )
+        continue;
       const compare = reference.test(quote);
       if (
         topic === "content" &&
@@ -422,11 +582,23 @@ export function reconcile(
           f.start === v.start &&
           f.end === v.end &&
           v.status === "confirmed" &&
-          f.phase === "conditional"
+          f.phase === "conditional" &&
+          v.support !== "model-reviewed"
         ) {
           v.status = "unclear";
           v.phase = f.phase;
           v.reason = f.reason;
+        }
+        if (
+          f.status === "excluded" &&
+          v.support === "model-reviewed" &&
+          v.status === "confirmed" &&
+          v.start >= f.start &&
+          v.end <= f.end
+        ) {
+          v.status = "unclear";
+          v.reason = "Local and model polarity disagree. Verify scope.";
+          continue;
         }
         if (f.status === "excluded" && v.start >= f.start && v.end <= f.end) {
           v.status = "excluded";

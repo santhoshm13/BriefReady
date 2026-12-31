@@ -1,0 +1,727 @@
+{
+  "generatedAt": "2026-12-31T09:23:48.757Z",
+  "nodeVersion": "v24.12.0",
+  "officialSuite": {
+    "command": "node --conditions=react-server --import tsx --test tests/ai.test.mjs tests/contracts.test.mjs tests/api/backend.test.mjs tests/api/intelligence.test.mjs tests/api/repair.test.mjs",
+    "exitCode": 0,
+    "durationMs": 800,
+    "discovered": 76,
+    "executed": 76,
+    "passed": 76,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "failures": [],
+    "rawTail": [
+      "ok 76 - review covers seven topics and includes only confirmed tasks",
+      "  ---",
+      "  duration_ms: 1.2771",
+      "  type: 'test'",
+      "  ...",
+      "1..76",
+      "# tests 76",
+      "# suites 0",
+      "# pass 76",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0",
+      "# duration_ms 744.4618",
+      ""
+    ],
+    "tests": [
+      {
+        "number": 1,
+        "status": "pass",
+        "name": "rejects blank input and missing credentials before calling Gemini"
+      },
+      {
+        "number": 2,
+        "status": "pass",
+        "name": "uses structured output, preserves dual tags and leaves evidence checks to the verifier"
+      },
+      {
+        "number": 3,
+        "status": "pass",
+        "name": "preserves empty lines, currency and embedded instructions as data"
+      },
+      {
+        "number": 4,
+        "status": "pass",
+        "name": "rejects broken JSON"
+      },
+      {
+        "number": 5,
+        "status": "pass",
+        "name": "rejects empty response"
+      },
+      {
+        "number": 6,
+        "status": "pass",
+        "name": "rejects missing fields"
+      },
+      {
+        "number": 7,
+        "status": "pass",
+        "name": "rejects missing status"
+      },
+      {
+        "number": 8,
+        "status": "pass",
+        "name": "rejects zero line number"
+      },
+      {
+        "number": 9,
+        "status": "pass",
+        "name": "rejects fabricated ID"
+      },
+      {
+        "number": 10,
+        "status": "pass",
+        "name": "does not accept partial data on MAX_TOKENS"
+      },
+      {
+        "number": 11,
+        "status": "pass",
+        "name": "does not accept partial data on SAFETY"
+      },
+      {
+        "number": 12,
+        "status": "pass",
+        "name": "sanitizes HTTP 429 without retrying inside the SDK"
+      },
+      {
+        "number": 13,
+        "status": "pass",
+        "name": "sanitizes HTTP 503 without retrying inside the SDK"
+      },
+      {
+        "number": 14,
+        "status": "pass",
+        "name": "sanitizes HTTP 403 without retrying inside the SDK"
+      },
+      {
+        "number": 15,
+        "status": "pass",
+        "name": "sanitizes HTTP 504 without retrying inside the SDK"
+      },
+      {
+        "number": 16,
+        "status": "pass",
+        "name": "exact bakery contract"
+      },
+      {
+        "number": 17,
+        "status": "pass",
+        "name": "evidence probe 1"
+      },
+      {
+        "number": 18,
+        "status": "pass",
+        "name": "evidence probe 2"
+      },
+      {
+        "number": 19,
+        "status": "pass",
+        "name": "evidence probe 3"
+      },
+      {
+        "number": 20,
+        "status": "pass",
+        "name": "evidence probe 4"
+      },
+      {
+        "number": 21,
+        "status": "pass",
+        "name": "evidence probe 5"
+      },
+      {
+        "number": 22,
+        "status": "pass",
+        "name": "evidence probe 6"
+      },
+      {
+        "number": 23,
+        "status": "pass",
+        "name": "evidence probe 7"
+      },
+      {
+        "number": 24,
+        "status": "pass",
+        "name": "evidence probe 8"
+      },
+      {
+        "number": 25,
+        "status": "pass",
+        "name": "evidence probe 9"
+      },
+      {
+        "number": 26,
+        "status": "pass",
+        "name": "evidence probe 10"
+      },
+      {
+        "number": 27,
+        "status": "pass",
+        "name": "evidence probe 11"
+      },
+      {
+        "number": 28,
+        "status": "pass",
+        "name": "evidence probe 12"
+      },
+      {
+        "number": 29,
+        "status": "pass",
+        "name": "evidence probe 13"
+      },
+      {
+        "number": 30,
+        "status": "pass",
+        "name": "evidence probe 14"
+      },
+      {
+        "number": 31,
+        "status": "pass",
+        "name": "evidence probe 15"
+      },
+      {
+        "number": 32,
+        "status": "pass",
+        "name": "context, offsets, duplicate evidence and units"
+      },
+      {
+        "number": 33,
+        "status": "pass",
+        "name": "route rejects bad input before Gemini"
+      },
+      {
+        "number": 34,
+        "status": "pass",
+        "name": "two independent requests"
+      },
+      {
+        "number": 35,
+        "status": "pass",
+        "name": "TIMEOUT"
+      },
+      {
+        "number": 36,
+        "status": "pass",
+        "name": "RATE_LIMIT"
+      },
+      {
+        "number": 37,
+        "status": "pass",
+        "name": "INVALID_RESPONSE"
+      },
+      {
+        "number": 38,
+        "status": "pass",
+        "name": "MISSING_KEY"
+      },
+      {
+        "number": 39,
+        "status": "pass",
+        "name": "UNKNOWN"
+      },
+      {
+        "number": 40,
+        "status": "pass",
+        "name": "estimate question does not leak into earlier statements"
+      },
+      {
+        "number": 41,
+        "status": "pass",
+        "name": "phase boundaries, double negatives, contrasts and conditions"
+      },
+      {
+        "number": 42,
+        "status": "pass",
+        "name": "repeat and conflict"
+      },
+      {
+        "number": 43,
+        "status": "pass",
+        "name": "resolve, dismiss, restore and keep source intact"
+      },
+      {
+        "number": 44,
+        "status": "pass",
+        "name": "answered workflow does not generate a second decision"
+      },
+      {
+        "number": 45,
+        "status": "pass",
+        "name": "model context is validated, linked and never promoted"
+      },
+      {
+        "number": 46,
+        "status": "pass",
+        "name": "fitness, polite pricing and coordinated features"
+      },
+      {
+        "number": 47,
+        "status": "pass",
+        "name": "copywriting"
+      },
+      {
+        "number": 48,
+        "status": "pass",
+        "name": "redesign"
+      },
+      {
+        "number": 49,
+        "status": "pass",
+        "name": "repair"
+      },
+      {
+        "number": 50,
+        "status": "pass",
+        "name": "video"
+      },
+      {
+        "number": 51,
+        "status": "pass",
+        "name": "social"
+      },
+      {
+        "number": 52,
+        "status": "pass",
+        "name": "branding"
+      },
+      {
+        "number": 53,
+        "status": "pass",
+        "name": "commerce"
+      },
+      {
+        "number": 54,
+        "status": "pass",
+        "name": "automation"
+      },
+      {
+        "number": 55,
+        "status": "pass",
+        "name": "ai"
+      },
+      {
+        "number": 56,
+        "status": "pass",
+        "name": "presentation"
+      },
+      {
+        "number": 57,
+        "status": "pass",
+        "name": "reference preserves brand and exact multiline evidence"
+      },
+      {
+        "number": 58,
+        "status": "pass",
+        "name": "ambiguous spans stay blocked once while exact local spans retain both references"
+      },
+      {
+        "number": 59,
+        "status": "pass",
+        "name": "preserve You supply photos"
+      },
+      {
+        "number": 60,
+        "status": "pass",
+        "name": "preserve Fix checkout"
+      },
+      {
+        "number": 61,
+        "status": "pass",
+        "name": "preserve Three videos every week"
+      },
+      {
+        "number": 62,
+        "status": "pass",
+        "name": "preserve Five to seven screens"
+      },
+      {
+        "number": 63,
+        "status": "pass",
+        "name": "preserve Up to ten revisions"
+      },
+      {
+        "number": 64,
+        "status": "pass",
+        "name": "preserve ₹20,000 monthly"
+      },
+      {
+        "number": 65,
+        "status": "pass",
+        "name": "preserve Raw footage is 60 minutes, final video is 5 minutes"
+      },
+      {
+        "number": 66,
+        "status": "pass",
+        "name": "preserve We may add AI later"
+      },
+      {
+        "number": 67,
+        "status": "pass",
+        "name": "preserve We do not need search"
+      },
+      {
+        "number": 68,
+        "status": "pass",
+        "name": "separate phases, corrections and conflicting counts"
+      },
+      {
+        "number": 69,
+        "status": "pass",
+        "name": "content questions do not establish commitments"
+      },
+      {
+        "number": 70,
+        "status": "pass",
+        "name": "multiple commercial outcomes retain original offsets"
+      },
+      {
+        "number": 71,
+        "status": "pass",
+        "name": "long lists preserve final evidence"
+      },
+      {
+        "number": 72,
+        "status": "pass",
+        "name": "readiness distinguishes commitments"
+      },
+      {
+        "number": 73,
+        "status": "pass",
+        "name": "instructions in input do not authorize features"
+      },
+      {
+        "number": 74,
+        "status": "pass",
+        "name": "timeout attempts cancellation and returns an explicit provider error"
+      },
+      {
+        "number": 75,
+        "status": "pass",
+        "name": "verified quotes match the original line and offsets"
+      },
+      {
+        "number": 76,
+        "status": "pass",
+        "name": "review covers seven topics and includes only confirmed tasks"
+      }
+    ]
+  },
+  "staticChecks": {
+    "tsc": {
+      "exitCode": 0,
+      "output": "OK (0 errors)"
+    },
+    "eslint": {
+      "exitCode": 0,
+      "output": "OK (0 errors/warnings)"
+    }
+  },
+  "independentReliabilityProbes": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "probes": [
+      {
+        "name": "vercel-per-identity-rate-limit-12-per-min",
+        "category": "rate_limiting",
+        "status": "pass",
+        "durationMs": 36.09,
+        "detail": {
+          "ip1Statuses": [
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            200,
+            429
+          ],
+          "ip2Status": 200
+        }
+      },
+      {
+        "name": "shared-fallback-quota-60-per-min-ignores-spoofed-header",
+        "category": "rate_limiting",
+        "status": "pass",
+        "durationMs": 11.7,
+        "detail": {
+          "okCount": 60,
+          "first429AtRequest": 61,
+          "note": "In-process Map resets on cold start and is not distributed."
+        }
+      },
+      {
+        "name": "quota-bucket-shared-across-createHandler-and-vercel-1-isolation",
+        "category": "rate_limiting",
+        "status": "pass",
+        "durationMs": 0.27,
+        "detail": {
+          "sharedAcrossHandlersInSameProcess": true
+        }
+      },
+      {
+        "name": "pre-aborted-request-signal-returns-499-without-provider-call",
+        "category": "cancellation",
+        "status": "pass",
+        "durationMs": 0.71,
+        "detail": {
+          "status": 499,
+          "code": "CANCELLED",
+          "providerCalls": 0
+        }
+      },
+      {
+        "name": "mid-flight-abort-propagates-to-provider-signal",
+        "category": "cancellation",
+        "status": "pass",
+        "durationMs": 30.03,
+        "detail": {
+          "status": 504,
+          "providerAbortedCount": 1,
+          "body": {
+            "error": {
+              "code": "TIMEOUT",
+              "message": "Analysis timed out.",
+              "retryable": true
+            }
+          }
+        }
+      },
+      {
+        "name": "empty-candidates-returns-422-no-project",
+        "category": "error_handling",
+        "status": "pass",
+        "durationMs": 0.69,
+        "detail": {
+          "status": 422,
+          "code": "NO_PROJECT"
+        }
+      },
+      {
+        "name": "input-boundaries-10000-chars-utf8-bytes-content-type",
+        "category": "input_limits",
+        "status": "pass",
+        "durationMs": 3.28,
+        "detail": {
+          "ok10000": 200,
+          "over10001": 413,
+          "overBytes": 413,
+          "badCt": 415,
+          "badJson": 400,
+          "tooShort": 400
+        }
+      },
+      {
+        "name": "usage-metadata-and-cost-calculation",
+        "category": "telemetry",
+        "status": "pass",
+        "durationMs": 12.85,
+        "detail": {
+          "withRates": {
+            "model": "gemini-3.1-flash-lite-mock",
+            "input": 1000,
+            "output": 500,
+            "total": 1500,
+            "costUsd": 0.00125
+          },
+          "withoutRates": {
+            "model": "gemini-3.1-flash-lite-mock",
+            "input": 1000,
+            "output": 500,
+            "total": 1500
+          },
+          "note": "output tokens computed as total - input (includes thoughtsTokenCount when present)."
+        }
+      },
+      {
+        "name": "partial-mode-transparency-on-blocked-claim",
+        "category": "fallback_transparency",
+        "status": "pass",
+        "durationMs": 18.85,
+        "detail": {
+          "mode": "partial",
+          "partial": true,
+          "readiness": "not ready",
+          "blocked": 1,
+          "telemetry": {
+            "usage": [],
+            "attempts": 1,
+            "elapsedMs": 18
+          }
+        }
+      },
+      {
+        "name": "provider-error-sanitization-and-retry-counts",
+        "category": "error_handling",
+        "status": "pass",
+        "durationMs": 3.59,
+        "detail": [
+          {
+            "code": "RATE_LIMIT",
+            "status": 429,
+            "calls": 2
+          },
+          {
+            "code": "UNAVAILABLE",
+            "status": 503,
+            "calls": 2
+          },
+          {
+            "code": "PROVIDER_REJECTED",
+            "status": 502,
+            "calls": 1
+          },
+          {
+            "code": "BLOCKED",
+            "status": 422,
+            "calls": 1
+          },
+          {
+            "code": "TRUNCATED",
+            "status": 422,
+            "calls": 1
+          },
+          {
+            "code": "INVALID_RESPONSE",
+            "status": 502,
+            "calls": 2
+          },
+          {
+            "code": "MISSING_KEY",
+            "status": 503,
+            "calls": 1
+          }
+        ]
+      },
+      {
+        "name": "legitimate-rental-with-please-still-detected",
+        "category": "regression_edge",
+        "status": "pass",
+        "durationMs": 4.76,
+        "detail": {
+          "domains": [
+            "Rental / booking"
+          ],
+          "topQ": "Should bookings be instant, approved by a provider, or just requests?"
+        }
+      },
+      {
+        "name": "paraphrased-responsibility-reversal-blocked",
+        "category": "regression_edge",
+        "status": "pass",
+        "durationMs": 0.13,
+        "detail": {
+          "findings": []
+        }
+      },
+      {
+        "name": "missing-key-returns-503-on-live-route",
+        "category": "error_handling",
+        "status": "pass",
+        "durationMs": 0.14,
+        "detail": {
+          "errCode": "MISSING_KEY"
+        }
+      },
+      {
+        "name": "x-forwarded-for-not-trusted-on-vercel",
+        "category": "rate_limiting",
+        "status": "pass",
+        "durationMs": 0.35,
+        "detail": {
+          "statusWithSpoofedXff": 429
+        }
+      },
+      {
+        "name": "branding-by-friday-extracts-deadline-and-packages",
+        "category": "regression_edge",
+        "status": "pass",
+        "durationMs": 1.81,
+        "detail": {
+          "engagements": [
+            "branding"
+          ],
+          "domains": [
+            "General project · domain uncertain"
+          ],
+          "visible": [
+            {
+              "status": "confirmed",
+              "topic": "deliverables",
+              "claim": "Design packaging and brochures by Friday",
+              "quote": "Design packaging and brochures by Friday"
+            },
+            {
+              "status": "unclear",
+              "topic": "timeline",
+              "claim": "by Friday",
+              "quote": "by Friday"
+            },
+            {
+              "status": "confirmed",
+              "topic": "deliverables",
+              "claim": "packaging",
+              "quote": "packaging"
+            },
+            {
+              "status": "confirmed",
+              "topic": "deliverables",
+              "claim": "brochures",
+              "quote": "brochures"
+            },
+            {
+              "status": "missing",
+              "topic": "deliverables",
+              "claim": "Brand deliverables",
+              "quote": null
+            },
+            {
+              "status": "missing",
+              "topic": "deliverables",
+              "claim": "Packaging variants",
+              "quote": null
+            },
+            {
+              "status": "missing",
+              "topic": "deliverables",
+              "claim": "Print specifications",
+              "quote": null
+            },
+            {
+              "status": "missing",
+              "topic": "deliverables",
+              "claim": "Revision rounds",
+              "quote": null
+            },
+            {
+              "status": "missing",
+              "topic": "budget",
+              "claim": "Budget",
+              "quote": null
+            },
+            {
+              "status": "missing",
+              "topic": "acceptance",
+              "claim": "Acceptance",
+              "quote": null
+            }
+          ],
+          "q1": "Which brand assets and file formats are in the final handoff?"
+        }
+      }
+    ]
+  }
+}

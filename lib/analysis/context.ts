@@ -380,7 +380,11 @@ export function context(findings: VerifiedFinding[], source: string) {
     domains: domains.size
       ? [...domains]
       : ["General project · domain uncertain"],
-    gaps,
+    gaps: gaps.sort(
+      (a, b) =>
+        Number(b.title === "Marketplace scope") -
+        Number(a.title === "Marketplace scope"),
+    ),
     api,
     portfolio,
     ref,
