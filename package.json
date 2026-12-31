@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "tsc --noEmit && eslint . && node --test tests/contracts.test.mjs"
+    "check": "tsc --noEmit && eslint . && node --test tests/contracts.test.mjs && npm run test:ai",
+    "test:ai": "node --conditions=react-server --import tsx --test tests/ai.test.mjs",
+    "smoke:ai": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/smoke-ai.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
@@ -15,6 +17,7 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -25,6 +28,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.18",
     "typescript": "^5"
   }
 }

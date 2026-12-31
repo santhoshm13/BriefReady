@@ -25,7 +25,22 @@ Use `git switch -c <your-branch>` once, then push your own branch. Coordinate ch
 3. Prabanjan’s pure review function accepts verified data and user decisions. Coverage counts distinct mentioned topics out of seven. Missing topics do not count. The UI can reuse the function after edits without another model call.
 4. Return AnalysisResult on success or ApiError with a non-2xx HTTP status on failure. Nithin owns the final integration.
 
-This starter defines interfaces and fixtures. Live extraction, verification, review and the product UI are implementation tasks.
+## Gemini extraction
+
+The server-only adapter in `lib/ai/extract.ts` accepts the original unmodified message. Import it only from server code.
+
+```ts
+import { extractRequirements } from "@/lib/ai/extract";
+
+const candidates = await extractRequirements(text);
+// Pass candidates and the same text to Santhosh's verifyFindings before building a review.
+```
+
+The adapter uses the Google Gen AI SDK and validates structured responses with Zod. A valid empty array means no project findings. Candidates remain unverified, even when labelled confirmed. Preserve the original line endings for offset mapping. The API route owns input limits and at most one retry for an `ExtractionError` with `retryable === true`. Use its code and message without logging request content. No fallback returns sample data.
+
+- Run `npm run test:ai` for SDK tests with mocked HTTP responses. These do not measure live model accuracy.
+- For a live check, set `GEMINI_API_KEY` in ignored `.env.local` and run `npm run smoke:ai`. This sends one synthetic bakery request to Gemini, prints the returned candidates and checks their quotes and payment exclusion. It consumes provider quota.
+- Override the default `gemini-3.1-flash-lite` with `GEMINI_MODEL` if needed. Configure the same server variables on deployment.
 
 
 ## Core implementation tasks
