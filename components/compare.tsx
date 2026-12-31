@@ -23,8 +23,8 @@ export function Compare({
     draft.result && draft.text === draft.source && draft.project?.project_id === latest.project_id;
 
   return (
-    <details className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3.5 text-xs">
-      <summary className="cursor-pointer font-semibold text-sky-200">
+    <details className="rounded-xl border border-white/[0.08] bg-[#121212] p-3.5 text-xs">
+      <summary className="cursor-pointer font-semibold text-accent">
         Compare Revisions &amp; Detect Scope Drift
       </summary>
       <form
@@ -55,7 +55,7 @@ export function Compare({
       >
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {["before", "after"].map((name, i) => (
-            <label key={name} className="flex flex-col gap-1 text-[#A8B3C5]">
+            <label key={name} className="flex flex-col gap-1 text-[#bbb9b1]">
               {i ? "Compare Against" : "Baseline Revision"}
               <select
                 name={name}
@@ -78,7 +78,7 @@ export function Compare({
         </Button>
       </form>
       {error && (
-        <p role="alert" className="mt-2 text-[#FDA4AF]">
+        <p role="alert" className="mt-2 text-[#fda4af]">
           {error}
         </p>
       )}
@@ -86,8 +86,8 @@ export function Compare({
         <div role="status" className="mt-3 flex flex-col gap-2 border-t border-white/[0.08] pt-3">
           {result.message && (
             <div className="flex flex-col gap-1.5">
-              <h4 className="font-semibold text-[#FCD34D]">Potential Additional Scope</h4>
-              <p className="text-[#A8B3C5]">Verify wording prior to client dispatch.</p>
+              <h4 className="font-semibold text-accent">Potential Additional Scope</h4>
+              <p className="text-[#bbb9b1]">Verify wording prior to client dispatch.</p>
               <textarea
                 aria-label="Scope change message"
                 readOnly
@@ -98,31 +98,31 @@ export function Compare({
             </div>
           )}
           {!result.changes.length && (
-            <p className="text-[#A8B3C5]">No agreed scope changes detected between revisions.</p>
+            <p className="text-[#bbb9b1]">No agreed scope changes detected between revisions.</p>
           )}
           {result.changes.map((c) => (
             <section key={c.label} className="rounded-lg border border-white/[0.07] bg-black/25 p-2.5">
-              <strong className="text-[#F5F7FA]">{c.label}</strong>
+              <strong className="text-[#faf9f5]">{c.label}</strong>
               {c.removed.length > 0 && (
-                <p className="mt-1 text-[#FDA4AF]">Removed · {c.removed.join(" • ")}</p>
+                <p className="mt-1 text-accent">Removed · {c.removed.join(" • ")}</p>
               )}
               {c.added.length > 0 && (
-                <p className="mt-1 text-[#7DD3FC]">Added · {c.added.join(" • ")}</p>
+                <p className="mt-1 text-accent">Added · {c.added.join(" • ")}</p>
               )}
             </section>
           ))}
           {result.conflicts.map((s) => (
-            <p key={s} className="text-[#FDA4AF]">
+            <p key={s} className="text-accent">
               New conflict · {s}
             </p>
           ))}
           {result.opened.map((s, i) => (
-            <p key={i} className="text-[#FCD34D]">
+            <p key={i} className="text-accent">
               New open item · {s}
             </p>
           ))}
           {result.resolved.map((s, i) => (
-            <p key={i} className="text-[#7DD3FC]">
+            <p key={i} className="text-accent">
               Resolved or removed · {s}
             </p>
           ))}

@@ -49,16 +49,16 @@ function DarkTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-white/[0.14] bg-[#0C1018]/95 px-3 py-2.5 text-xs shadow-[0_14px_34px_rgba(0,0,0,0.62)] backdrop-blur-xl">
+    <div className="rounded-xl border border-white/[0.14] bg-[#0d0d0d]/95 px-3 py-2.5 text-xs shadow-[0_14px_34px_rgba(0,0,0,0.62)] backdrop-blur-xl">
       {label !== undefined && label !== "" && (
-        <p className="mb-1.5 font-semibold text-[#F5F7FA]">{String(label)}</p>
+        <p className="mb-1.5 font-semibold text-[#faf9f5]">{String(label)}</p>
       )}
       <div className="flex flex-col gap-1">
         {payload.map((entry, idx) => {
-          const swatch = entry.color || entry.payload?.color || "#3B82F6";
+          const swatch = entry.color || entry.payload?.color || "#ffbf47";
           return (
             <div key={idx} className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-2 text-[#CBD5E1]">
+              <span className="flex items-center gap-2 text-[#d9d7cf]">
                 <span
                   className="size-2 rounded-full"
                   style={{ backgroundColor: swatch }}
@@ -66,7 +66,7 @@ function DarkTooltip({
                 />
                 <span>{entry.name ?? entry.payload?.name}</span>
               </span>
-              <span className="br-mono font-semibold text-[#F5F7FA]">
+              <span className="br-mono font-semibold text-[#faf9f5]">
                 {entry.value ?? 0}
                 {typeof entry.payload?.percent === "number" ? ` (${entry.payload.percent}%)` : ""}
               </span>
@@ -74,12 +74,12 @@ function DarkTooltip({
           );
         })}
         {payload[0]?.payload?.stateLabel && (
-          <p className="mt-1 border-t border-white/[0.08] pt-1 text-[11px] text-[#A8B3C5]">
+          <p className="mt-1 border-t border-white/[0.08] pt-1 text-[11px] text-[#bbb9b1]">
             Disposition: {payload[0].payload.stateLabel}
           </p>
         )}
         {payload[0]?.payload?.description && (
-          <p className="mt-1 max-w-52 border-t border-white/[0.08] pt-1 text-[11px] leading-snug text-[#A8B3C5]">
+          <p className="mt-1 max-w-52 border-t border-white/[0.08] pt-1 text-[11px] leading-snug text-[#bbb9b1]">
             {payload[0].payload.description}
           </p>
         )}
@@ -91,8 +91,8 @@ function DarkTooltip({
 function ChartEmptyState({ message }: { message: string }) {
   return (
     <div className="br-dot-grid flex h-52 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/[0.12] bg-black/25 px-4 text-center">
-      <BarChart3 className="size-5 text-[#748096]" aria-hidden="true" />
-      <p className="max-w-xs text-xs leading-relaxed text-[#A8B3C5]">{message}</p>
+      <BarChart3 className="size-5 text-[#98968e]" aria-hidden="true" />
+      <p className="max-w-xs text-xs leading-relaxed text-[#bbb9b1]">{message}</p>
     </div>
   );
 }
@@ -129,7 +129,7 @@ export function InsightsCharts({
   guardrails: GuardrailChartDatum[];
 }) {
   const mounted = useMounted();
-  const radialColor = partial ? "#F59E0B" : readyToQuote ? "#38BDF8" : "#F43F5E";
+  const radialColor = "var(--accent)";
   const radialPct = Math.round((referencedTopics / 7) * 100);
   const radialData = [{ name: "Referenced", value: radialPct, fill: radialColor }];
 
@@ -143,10 +143,10 @@ export function InsightsCharts({
         <CardHeader className="flex-row items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <CardTitle className="flex items-center gap-2">
-              <Gauge className="size-4 text-sky-300" aria-hidden="true" />
+              <Gauge className="size-4 text-accent" aria-hidden="true" />
               Readiness &amp; Coverage Gauge
             </CardTitle>
-            <CardDescription className="text-[#CBD5E1]">
+            <CardDescription className="text-[#d9d7cf]">
               Core dimensions referenced in source text paired with deal-breaker status ring.
             </CardDescription>
           </div>
@@ -193,30 +193,30 @@ export function InsightsCharts({
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="br-mono text-3xl font-bold tracking-tight text-white">
                     {referencedTopics}
-                    <span className="text-lg font-medium text-[#A8B3C5]">/7</span>
+                    <span className="text-lg font-medium text-[#bbb9b1]">/7</span>
                   </span>
-                  <span className="mt-0.5 text-[11px] font-medium text-[#CBD5E1]">
+                  <span className="mt-0.5 text-[11px] font-medium text-[#d9d7cf]">
                     Dimensions Cited
                   </span>
                 </div>
               </div>
               <div className="flex flex-col gap-2.5">
                 <div className="rounded-xl border border-white/[0.10] bg-black/25 p-3">
-                  <span className="text-[11px] text-[#A8B3C5]">Settled Dimensions</span>
+                  <span className="text-[11px] text-[#bbb9b1]">Settled Dimensions</span>
                   <p className="br-mono mt-0.5 text-lg font-semibold text-white">
                     {resolvedTopics} of 7
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/[0.10] bg-black/25 p-3">
-                  <span className="text-[11px] text-[#A8B3C5]">Unresolved Blockers</span>
+                  <span className="text-[11px] text-[#bbb9b1]">Unresolved Blockers</span>
                   <p
                     className="br-mono mt-0.5 text-lg font-semibold"
-                    style={{ color: blockerCount > 0 ? "#FDA4AF" : "#7DD3FC" }}
+                    style={{ color: blockerCount > 0 ? "var(--accent)" : "var(--text-primary)" }}
                   >
                     {blockerCount}
                   </p>
                 </div>
-                <p className="text-[11px] leading-relaxed text-[#CBD5E1]">
+                <p className="text-[11px] leading-relaxed text-[#d9d7cf]">
                   {partial
                     ? "Verification ring indicates incomplete evidence. Re-evaluate with Gemini before issuing terms."
                     : readyToQuote
@@ -233,7 +233,7 @@ export function InsightsCharts({
       <Card surface="obsidian" className="lg:col-span-7">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Layers className="size-4 text-indigo-300" aria-hidden="true" />
+            <Layers className="size-4 text-accent" aria-hidden="true" />
             Classification Distribution
           </CardTitle>
           <CardDescription>
@@ -295,7 +295,7 @@ export function InsightsCharts({
                 {distribution.map((item) => (
                   <div
                     key={item.key}
-                    className="flex flex-col gap-1 rounded-xl border border-white/[0.08] bg-[#11151E] p-3"
+                    className="flex flex-col gap-1 rounded-xl border border-white/[0.08] bg-[#121212] p-3"
                   >
                     <div className="flex items-center gap-1.5">
                       <span
@@ -303,7 +303,7 @@ export function InsightsCharts({
                         style={{ backgroundColor: item.color }}
                         aria-hidden="true"
                       />
-                      <span className="truncate text-[11px] font-medium text-[#A8B3C5]">
+                      <span className="truncate text-[11px] font-medium text-[#bbb9b1]">
                         {item.key === "excluded"
                           ? "Out of Scope"
                           : item.key === "blocked"
@@ -312,10 +312,10 @@ export function InsightsCharts({
                       </span>
                     </div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="br-mono text-xl font-semibold text-[#F5F7FA]">
+                      <span className="br-mono text-xl font-semibold text-[#faf9f5]">
                         {item.count}
                       </span>
-                      <span className="br-mono text-[11px] text-[#748096]">
+                      <span className="br-mono text-[11px] text-[#98968e]">
                         {item.percent}%
                       </span>
                     </div>
@@ -331,7 +331,7 @@ export function InsightsCharts({
       <Card surface="obsidian" className="lg:col-span-7">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="size-4 text-sky-300" aria-hidden="true" />
+            <BarChart3 className="size-4 text-accent" aria-hidden="true" />
             Seven-Dimension Coverage Matrix
           </CardTitle>
           <CardDescription>
@@ -355,7 +355,7 @@ export function InsightsCharts({
                       <XAxis
                         type="number"
                         allowDecimals={false}
-                        stroke="#748096"
+                        stroke="#98968e"
                         fontSize={11}
                         tickLine={false}
                         axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
@@ -364,19 +364,19 @@ export function InsightsCharts({
                         type="category"
                         dataKey="label"
                         width={142}
-                        stroke="#CBD5E1"
+                        stroke="#d9d7cf"
                         fontSize={11}
                         tickLine={false}
                         axisLine={false}
                       />
                       <Tooltip
-                        cursor={{ fill: "rgba(59,130,246,0.07)" }}
+                        cursor={{ fill: "rgba(255,177,45,0.07)" }}
                         content={<DarkTooltip />}
                       />
-                      <Bar isAnimationActive={false} dataKey="verified" name="Verified" stackId="dim" fill="#38BDF8" barSize={18} radius={[4, 0, 0, 4]} />
-                      <Bar isAnimationActive={false} dataKey="unclear" name="Unclear" stackId="dim" fill="#F59E0B" barSize={18} />
-                      <Bar isAnimationActive={false} dataKey="excluded" name="Out of Scope" stackId="dim" fill="#A78BFA" barSize={18} />
-                      <Bar isAnimationActive={false} dataKey="missing" name="Missing" stackId="dim" fill="#F43F5E" barSize={18} radius={[0, 4, 4, 0]} />
+                      <Bar isAnimationActive={false} dataKey="verified" name="Verified" stackId="dim" fill="var(--chart-confirmed)" barSize={18} radius={[4, 0, 0, 4]} />
+                      <Bar isAnimationActive={false} dataKey="unclear" name="Unclear" stackId="dim" fill="var(--chart-unclear)" barSize={18} />
+                      <Bar isAnimationActive={false} dataKey="excluded" name="Out of Scope" stackId="dim" fill="var(--chart-excluded)" barSize={18} />
+                      <Bar isAnimationActive={false} dataKey="missing" name="Missing" stackId="dim" fill="var(--chart-missing)" barSize={18} radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
@@ -387,10 +387,10 @@ export function InsightsCharts({
                 {dimensions.map((d) => (
                   <span
                     key={d.topic}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#11151E] px-2.5 py-1 text-[11px] text-[#CBD5E1]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#121212] px-2.5 py-1 text-[11px] text-[#d9d7cf]"
                   >
                     <span className="font-medium">{d.label}:</span>
-                    <span className="text-[#A8B3C5]">{d.stateLabel}</span>
+                    <span className="text-[#bbb9b1]">{d.stateLabel}</span>
                   </span>
                 ))}
               </div>
@@ -403,10 +403,10 @@ export function InsightsCharts({
       <Card surface="indigo" className="lg:col-span-5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="size-4 text-sky-300" aria-hidden="true" />
+            <ShieldCheck className="size-4 text-accent" aria-hidden="true" />
             Verification &amp; Guardrail Audit
           </CardTitle>
-          <CardDescription className="text-[#CBD5E1]">
+          <CardDescription className="text-[#d9d7cf]">
             Deterministic verbatim matches compared against blocked claims and conflict/negation alerts.
           </CardDescription>
         </CardHeader>
@@ -456,8 +456,8 @@ export function InsightsCharts({
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#F5F7FA]">{g.name}</p>
-                        <p className="truncate text-[11px] text-[#A8B3C5]">{g.description}</p>
+                        <p className="truncate font-medium text-[#faf9f5]">{g.name}</p>
+                        <p className="truncate text-[11px] text-[#bbb9b1]">{g.description}</p>
                       </div>
                     </div>
                     <span className="br-mono shrink-0 text-base font-semibold text-white">

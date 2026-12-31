@@ -7,19 +7,19 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "br-cta font-semibold text-white",
+        primary: "br-cta font-semibold text-black",
         secondary:
-          "border border-white/[0.12] bg-[#161B26] text-[#F5F7FA] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/[0.22] hover:bg-[#1D2433]",
+          "border border-white/[0.12] bg-[#171717] text-[#faf9f5] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/[0.22] hover:bg-[#1e1e1e]",
         sapphire:
-          "border border-blue-400/35 bg-blue-600/20 text-sky-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-blue-400/55 hover:bg-blue-600/30",
+          "border border-accent/35 bg-accent/20 text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-accent/55 hover:bg-accent/30",
         ghost:
-          "border border-transparent bg-transparent text-[#A8B3C5] hover:bg-white/[0.06] hover:text-[#F5F7FA]",
+          "border border-transparent bg-transparent text-[#bbb9b1] hover:bg-white/[0.06] hover:text-[#faf9f5]",
         destructive:
           "border border-transparent bg-transparent text-rose-300 hover:border-rose-400/30 hover:bg-rose-500/15 hover:text-rose-200",
         destructiveSolid:
           "border border-rose-400/40 bg-rose-600/90 font-semibold text-white shadow-[0_8px_20px_rgba(225,29,72,0.28)] hover:bg-rose-500",
         outline:
-          "border border-white/[0.12] bg-[#0F131C]/80 text-[#E2E8F0] hover:border-blue-400/40 hover:bg-blue-500/10 hover:text-white",
+          "border border-white/[0.12] bg-[#101010]/80 text-[#eae7e0] hover:border-accent/40 hover:bg-accent/10 hover:text-white",
       },
       size: {
         xs: "min-h-8 rounded-lg px-2.5 text-xs [&_svg]:size-3.5",

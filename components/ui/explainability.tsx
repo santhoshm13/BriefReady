@@ -27,20 +27,15 @@ export function ConfidentialityAdvisory({
     <div
       data-slot="confidentiality-advisory"
       className={cn(
-        "flex items-start gap-3 rounded-xl border border-indigo-400/25 bg-indigo-500/[0.09] px-3.5 py-3 text-xs leading-relaxed text-[#CBD5E1]",
+        "flex items-start gap-2 text-xs leading-relaxed text-[#bbb9b1]",
         className,
       )}
     >
-      <LockKeyhole className="mt-0.5 size-4 shrink-0 text-indigo-300" aria-hidden="true" />
+      <LockKeyhole className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-semibold text-indigo-200">Confidentiality Advisory</span>
-        <span>
-          {mode === "local"
-            ? "Local matching executes within this browser session. Reply reconciliation and PDF/image/audio transcription transmit selected content to the Gemini API. Exclude credentials, NDAs, and sensitive personal identifiers. Drafts persist solely in local browser storage with no automated dispatch."
-            : mode === "deep"
-              ? "Two structured Gemini API calls inspect claims, omissions, and translations. Exclude credentials, NDAs, and sensitive personal identifiers prior to submission. Drafts persist solely in local browser storage with no automated dispatch."
-              : "Submitted correspondence is transmitted to the Gemini API for structured extraction. Exclude credentials, NDAs, and sensitive personal identifiers prior to submission. Drafts persist solely in local browser storage with no automated dispatch."}
-        </span>
+        {mode === "local"
+          ? "Text stays on this device during analysis. Processing replies, PDFs, images and audio uses Gemini."
+          : "Gemini will process this request. Remove passwords and sensitive details first."}
       </div>
     </div>
   );
@@ -91,40 +86,40 @@ export function ProvenancePanel({
       className={cn(
         "flex flex-col gap-2.5 rounded-xl border p-3.5 text-xs",
         blockedReason
-          ? "border-rose-400/30 bg-rose-500/[0.08]"
+          ? "border-accent/30 bg-accent/[0.08]"
           : status === "unclear"
-            ? "border-amber-400/25 bg-amber-500/[0.07]"
-            : "border-blue-400/25 bg-blue-500/[0.08]",
+            ? "border-accent/25 bg-accent/[0.07]"
+            : "border-accent/25 bg-accent/[0.08]",
         className,
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold text-[#F5F7FA]">Verification Provenance</span>
-        <span className="br-mono rounded-md border border-white/[0.12] bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-[#CBD5E1]">
+        <span className="font-semibold text-[#faf9f5]">Verification Provenance</span>
+        <span className="br-mono rounded-md border border-white/[0.12] bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-[#d9d7cf]">
           {code}
         </span>
       </div>
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="flex flex-col gap-0.5">
-          <dt className="text-[11px] text-[#8E9BB0]">Source Line Reference</dt>
-          <dd className="flex items-center gap-1.5 text-[#E2E8F0]">
+          <dt className="text-[11px] text-[#b4b1a8]">Source Line Reference</dt>
+          <dd className="flex items-center gap-1.5 text-[#eae7e0]">
             {lineId ? <LineBadge lineId={lineId} tone={blockedReason ? "blocked" : status} /> : "Not cited"}
-            {support && <span className="text-[11px] text-[#A8B3C5]">{support}</span>}
+            {support && <span className="text-[11px] text-[#bbb9b1]">{support}</span>}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5">
-          <dt className="text-[11px] text-[#8E9BB0]">Lexical Pre-Scan Signal</dt>
-          <dd className="text-[#E2E8F0]">{preScanSignal(quote)}</dd>
+          <dt className="text-[11px] text-[#b4b1a8]">Lexical Pre-Scan Signal</dt>
+          <dd className="text-[#eae7e0]">{preScanSignal(quote)}</dd>
         </div>
         <div className="flex flex-col gap-0.5 sm:col-span-2">
-          <dt className="text-[11px] text-[#8E9BB0]">Verbatim Quoted Passage</dt>
-          <dd className="rounded-lg border border-white/[0.07] bg-black/25 px-2.5 py-1.5 font-normal leading-relaxed text-[#E2E8F0]">
+          <dt className="text-[11px] text-[#b4b1a8]">Verbatim Quoted Passage</dt>
+          <dd className="rounded-lg border border-white/[0.07] bg-black/25 px-2.5 py-1.5 font-normal leading-relaxed text-[#eae7e0]">
             {quote ? `“${quote}”` : "No verbatim passage available for this entry."}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5 sm:col-span-2">
-          <dt className="text-[11px] text-[#8E9BB0]">Deterministic Disposition</dt>
-          <dd className="leading-relaxed text-[#E2E8F0]">{disposition}</dd>
+          <dt className="text-[11px] text-[#b4b1a8]">Deterministic Disposition</dt>
+          <dd className="leading-relaxed text-[#eae7e0]">{disposition}</dd>
         </div>
       </dl>
     </div>
@@ -170,7 +165,7 @@ export function PipelineMethodology({
     <section
       data-slot="pipeline-methodology"
       className={cn(
-        "rounded-2xl border border-indigo-400/25 bg-[#0D1220] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]",
+        "rounded-2xl border border-accent/25 bg-[#0e0e0e] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]",
         className,
       )}
     >
@@ -181,21 +176,21 @@ export function PipelineMethodology({
         className="br-focus flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left transition-colors hover:bg-white/[0.03]"
       >
         <span className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/18 text-indigo-200">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/18 text-accent">
             <Workflow className="size-4" aria-hidden="true" />
           </span>
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-[#F5F7FA]">
+            <span className="text-sm font-semibold text-[#faf9f5]">
               Four-Stage Verification Methodology
             </span>
-            <span className="text-xs text-[#A8B3C5]">
+            <span className="text-xs text-[#bbb9b1]">
               Deterministic safeguards governing extraction, citation matching, and human approval.
             </span>
           </span>
         </span>
         <ChevronDown
           className={cn(
-            "size-4 shrink-0 text-[#A8B3C5] transition-transform duration-200 ease-out",
+            "size-4 shrink-0 text-[#bbb9b1] transition-transform duration-200 ease-out",
             open && "rotate-180",
           )}
           aria-hidden="true"
@@ -206,16 +201,16 @@ export function PipelineMethodology({
           {pipelineStages.map(({ code, title, icon: Icon, body }) => (
             <article
               key={code}
-              className="flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#111726]/90 p-4"
+              className="flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#121212]/90 p-4"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="br-mono text-[10px] font-semibold tracking-wider text-sky-300">
+                <span className="br-mono text-[10px] font-semibold tracking-wider text-accent">
                   {code}
                 </span>
-                <Icon className="size-4 text-indigo-300" aria-hidden="true" />
+                <Icon className="size-4 text-accent" aria-hidden="true" />
               </div>
-              <h4 className="text-sm font-semibold text-[#F5F7FA]">{title}</h4>
-              <p className="text-xs leading-relaxed text-[#A8B3C5]">{body}</p>
+              <h4 className="text-sm font-semibold text-[#faf9f5]">{title}</h4>
+              <p className="text-xs leading-relaxed text-[#bbb9b1]">{body}</p>
             </article>
           ))}
         </div>
@@ -244,12 +239,7 @@ export function ReadinessCallout({
     <div
       data-slot="readiness-callout"
       className={cn(
-        "rounded-2xl border p-4",
-        partial
-          ? "border-amber-400/35 bg-amber-500/[0.11]"
-          : readyToQuote
-            ? "border-sky-400/35 bg-sky-500/[0.11]"
-            : "border-rose-400/35 bg-rose-500/[0.11]",
+        "rounded-2xl border border-white/15 bg-[#121212] p-4",
         className,
       )}
     >
@@ -257,35 +247,33 @@ export function ReadinessCallout({
         <span
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-xl border",
-            partial
-              ? "border-amber-400/35 bg-amber-500/20 text-[#FCD34D]"
-              : readyToQuote
-                ? "border-sky-400/35 bg-sky-500/20 text-[#7DD3FC]"
-                : "border-rose-400/35 bg-rose-500/20 text-[#FDA4AF]",
+            readyToQuote && !partial
+              ? "border-white/20 bg-white/5 text-white"
+              : "border-accent/30 bg-accent/10 text-accent",
           )}
         >
           <Icon className="size-4" aria-hidden="true" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-[#F5F7FA]">
+            <span className="text-sm font-semibold text-[#faf9f5]">
               Readiness Assessment
             </span>
-            <span className="br-mono text-[11px] font-medium text-[#E2E8F0]">
+            <span className="br-mono text-[11px] font-medium text-[#eae7e0]">
               {referencedTopics} / 7 dimensions referenced
             </span>
           </div>
-          <p className="text-xs leading-relaxed text-[#E2E8F0]">{summary}</p>
+          <p className="text-xs leading-relaxed text-[#eae7e0]">{summary}</p>
           <div className="mt-1 grid grid-cols-1 gap-2 border-t border-white/[0.10] pt-2.5 text-xs sm:grid-cols-2">
             <div className="flex flex-col gap-0.5">
-              <span className="text-[11px] text-[#A8B3C5]">Part 1 · Dimension Coverage</span>
-              <span className="font-medium text-[#F5F7FA]">
+              <span className="text-[11px] text-[#bbb9b1]">Part 1 · Dimension Coverage</span>
+              <span className="font-medium text-[#faf9f5]">
                 {referencedTopics} of 7 core dimensions cited in source text
               </span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-[11px] text-[#A8B3C5]">Part 2 · Critical Unresolved Dependencies</span>
-              <span className="font-medium text-[#F5F7FA]">
+              <span className="text-[11px] text-[#bbb9b1]">Part 2 · Critical Unresolved Dependencies</span>
+              <span className="font-medium text-[#faf9f5]">
                 {blockerTopics.length > 0
                   ? blockerTopics.join(", ")
                   : "None — ready for quotation subject to human review"}

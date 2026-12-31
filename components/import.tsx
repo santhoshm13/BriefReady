@@ -170,7 +170,7 @@ export function ImportRequest({
           onClick={() => dialog.current?.showModal()}
         >
           <Paperclip aria-hidden="true" />
-          <span>Import Document</span>
+          <span>Upload file</span>
         </Button>
         <Button
           variant="secondary"
@@ -182,7 +182,7 @@ export function ImportRequest({
           }}
         >
           <Mic aria-hidden="true" />
-          <span>Record Voice Note</span>
+          <span>Record voice</span>
         </Button>
       </div>
 
@@ -201,21 +201,21 @@ export function ImportRequest({
               <Badge tone="sapphire" className="self-start">
                 Max 4 MB
               </Badge>
-              <h2 id="importTitle" className="text-base font-semibold text-[#F5F7FA]">
-                Import Source Requirements
+              <h2 id="importTitle" className="text-base font-semibold text-[#faf9f5]">
+                Import a request
               </h2>
             </div>
             <button
               type="button"
               aria-label="Close import"
               onClick={() => dialog.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#748096] hover:bg-white/[0.06] hover:text-white"
+              className="br-focus rounded-lg p-1.5 text-[#98968e] hover:bg-white/[0.06] hover:text-white"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#A8B3C5]">
+          <p className="text-xs leading-relaxed text-[#bbb9b1]">
             Supported formats: TXT, MD, DOCX, PDF, PNG, JPG, WebP, MP3, WAV, OGG, FLAC, M4A, or WebM.
           </p>
 
@@ -234,29 +234,25 @@ export function ImportRequest({
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => input.current?.click()}>
                 <Paperclip aria-hidden="true" />
-                <span>Choose File</span>
-              </Button>
-              <Button variant="sapphire" size="sm" onClick={record}>
-                <Mic aria-hidden="true" />
-                <span>Record Audio</span>
+                <span>Choose file</span>
               </Button>
             </div>
           )}
 
           {file && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.10] bg-[#11151E] px-3.5 py-2.5 text-xs text-[#E2E8F0]">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.10] bg-[#121212] px-3.5 py-2.5 text-xs text-[#eae7e0]">
               <span className="truncate font-medium">{file.name}</span>
-              <span className="br-mono shrink-0 text-[#A8B3C5]">
+              <span className="br-mono shrink-0 text-[#bbb9b1]">
                 {Math.ceil(file.size / 1024)} KB
               </span>
             </div>
           )}
 
-          <p className="rounded-xl border border-indigo-400/20 bg-indigo-500/[0.08] px-3 py-2 text-[11px] leading-relaxed text-[#CBD5E1]">
-            TXT, Markdown, and DOCX body text are parsed locally on this device. PDF, image, and audio files are transmitted to the Gemini API for transcription. Exclude sensitive information prior to upload.
+          <p className="rounded-xl border border-accent/20 bg-accent/[0.08] px-3 py-2 text-[11px] leading-relaxed text-[#d9d7cf]">
+            Text and DOCX files are read on this device. Gemini transcribes PDFs, images and audio. Remove sensitive details first.
           </p>
 
-          <div role="status" className="text-xs text-sky-200">
+          <div role="status" className="text-xs text-accent">
             {state === "asking" && "Awaiting microphone permission…"}
             {state === "recording" && (
               <Button variant="destructiveSolid" size="sm" onClick={() => recorder.current?.stop()}>
@@ -273,7 +269,7 @@ export function ImportRequest({
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3 py-2 text-xs text-[#FDA4AF]">
+            <p role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3 py-2 text-xs text-[#fda4af]">
               {error}
             </p>
           )}
@@ -288,8 +284,8 @@ export function ImportRequest({
 
           {state === "preview" && (
             <div className="flex flex-col gap-3">
-              <label htmlFor="transcript" className="text-xs font-semibold text-[#E2E8F0]">
-                Verify extracted wording, dates, and amounts prior to import
+              <label htmlFor="transcript" className="text-xs font-semibold text-[#eae7e0]">
+                Check the text, dates and amounts before importing
               </label>
               <textarea
                 id="transcript"
@@ -297,11 +293,11 @@ export function ImportRequest({
                 onChange={(e) => setPreview(e.target.value)}
                 className="br-field-input min-h-40 resize-y"
               />
-              <p className={preview.length > LIMIT ? "text-xs text-[#FDA4AF]" : "text-[11px] text-[#748096]"}>
+              <p className={preview.length > LIMIT ? "text-xs text-[#fda4af]" : "text-[11px] text-[#98968e]"}>
                 <span className="br-mono">
                   {preview.length} / {LIMIT}
                 </span>{" "}
-                characters · Subsequent verification cites this editable text.
+                characters · Your review will use this text.
               </p>
               <div className="flex flex-wrap justify-end gap-2 border-t border-white/[0.08] pt-3">
                 {current.trim() && (

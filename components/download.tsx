@@ -33,7 +33,7 @@ export function DownloadBrief({ review, title }: { review: Review; title: string
         <span>{pending ? "Exporting PDF…" : "Export PDF"}</span>
       </Button>
       {failed && (
-        <p role="alert" className="text-[11px] text-[#FDA4AF]">
+        <p role="alert" className="text-[11px] text-[#fda4af]">
           PDF generation failed. Retry or copy the brief text.
         </p>
       )}

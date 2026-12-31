@@ -89,7 +89,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
               <Badge tone="indigo" className="self-start">
                 Human Approval Required
               </Badge>
-              <h2 id="reply-title" className="text-base font-semibold text-[#F5F7FA]">
+              <h2 id="reply-title" className="text-base font-semibold text-[#faf9f5]">
                 Reconcile Client Correspondence
               </h2>
             </div>
@@ -97,7 +97,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
               type="button"
               aria-label="Close reply"
               onClick={() => dialog.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#748096] hover:bg-white/[0.06] hover:text-white"
+              className="br-focus rounded-lg p-1.5 text-[#98968e] hover:bg-white/[0.06] hover:text-white"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -105,11 +105,11 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
 
           {!rows ? (
             <>
-              <p className="text-xs leading-relaxed text-[#A8B3C5]">
-                Submit the client&apos;s written reply. The Gemini API evaluates the reply against current questions and scope baseline. Exclude sensitive personal identifiers or credentials prior to submission.
+              <p className="text-xs leading-relaxed text-[#bbb9b1]">
+                Gemini matches the client’s reply to open questions. Remove sensitive details first. You choose which changes to apply.
               </p>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="reply" className="text-xs font-semibold text-[#E2E8F0]">
+                <label htmlFor="reply" className="text-xs font-semibold text-[#eae7e0]">
                   Client Reply Text
                 </label>
                 <textarea
@@ -120,7 +120,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                   placeholder="Pickup only. Budget capped at ₹25,000. We will supply all photography…"
                   className="br-field-input min-h-32 resize-y"
                 />
-                <p className={text.length > LIMIT ? "text-xs text-[#FDA4AF]" : "text-[11px] text-[#748096]"}>
+                <p className={text.length > LIMIT ? "text-xs text-[#fda4af]" : "text-[11px] text-[#98968e]"}>
                   <span className="br-mono">
                     {text.length} / {LIMIT}
                   </span>{" "}
@@ -128,7 +128,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                 </p>
               </div>
               {error && (
-                <p role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3 py-2 text-xs text-[#FDA4AF]">
+                <p role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3 py-2 text-xs text-[#fda4af]">
                   {error}
                 </p>
               )}
@@ -159,16 +159,16 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
             </>
           ) : (
             <>
-              <p role="status" className="text-xs text-[#CBD5E1]">
+              <p role="status" className="text-xs text-[#d9d7cf]">
                 {rows.length
                   ? `${approved} approved · Each approved item updates the working draft immediately.`
                   : "No matching project answers identified. Provide additional context or question wording and retry."}
               </p>
-              <details className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3 text-xs">
-                <summary className="cursor-pointer font-semibold text-sky-200">
+              <details className="rounded-xl border border-white/[0.08] bg-[#121212] p-3 text-xs">
+                <summary className="cursor-pointer font-semibold text-accent">
                   Original Client Reply
                 </summary>
-                <blockquote className="mt-2 whitespace-pre-wrap text-[#CBD5E1]">{text}</blockquote>
+                <blockquote className="mt-2 whitespace-pre-wrap text-[#d9d7cf]">{text}</blockquote>
               </details>
               <div className="flex flex-col gap-3">
                 {rows.map((row, i) => {
@@ -184,7 +184,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                     .find((f) => f.id === row.id);
                   const hold =
                     row.kind === "conflict"
-                      ? "Conflict detected — verify against the existing scope baseline with the client."
+                      ? "This conflicts with the current scope. Check it with the client."
                       : row.kind === "unclear"
                         ? "Ambiguous response — request a concrete written specification."
                         : row.kind === "unmatched"
@@ -197,33 +197,33 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                   return (
                     <section
                       key={i}
-                      className="flex flex-col gap-2.5 rounded-xl border border-white/[0.10] bg-[#11151E] p-4 text-xs"
+                      className="flex flex-col gap-2.5 rounded-xl border border-white/[0.10] bg-[#121212] p-4 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-[#F5F7FA]">{row.label}</h3>
+                        <h3 className="text-sm font-semibold text-[#faf9f5]">{row.label}</h3>
                         {row.decision && (
                           <Badge tone={row.decision === "Approved" ? "confirmed" : "neutral"}>
                             {row.decision}
                           </Badge>
                         )}
                       </div>
-                      <blockquote className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2 text-[#CBD5E1]">
+                      <blockquote className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2 text-[#d9d7cf]">
                         “{row.quote}”
                       </blockquote>
                       {row.answer !== row.quote && (
-                        <p className="text-sky-200">Selected option · {row.answer}</p>
+                        <p className="text-accent">Selected option · {row.answer}</p>
                       )}
                       {!row.decision && (
                         <>
                           {(next || row.kind === "conflict") && (
-                            <div className="flex flex-col gap-1 rounded-lg border border-blue-400/25 bg-blue-500/[0.08] p-3 text-[#E2E8F0]">
+                            <div className="flex flex-col gap-1 rounded-lg border border-accent/25 bg-accent/[0.08] p-3 text-[#eae7e0]">
                               <p>
-                                <strong className="text-[#A8B3C5]">Current:</strong>{" "}
+                                <strong className="text-[#bbb9b1]">Current:</strong>{" "}
                                 {previous?.text ?? "To be confirmed"}
                                 {previous?.status === "excluded" && " (excluded)"}
                               </p>
                               <p>
-                                <strong className="text-sky-200">
+                                <strong className="text-accent">
                                   {next ? "Proposed Update:" : "Conflicting Statement:"}
                                 </strong>{" "}
                                 {updated?.text ?? row.answer}
@@ -232,7 +232,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                                 review.checklist
                                   .filter((t) => !next.checklist.includes(t))
                                   .map((t) => (
-                                    <p key={t} className="text-[#FDA4AF]">
+                                    <p key={t} className="text-accent">
                                       Removes checklist item · {t}
                                     </p>
                                   ))}
@@ -240,16 +240,16 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                                 next.checklist
                                   .filter((t) => !review.checklist.includes(t))
                                   .map((t) => (
-                                    <p key={t} className="text-[#7DD3FC]">
+                                    <p key={t} className="text-accent">
                                       Adds checklist item · {t}
                                     </p>
                                   ))}
                             </div>
                           )}
-                          {hold && <p className="text-[#FCD34D]">{hold}</p>}
+                          {hold && <p className="text-accent">{hold}</p>}
                           {row.kind === "unmatched" && (
-                            <blockquote className="rounded-lg border border-amber-400/25 bg-amber-500/[0.08] px-3 py-2 text-[#FDE68A]">
-                              Suggested inquiry: “Can you confirm whether ‘{row.quote}’ represents additional scope and review the schedule and fee impact?”
+                            <blockquote className="rounded-lg border border-accent/25 bg-accent/[0.08] px-3 py-2 text-accent">
+                              Suggested question: “Can you confirm whether ‘{row.quote}’ represents additional scope and review the schedule and fee impact?”
                             </blockquote>
                           )}
                           <div className="flex flex-wrap items-center gap-2 pt-1">

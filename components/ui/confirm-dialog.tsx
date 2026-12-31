@@ -53,16 +53,16 @@ export function ConfirmDialog({
                 className={
                   request.tone === "destructive"
                     ? "flex size-10 shrink-0 items-center justify-center rounded-xl border border-rose-400/35 bg-rose-500/16 text-rose-300"
-                    : "flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-500/16 text-amber-300"
+                    : "flex size-10 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-accent/16 text-accent"
                 }
               >
                 <ShieldAlert className="size-5" aria-hidden="true" />
               </div>
               <div className="flex flex-col gap-1">
-                <h2 id="br-confirm-title" className="text-base font-semibold text-[#F5F7FA]">
+                <h2 id="br-confirm-title" className="text-base font-semibold text-[#faf9f5]">
                   {request.title}
                 </h2>
-                <p id="br-confirm-desc" className="text-sm leading-relaxed text-[#A8B3C5]">
+                <p id="br-confirm-desc" className="text-sm leading-relaxed text-[#bbb9b1]">
                   {request.description}
                 </p>
               </div>
@@ -71,7 +71,7 @@ export function ConfirmDialog({
               type="button"
               aria-label="Close confirmation dialog"
               onClick={onClose}
-              className="br-focus rounded-lg p-1.5 text-[#748096] transition-colors hover:bg-white/[0.06] hover:text-[#F5F7FA]"
+              className="br-focus rounded-lg p-1.5 text-[#98968e] transition-colors hover:bg-white/[0.06] hover:text-[#faf9f5]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

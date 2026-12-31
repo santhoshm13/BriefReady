@@ -51,7 +51,7 @@ export function CopyButton({
         onClick={handleCopy}
         disabled={!text}
         className={cn(
-          copied && "border-sky-400/50 bg-sky-500/20 text-[#7DD3FC]",
+          copied && "border-accent/50 bg-accent/20 text-accent",
           className,
         )}
       >
@@ -62,10 +62,10 @@ export function CopyButton({
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <h2 id="br-copy-fallback-title" className="text-base font-semibold text-[#F5F7FA]">
+              <h2 id="br-copy-fallback-title" className="text-base font-semibold text-[#faf9f5]">
                 Manual Clipboard Transfer
               </h2>
-              <p className="text-sm text-[#A8B3C5]">
+              <p className="text-sm text-[#bbb9b1]">
                 Automated clipboard access is unavailable in this browser context. Select and copy the content below.
               </p>
             </div>
@@ -73,7 +73,7 @@ export function CopyButton({
               type="button"
               aria-label="Close dialog"
               onClick={() => fallback.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#748096] transition-colors hover:bg-white/[0.06] hover:text-[#F5F7FA]"
+              className="br-focus rounded-lg p-1.5 text-[#98968e] transition-colors hover:bg-white/[0.06] hover:text-[#faf9f5]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

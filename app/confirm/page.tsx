@@ -36,10 +36,10 @@ export default function ClientConfirmation() {
       <div className="flex items-center gap-3">
         <BrandMark className="size-9" />
         <div>
-          <p className="text-sm font-semibold text-[#F5F7FA]" translate="no">
+          <p className="text-sm font-semibold text-[#faf9f5]" translate="no">
             BriefReady
           </p>
-          <p className="text-xs text-[#A8B3C5]">Client Scope Confirmation</p>
+          <p className="text-xs text-[#bbb9b1]">Client Scope Confirmation</p>
         </div>
       </div>
 
@@ -87,25 +87,25 @@ export default function ClientConfirmation() {
                 <Badge tone="sapphire">Single-Use Confirmation</Badge>
               </div>
               <CardTitle className="mt-2 text-xl text-white">{brief.title}</CardTitle>
-              <CardDescription className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#CBD5E1]">
+              <CardDescription className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#d9d7cf]">
                 {brief.scope}
               </CardDescription>
             </CardHeader>
 
             <CardContent className="flex flex-col gap-5 pt-5">
               <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1 text-sm font-semibold text-[#F5F7FA]">
+                <legend className="mb-1 text-sm font-semibold text-[#faf9f5]">
                   Confirm Agreed Deliverables
                 </legend>
                 {brief.tasks.map((task, i) => (
                   <label
                     key={i}
-                    className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#11151E] px-3.5 py-3 text-sm text-[#E2E8F0]"
+                    className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#121212] px-3.5 py-3 text-sm text-[#eae7e0]"
                   >
                     <input
                       type="checkbox"
                       name={"task-" + i}
-                      className="mt-1 size-4 accent-blue-500"
+                      className="mt-1 size-4 accent-accent"
                     />
                     <span>{task}</span>
                   </label>
@@ -114,9 +114,9 @@ export default function ClientConfirmation() {
 
               {brief.questions.length > 0 && (
                 <div className="flex flex-col gap-3">
-                  <h2 className="text-sm font-semibold text-[#F5F7FA]">Open Clarifications</h2>
+                  <h2 className="text-sm font-semibold text-[#faf9f5]">Open Clarifications</h2>
                   {brief.questions.map((q, i) => (
-                    <label key={i} className="flex flex-col gap-1.5 text-xs font-medium text-[#CBD5E1]">
+                    <label key={i} className="flex flex-col gap-1.5 text-xs font-medium text-[#d9d7cf]">
                       <span>{q}</span>
                       <textarea
                         maxLength={500}
@@ -128,19 +128,19 @@ export default function ClientConfirmation() {
                 </div>
               )}
 
-              <label className="flex flex-col gap-1.5 text-xs font-medium text-[#CBD5E1]">
+              <label className="flex flex-col gap-1.5 text-xs font-medium text-[#d9d7cf]">
                 <span>Additional Comments or Revision Requests</span>
                 <textarea name="note" maxLength={1500} className="br-field-input min-h-24 resize-y" />
               </label>
 
               <fieldset className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <legend className="mb-1 text-xs font-semibold text-[#A8B3C5]">Disposition</legend>
-                <label className="flex items-center gap-2.5 rounded-xl border border-sky-400/30 bg-sky-500/[0.10] px-3.5 py-3 text-sm text-[#E2E8F0]">
-                  <input type="radio" name="decision" required value="approve" className="accent-sky-400" />
+                <legend className="mb-1 text-xs font-semibold text-[#bbb9b1]">Disposition</legend>
+                <label className="flex items-center gap-2.5 rounded-xl border border-accent/30 bg-accent/[0.10] px-3.5 py-3 text-sm text-[#eae7e0]">
+                  <input type="radio" name="decision" required value="approve" className="accent-accent" />
                   <span>Approve listed scope</span>
                 </label>
-                <label className="flex items-center gap-2.5 rounded-xl border border-amber-400/30 bg-amber-500/[0.10] px-3.5 py-3 text-sm text-[#E2E8F0]">
-                  <input type="radio" name="decision" required value="changes" className="accent-amber-400" />
+                <label className="flex items-center gap-2.5 rounded-xl border border-accent/30 bg-accent/[0.10] px-3.5 py-3 text-sm text-[#eae7e0]">
+                  <input type="radio" name="decision" required value="changes" className="accent-accent" />
                   <span>Request changes</span>
                 </label>
               </fieldset>
@@ -151,12 +151,12 @@ export default function ClientConfirmation() {
             </CardContent>
           </form>
         ) : (
-          <CardContent className="py-10 text-center text-sm text-[#CBD5E1]">
+          <CardContent className="py-10 text-center text-sm text-[#d9d7cf]">
             <p role="status">{status}</p>
           </CardContent>
         )}
         {brief && status && (
-          <p role="status" className="px-6 pb-5 text-xs text-[#FCD34D]">
+          <p role="status" className="px-6 pb-5 text-xs text-accent">
             {status}
           </p>
         )}

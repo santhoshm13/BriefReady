@@ -3,22 +3,13 @@
 import * as React from "react";
 import { MotionConfig, motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowRight,
   Ban,
-  BriefcaseBusiness,
   ChevronDown,
   ChevronRight,
-  CircleAlert,
   CircleCheck,
-  CircleDashed,
-  CircleMinus,
-  Coffee,
   HardDrive,
   Pencil,
   RotateCcw,
-  ShieldAlert,
-  ShieldCheck,
-  ShoppingBag,
   Sparkles,
   TriangleAlert,
   X,
@@ -40,10 +31,9 @@ import {
   orderedTopics,
   phaseLabels,
   readinessLabel,
-  statusMeta,
   supportLabels,
 } from "@/lib/ui/present";
-import { NavBar, type NavPreset, type NavStatus, type ViewId } from "./nav-bar";
+import { NavBar, type NavPreset, type ViewId } from "./nav-bar";
 import { SourceViewer } from "./source-viewer";
 import { InsightsView } from "./insights-view";
 import { BriefView } from "./brief-view";
@@ -51,39 +41,35 @@ import { ClarificationsView } from "./clarifications-view";
 import { Account } from "./account";
 import { Projects } from "./projects";
 import { ImportRequest } from "./import";
-import { Illustration } from "./illustration";
+import { BrandMark } from "./ui/brand-mark";
 import { Button } from "./ui/button";
 import { Badge, LineBadge, StatusBadge } from "./ui/badge";
 import { Card } from "./ui/card";
 import { SegmentedControl } from "./ui/segmented-control";
 import { ConfirmDialog, type ConfirmRequest } from "./ui/confirm-dialog";
 import {
-  PipelineMethodology,
   ProvenancePanel,
   ReadinessCallout,
 } from "./ui/explainability";
 import { cn } from "@/lib/ui/cn";
 
-const presets: readonly (NavPreset & { icon: typeof Coffee })[] = [
+const presets: readonly NavPreset[] = [
   {
     label: "Bakery Ordering Website",
     subtitle: "Vague modifiers, deferred online payments, missing fulfilment & budget.",
     iconKey: "bakery",
-    icon: Coffee,
     text: "Build a modern website for my bakery with a menu page and standard online ordering quickly.\nWe do NOT need online payments yet.",
   },
   {
     label: "Online Store — Conflicting Scope",
     subtitle: "3 vs 5 page amendment, urgent timeline clash, login exclusion, future tracking.",
     iconKey: "store",
-    icon: ShoppingBag,
     text: "I need a store with 3 pages and guest checkout. We need to launch tomorrow.\nActually, we need exactly 5 pages at launch. No customer login.\nMaybe add order tracking later.",
   },
   {
     label: "Portfolio — High-Clarity Brief",
     subtitle: "Concrete deliverable, content owner, calendar deadline, budget, acceptance test.",
     iconKey: "portfolio",
-    icon: BriefcaseBusiness,
     text: "Build a one-page portfolio with a contact form.\nI supply copy and photos. You deploy to my hosting by 10 February 2027.\nBudget ₹8,000. Done when a test message reaches my inbox.",
   },
 ];
@@ -119,7 +105,6 @@ export default function Workspace() {
   const [decisionError, setDecisionError] = React.useState("");
   const [confirmReq, setConfirmReq] = React.useState<ConfirmRequest | null>(null);
 
-  const projectDialog = React.useRef<(signup: boolean, view?: "reviews" | "history") => void>(null);
   const helpDialog = React.useRef<HTMLDialogElement>(null);
   const editorDialog = React.useRef<HTMLDialogElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
@@ -237,22 +222,6 @@ export default function Workspace() {
     [active, result, source],
   );
 
-  const navStatus: NavStatus = React.useMemo(() => {
-    if (busy) return { tone: "busy", label: `Extracting & Verifying · ${elapsed}s` };
-    if (error) return { tone: "error", label: "Action Required" };
-    if (!result) return { tone: "idle", label: "Idle" };
-    const flagCount =
-      result.blockedClaims.length + result.conflicts.length + pending.length;
-    if (result.partial) return { tone: "flagged", label: "Partial Evidence — Review" };
-    if (result.readiness.readyToQuote && result.blockedClaims.length === 0) {
-      return { tone: "verified", label: "Verified — Ready" };
-    }
-    return {
-      tone: "flagged",
-      label: `Verified — ${flagCount} Flag${flagCount === 1 ? "" : "s"}`,
-    };
-  }, [busy, elapsed, error, pending.length, result]);
-
   function replaceText(value: string, origins?: string[]) {
     setDraft((d) => ({
       ...d,
@@ -320,9 +289,9 @@ export default function Workspace() {
   function requestClearDraft() {
     if (!text && !result) return;
     setConfirmReq({
-      title: "Clear Local Working Draft?",
+      title: "Clear this draft?",
       description:
-        "This removes the current message text, verified findings, and unsaved manual edits from this browser. Saved cloud project versions remain intact.",
+        "This clears the request and unsaved changes on this device. Saved project versions are kept.",
       confirmLabel: "Clear Draft",
       tone: "destructive",
       onConfirm: clearWorkspace,
@@ -423,7 +392,7 @@ export default function Workspace() {
     if (modified) {
       setConfirmReq({
         title: "Overwrite Manual Review Decisions?",
-        description: `Re-evaluating this message will discard ${result?.decisions.length ?? 0} recorded manual override${result?.decisions.length === 1 ? "" : "s"}. Save a project version first if you wish to retain them.`,
+        description: `Re-evaluating this message will discard ${result?.decisions.length ?? 0} recorded manual edit${result?.decisions.length === 1 ? "" : "s"}. Save a project version first if you wish to retain them.`,
         confirmLabel: "Re-evaluate Source Message",
         onConfirm: () => {
           void executeAnalyze();
@@ -545,32 +514,25 @@ export default function Workspace() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh pb-24 md:pb-14">
         <NavBar
+          hasReview={hasReview}
           view={view}
           onViewChange={setView}
           presets={presets}
           onSelectPreset={requestLoadSample}
-          onClearDraft={requestClearDraft}
-          hasDraft={Boolean(text || result)}
           busy={busy}
           disabled={!ready}
-          status={navStatus}
           questionCount={result?.questions.length ?? 0}
           blockedCount={blockedCount}
           accountSlot={
             <Account
               busy={!ready || busy}
-              onProjects={(signup) => projectDialog.current?.(signup)}
               onReset={requestClearDraft}
               onExit={clearWorkspace}
               onGuide={() => helpDialog.current?.showModal()}
-              onReviews={() => projectDialog.current?.(false, "reviews")}
-              onHistory={() => projectDialog.current?.(false, "history")}
             />
           }
           projectsSlot={
             <Projects
-              control={projectDialog}
-              onExit={clearWorkspace}
               draft={draft}
               disabled={busy || !ready}
               onSave={(project) => setDraft((d) => ({ ...d, project }))}
@@ -583,6 +545,7 @@ export default function Workspace() {
                 setView("workspace");
                 setEditing(!!next.result && next.text !== next.source);
                 setLocal(next.result?.mode === "local");
+                setDeep(Boolean(next.result?.secondPass));
               }}
             />
           }
@@ -596,120 +559,36 @@ export default function Workspace() {
           <section className="flex flex-col gap-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div className="min-w-0">
-                <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#F5F7FA] sm:text-3xl">
-                  {draft.project?.title || "Scope Verification Workspace"}
+                <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#faf9f5] sm:text-3xl">
+                  {draft.project?.title || "Project scope"}
                 </h1>
-                <p className="mt-1 max-w-2xl text-sm text-[#A8B3C5]">
-                  Convert unstructured client correspondence into line-verified scope baselines, deterministic audit records, and prioritized clarifications.
+                <p className="mt-1 max-w-2xl text-sm text-[#bbb9b1]">
+                  Review client requirements, identify open questions and prepare a project brief.
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2 text-xs text-[#A8B3C5]">
-                <HardDrive className="size-3.5 text-sky-300" aria-hidden="true" />
+              <div className="flex shrink-0 items-center gap-2 text-xs text-[#bbb9b1]">
+                <HardDrive className="size-3.5 text-accent" aria-hidden="true" />
                 <span role="status">
                   {!storageOk
                     ? "Local storage unavailable · session memory only"
                     : text || result
-                      ? "Persisted locally on this device"
-                      : "Local browser persistence active"}
+                      ? "Draft saved on this device"
+                      : "Drafts save on this device"}
                 </span>
               </div>
             </div>
 
-            {/* Color-covered Readiness Banner (analyzed) OR 3 Reference Case Cards (pre-analysis) */}
-            {hasReview && result ? (
-              <div className="br-surface-sapphire flex flex-col gap-4 rounded-2xl p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex min-w-0 items-start gap-3.5">
-                  <span
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-xl border",
-                      readiness.tone === "confirmed" &&
-                        "border-sky-400/40 bg-sky-500/20 text-[#7DD3FC]",
-                      readiness.tone === "unclear" &&
-                        "border-amber-400/40 bg-amber-500/20 text-[#FCD34D]",
-                      readiness.tone === "missing" &&
-                        "border-rose-400/40 bg-rose-500/20 text-[#FDA4AF]",
-                    )}
-                  >
-                    {readiness.tone === "confirmed" ? (
-                      <ShieldCheck className="size-5" aria-hidden="true" />
-                    ) : (
-                      <ShieldAlert className="size-5" aria-hidden="true" />
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold text-white">
-                        {readiness.headline}
-                      </span>
-                      <Badge tone="sapphire">
-                        <span className="br-mono">{result.coverage}/7</span> dimensions referenced
-                      </Badge>
-                      <Badge tone={result.readiness.blockers.length ? "missing" : "confirmed"}>
-                        <span className="br-mono">{result.readiness.blockers.length}</span> blocker
-                        {result.readiness.blockers.length === 1 ? "" : "s"}
-                      </Badge>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">
-                      {readiness.detail}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => setView("insights")}>
-                    <span>Inspect Charts &amp; Audit</span>
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                  <Button variant="primary" size="sm" onClick={() => setView("clarifications")}>
-                    <span>Open Inquiry Queue ({result.questions.length})</span>
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                {presets.map((p, idx) => {
-                  const Icon = p.icon;
-                  return (
-                    <button
-                      key={p.label}
-                      type="button"
-                      disabled={busy || !ready}
-                      onClick={() => requestLoadSample(p.text)}
-                      className={cn(
-                        "br-focus group flex flex-col gap-2 rounded-2xl border p-4 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] disabled:opacity-50",
-                        idx === 0 &&
-                          "border-blue-400/28 bg-[linear-gradient(135deg,#0F1E3D_0%,#11162B_100%)] hover:border-blue-400/50",
-                        idx === 1 &&
-                          "border-amber-400/24 bg-[linear-gradient(135deg,rgba(245,158,11,0.12)_0%,#10131C_100%)] hover:border-amber-400/45",
-                        idx === 2 &&
-                          "border-indigo-400/28 bg-[linear-gradient(135deg,rgba(79,70,229,0.18)_0%,#0F1320_100%)] hover:border-indigo-400/50",
-                      )}
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="flex size-8 items-center justify-center rounded-lg border border-white/[0.12] bg-black/30 text-sky-200">
-                          <Icon className="size-4" aria-hidden="true" />
-                        </span>
-                        <span className="text-[11px] font-medium text-[#A8B3C5] group-hover:text-white">
-                          Load Case →
-                        </span>
-                      </div>
-                      <span className="text-sm font-semibold text-[#F5F7FA]">{p.label}</span>
-                      <span className="text-xs leading-relaxed text-[#A8B3C5]">{p.subtitle}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
           </section>
 
           {/* Undo Notification Bar */}
           {hasReview && history.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-400/30 bg-blue-500/[0.10] px-4 py-2.5 text-xs">
-              <span role="status" className="text-[#E2E8F0]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent/[0.10] px-4 py-2.5 text-xs">
+              <span role="status" className="text-[#eae7e0]">
                 Working draft updated ·{" "}
-                <span className="br-mono font-semibold text-sky-200">
+                <span className="br-mono font-semibold text-accent">
                   {result?.decisions.length}
                 </span>{" "}
-                manual override{result?.decisions.length === 1 ? "" : "s"} active
+                manual edit{result?.decisions.length === 1 ? "" : "s"} active
               </span>
               <Button variant="secondary" size="xs" onClick={undo}>
                 <RotateCcw aria-hidden="true" />
@@ -793,9 +672,7 @@ export default function Workspace() {
                       }}
                       onClearHighlight={() => setSelected("")}
                       onSelectFromSource={selectFromSource}
-                      onOpenAudit={() => setView("insights")}
                       onOpenEditor={openEditor}
-                      onClearDraft={requestClearDraft}
                       onFocusResults={() => rightRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
                     />
                   </section>
@@ -803,24 +680,25 @@ export default function Workspace() {
                   {/* Right Pane: Findings, KPIs & Conflict Alerts */}
                   <section
                     ref={rightRef}
+                    style={{ scrollMarginTop: "8rem" }}
                     aria-label="Analysis results"
                     className="flex min-w-0 flex-col gap-4 lg:col-span-7"
                   >
                     {!hasReview || !result ? (
-                      <Card surface="obsidian" className="br-dot-grid flex min-h-[460px] flex-col items-center justify-center p-8 text-center">
+                      <Card surface="obsidian" className="br-dot-grid flex min-h-56 lg:min-h-[460px] flex-col items-center justify-center p-8 text-center">
                         {busy ? (
                           <div className="flex w-full max-w-md flex-col gap-4" role="status">
-                            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-blue-400/35 bg-blue-500/18 text-sky-300">
+                            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-accent/35 bg-accent/18 text-accent">
                               <Sparkles className="size-5 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
                             </div>
-                            <h2 className="text-lg font-semibold text-[#F5F7FA]">
+                            <h2 className="text-lg font-semibold text-[#faf9f5]">
                               Extracting &amp; Verifying Claims…
                             </h2>
-                            <p className="text-xs leading-relaxed text-[#A8B3C5]">
+                            <p className="text-xs leading-relaxed text-[#bbb9b1]">
                               {elapsed < 12
                                 ? "Parsing source lines, verifying exact quote offsets, and evaluating core dependencies."
                                 : "Awaiting extended model verification. You may cancel at any time; your text remains intact."}{" "}
-                              <span className="br-mono text-sky-300">({elapsed}s)</span>
+                              <span className="br-mono text-accent">({elapsed}s)</span>
                             </p>
                             <div className="flex flex-col gap-2.5 pt-2">
                               <div className="br-skeleton h-14 w-full rounded-xl" />
@@ -830,57 +708,22 @@ export default function Workspace() {
                           </div>
                         ) : (
                           <div className="flex max-w-md flex-col items-center gap-4" role="status">
-                            <Illustration />
-                            <h2 className="text-xl font-semibold tracking-[-0.02em] text-[#F5F7FA]">
+                            <BrandMark className="size-20" />
+                            <h2 className="text-xl font-semibold tracking-[-0.02em] text-[#faf9f5]">
                               {editing
-                                ? "Previous Verified Review Preserved"
-                                : "Evidence Verification Ready"}
+                                ? "Your review is saved"
+                                : "Your review will appear here"}
                             </h2>
-                            <p className="text-sm leading-relaxed text-[#A8B3C5]">
+                            <p className="text-sm leading-relaxed text-[#bbb9b1]">
                               {editing
-                                ? "Revise the source message and select Analyze Message to update findings, or cancel to return to the active baseline."
-                                : "Select one of the three reference cases above, import a document or voice note, or paste a client message to begin verification."}
+                                ? "Analyze the edited message to update your review, or cancel to keep the previous version."
+                                : "Add a client message, document, image or voice note. Analyze it to see confirmed requirements, gaps and conflicts."}
                             </p>
                           </div>
                         )}
                       </Card>
                     ) : (
                       <>
-                        {/* Semantic KPI Strip (color-covered cards, zero green) */}
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                          {(
-                            [
-                              ["confirmed", "Confirmed", confirmedCount, ShieldCheck, "confirmed"],
-                              ["unclear", "Unclear", unclearCount, CircleAlert, "unclear"],
-                              ["excluded", "Out of Scope", excludedCount, CircleMinus, "excluded"],
-                              ["missing", "Missing / Blocked", missingCount + blockedCount, CircleDashed, "missing"],
-                            ] as const
-                          ).map(([fKey, label, count, Icon, surface]) => (
-                            <button
-                              key={fKey}
-                              type="button"
-                              onClick={() => setFilter(fKey)}
-                              className="br-focus rounded-2xl text-left transition-transform duration-150 active:scale-[0.98]"
-                            >
-                              <Card surface={surface} className="p-4">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[11px] font-medium text-[#E2E8F0]">
-                                    {label}
-                                  </span>
-                                  <Icon
-                                    className="size-4 shrink-0"
-                                    style={{ color: statusMeta[surface].color }}
-                                    aria-hidden="true"
-                                  />
-                                </div>
-                                <p className="br-mono mt-2 text-2xl font-bold tracking-tight text-white">
-                                  {count}
-                                </p>
-                              </Card>
-                            </button>
-                          ))}
-                        </div>
-
                         {/* Two-part Readiness Callout */}
                         {metrics && (
                           <ReadinessCallout
@@ -896,7 +739,7 @@ export default function Workspace() {
                         {result.secondPass && (
                           <div
                             role="status"
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-400/28 bg-indigo-500/[0.10] px-4 py-2.5 text-xs text-indigo-100"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/28 bg-accent/[0.10] px-4 py-2.5 text-xs text-accent"
                           >
                             <span>
                               {result.secondPass === "complete"
@@ -911,17 +754,17 @@ export default function Workspace() {
                           <Card key={conflict.findingId} surface="missing" className="p-4">
                             <div className="flex items-start gap-3">
                               <TriangleAlert
-                                className="mt-0.5 size-4 shrink-0 text-[#FDA4AF]"
+                                className="mt-0.5 size-4 shrink-0 text-accent"
                                 aria-hidden="true"
                               />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <h3 className="text-xs font-semibold text-[#FFE4E6]">
+                                  <h3 className="text-xs font-semibold text-[#faf9f5]">
                                     Scope / Schedule Conflict Warning
                                   </h3>
                                   <Badge tone="missing">Resolution Required</Badge>
                                 </div>
-                                <p className="mt-1 text-xs leading-relaxed text-[#FECDD3]">
+                                <p className="mt-1 text-xs leading-relaxed text-[#d9d7cf]">
                                   {conflict.reason}
                                 </p>
                                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -933,7 +776,7 @@ export default function Workspace() {
                                         key={rid}
                                         type="button"
                                         onClick={() => inspect(rid)}
-                                        className="br-focus inline-flex items-center gap-1.5 rounded-lg border border-rose-400/35 bg-black/30 px-2 py-1 text-[11px] text-[#FFE4E6] transition-colors hover:bg-rose-500/20"
+                                        className="br-focus inline-flex items-center gap-1.5 rounded-lg border border-accent/35 bg-black/30 px-2 py-1 text-[11px] text-[#faf9f5] transition-colors hover:bg-accent/20"
                                       >
                                         <LineBadge lineId={ev.lineId} tone="missing" />
                                         <span className="max-w-52 truncate">“{ev.quote}”</span>
@@ -957,12 +800,12 @@ export default function Workspace() {
                         {crossSource(result, draft.reviewOrigins ?? []).map((c) => (
                           <details
                             key={c.findingId}
-                            className="rounded-xl border border-amber-400/30 bg-amber-500/[0.08] p-3.5 text-xs"
+                            className="rounded-xl border border-accent/30 bg-accent/[0.08] p-3.5 text-xs"
                           >
-                            <summary className="cursor-pointer font-semibold text-[#FCD34D]">
+                            <summary className="cursor-pointer font-semibold text-accent">
                               Cross-Source Disagreement · {c.reason}
                             </summary>
-                            <div className="mt-2 flex flex-col gap-1.5 text-[#E2E8F0]">
+                            <div className="mt-2 flex flex-col gap-1.5 text-[#eae7e0]">
                               {c.evidence.map((e, i) => (
                                 <p key={i}>
                                   {e.origin} · {formatLineId(e.line)} · “{e.quote}”
@@ -984,6 +827,7 @@ export default function Workspace() {
                         <div className="overflow-x-auto pb-1">
                           <SegmentedControl<WorkspaceFilter>
                             id="finding-filter"
+                            className="grid w-full grid-cols-2 rounded-2xl sm:grid-cols-3 xl:grid-cols-6 [&_button]:px-1"
                             ariaLabel="Filter findings by status"
                             size="sm"
                             value={filter}
@@ -1004,7 +848,7 @@ export default function Workspace() {
                               },
                               {
                                 value: "excluded",
-                                label: "Out of Scope / Later",
+                                label: "Excluded",
                                 count: excludedCount,
                                 tone: "excluded",
                               },
@@ -1034,8 +878,8 @@ export default function Workspace() {
                                 className={cn(
                                   "flex flex-col gap-2.5 rounded-2xl border p-4",
                                   selected === claim.id
-                                    ? "border-rose-400/65 bg-rose-500/[0.16]"
-                                    : "border-rose-400/35 bg-rose-500/[0.09]",
+                                    ? "border-accent/65 bg-accent/[0.16]"
+                                    : "border-accent/35 bg-accent/[0.09]",
                                 )}
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1046,16 +890,16 @@ export default function Workspace() {
                                   <button
                                     type="button"
                                     onClick={() => inspect(claim.id)}
-                                    className="br-focus inline-flex items-center gap-1.5 rounded-lg border border-rose-400/35 bg-black/30 px-2 py-1 text-[11px] text-[#FDA4AF] hover:bg-rose-500/20"
+                                    className="br-focus inline-flex items-center gap-1.5 rounded-lg border border-accent/35 bg-black/30 px-2 py-1 text-[11px] text-accent hover:bg-accent/20"
                                   >
                                     <LineBadge lineId={claim.lineId} tone="blocked" />
                                     <span>Inspect Line</span>
                                   </button>
                                 </div>
-                                <h3 className="text-sm font-semibold text-[#FFE4E6]">
+                                <h3 className="text-sm font-semibold text-[#faf9f5]">
                                   {claim.claim}
                                 </h3>
-                                <p className="text-xs leading-relaxed text-[#FECDD3]">
+                                <p className="text-xs leading-relaxed text-[#d9d7cf]">
                                   {claim.blockedReason}
                                 </p>
                                 <ProvenancePanel
@@ -1074,7 +918,7 @@ export default function Workspace() {
                         {/* Structured Finding Cards */}
                         <div className="flex flex-col gap-2.5">
                           {visibleFindings.length === 0 && visibleBlocked.length === 0 && (
-                            <Card surface="obsidian" className="p-6 text-center text-xs text-[#A8B3C5]">
+                            <Card surface="obsidian" className="p-6 text-center text-xs text-[#bbb9b1]">
                               No findings match the active classification filter.
                             </Card>
                           )}
@@ -1089,8 +933,8 @@ export default function Workspace() {
                                 className={cn(
                                   "flex flex-col gap-2.5 rounded-2xl border p-4 transition-[background-color,border-color,box-shadow] duration-150",
                                   isSelected
-                                    ? "border-blue-400/60 bg-blue-500/[0.11] shadow-[0_0_0_1px_rgba(59,130,246,0.28)]"
-                                    : "border-white/[0.08] bg-[#0F131C] hover:border-white/[0.15]",
+                                    ? "border-accent/60 bg-accent/[0.11] shadow-[0_0_0_1px_rgba(255,177,45,0.28)]"
+                                    : "border-white/[0.08] bg-[#101010] hover:border-white/[0.15]",
                                 )}
                               >
                                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1131,16 +975,16 @@ export default function Workspace() {
                                 </div>
 
                                 <div className="flex flex-col gap-1">
-                                  <h3 className="text-sm font-semibold leading-snug text-[#F5F7FA]">
+                                  <h3 className="text-sm font-semibold leading-snug text-[#faf9f5]">
                                     {f.claim}
                                   </h3>
                                   {"english" in f && f.english && (
-                                    <p className="text-xs text-sky-200">
+                                    <p className="text-xs text-accent">
                                       Suggested translation: {f.english}
                                     </p>
                                   )}
                                   {!f.manual && (f.status === "unclear" || conflict) && (
-                                    <p className="text-xs leading-relaxed text-[#A8B3C5]">
+                                    <p className="text-xs leading-relaxed text-[#bbb9b1]">
                                       {f.reason}
                                     </p>
                                   )}
@@ -1151,13 +995,13 @@ export default function Workspace() {
                                     <button
                                       type="button"
                                       onClick={() => inspect(f.id)}
-                                      className="br-focus inline-flex max-w-full items-center gap-2 rounded-lg border border-white/[0.08] bg-black/30 px-2.5 py-1.5 text-left text-xs text-[#CBD5E1] transition-colors hover:border-blue-400/40 hover:bg-blue-500/10"
+                                      className="br-focus inline-flex max-w-full items-center gap-2 rounded-lg border border-white/[0.08] bg-black/30 px-2.5 py-1.5 text-left text-xs text-[#d9d7cf] transition-colors hover:border-accent/40 hover:bg-accent/10"
                                     >
                                       <LineBadge lineId={f.lineId} tone={f.status} />
                                       <span className="truncate">“{f.quote}”</span>
                                     </button>
                                   ) : (
-                                    <span className="text-[11px] text-[#748096]">
+                                    <span className="text-[11px] text-[#98968e]">
                                       No source citation recorded
                                     </span>
                                   )}
@@ -1165,7 +1009,7 @@ export default function Workspace() {
                                     type="button"
                                     aria-expanded={showProv}
                                     onClick={() => setExpandedProv(showProv ? "" : f.id)}
-                                    className="br-focus inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#A8B3C5] hover:bg-white/[0.06] hover:text-white"
+                                    className="br-focus inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#bbb9b1] hover:bg-white/[0.06] hover:text-white"
                                   >
                                     <span>Provenance</span>
                                     <ChevronDown
@@ -1199,8 +1043,8 @@ export default function Workspace() {
                           result.decisions.some((d) => d.action === "dismiss")) && (
                           <div className="flex flex-col gap-2.5 pt-1">
                             {risks(result).length > 0 && (
-                              <details className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3.5 text-xs">
-                                <summary className="cursor-pointer font-semibold text-[#FCD34D]">
+                              <details className="rounded-xl border border-white/[0.08] bg-[#121212] p-3.5 text-xs">
+                                <summary className="cursor-pointer font-semibold text-accent">
                                   Project Risk Register ({risks(result).length})
                                 </summary>
                                 <div className="mt-2.5 flex flex-col gap-2">
@@ -1210,13 +1054,13 @@ export default function Workspace() {
                                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-black/25 p-2.5"
                                     >
                                       <div className="min-w-0 flex-1">
-                                        <p className="font-medium text-[#F5F7FA]">
-                                          <span className="mr-1.5 text-[#FDA4AF]">
+                                        <p className="font-medium text-[#faf9f5]">
+                                          <span className="mr-1.5 text-accent">
                                             {item.severity}
                                           </span>
                                           · {item.title}
                                         </p>
-                                        <p className="mt-0.5 text-[#A8B3C5]">{item.impact}</p>
+                                        <p className="mt-0.5 text-[#bbb9b1]">{item.impact}</p>
                                       </div>
                                       <Button
                                         variant="ghost"
@@ -1232,8 +1076,8 @@ export default function Workspace() {
                             )}
 
                             {criteria(result).length > 0 && (
-                              <details className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3.5 text-xs">
-                                <summary className="cursor-pointer font-semibold text-sky-200">
+                              <details className="rounded-xl border border-white/[0.08] bg-[#121212] p-3.5 text-xs">
+                                <summary className="cursor-pointer font-semibold text-accent">
                                   Suggested Acceptance Criteria (Illustrative Only)
                                 </summary>
                                 <div className="mt-2.5 flex flex-col gap-2">
@@ -1242,7 +1086,7 @@ export default function Workspace() {
                                       key={s}
                                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-black/25 p-2.5"
                                     >
-                                      <span className="min-w-0 flex-1 text-[#E2E8F0]">{s}</span>
+                                      <span className="min-w-0 flex-1 text-[#eae7e0]">{s}</span>
                                       <Button
                                         variant="sapphire"
                                         size="xs"
@@ -1257,8 +1101,8 @@ export default function Workspace() {
                             )}
 
                             {result.decisions.some((d) => d.action === "dismiss") && (
-                              <details className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3.5 text-xs">
-                                <summary className="cursor-pointer font-semibold text-[#CBD5E1]">
+                              <details className="rounded-xl border border-white/[0.08] bg-[#121212] p-3.5 text-xs">
+                                <summary className="cursor-pointer font-semibold text-[#d9d7cf]">
                                   Not Applicable / Dismissed Entries (
                                   {result.decisions.filter((d) => d.action === "dismiss").length})
                                 </summary>
@@ -1270,7 +1114,7 @@ export default function Workspace() {
                                         key={d.findingId}
                                         className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-black/25 p-2.5"
                                       >
-                                        <span className="text-[#E2E8F0]">
+                                        <span className="text-[#eae7e0]">
                                           {result.findings.find((f) => f.id === d.findingId)?.claim ??
                                             d.findingId}
                                         </span>
@@ -1290,7 +1134,6 @@ export default function Workspace() {
                           </div>
                         )}
 
-                        <PipelineMethodology className="mt-1" />
                       </>
                     )}
                   </section>
@@ -1339,43 +1182,43 @@ export default function Workspace() {
           <div className="flex flex-col gap-5 p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 id="br-help-title" className="text-lg font-semibold text-[#F5F7FA]">
-                  Operating Procedure &amp; Verification Safeguards
+                <h2 id="br-help-title" className="text-lg font-semibold text-[#faf9f5]">
+                  How to use BriefReady
                 </h2>
-                <p className="mt-1 text-xs text-[#A8B3C5]">
-                  BriefReady combines structured AI extraction with deterministic verification and human review.
+                <p className="mt-1 text-xs text-[#bbb9b1]">
+                  From a client request to a project brief in four steps.
                 </p>
               </div>
               <button
                 type="button"
                 aria-label="Close help"
                 onClick={() => helpDialog.current?.close()}
-                className="br-focus rounded-lg p-1.5 text-[#748096] hover:bg-white/[0.06] hover:text-white"
+                className="br-focus rounded-lg p-1.5 text-[#98968e] hover:bg-white/[0.06] hover:text-white"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
             </div>
-            <ol className="flex flex-col gap-3 text-xs leading-relaxed text-[#CBD5E1]">
-              <li className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3">
-                <span className="br-mono mr-2 font-semibold text-sky-300">01</span>
-                Submit a single client message, import a supported document or audio note, or load a reference case. Exclude sensitive credentials or confidential identifiers prior to analysis.
+            <ol className="flex flex-col gap-3 text-xs leading-relaxed text-[#d9d7cf]">
+              <li className="rounded-xl border border-white/[0.08] bg-[#121212] p-3">
+                <span className="br-mono mr-2 font-semibold text-accent">01</span>
+                Paste a message or upload a document, image or voice note. Remove private details before sharing anything with Gemini.
               </li>
-              <li className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3">
-                <span className="br-mono mr-2 font-semibold text-sky-300">02</span>
-                Execute evaluation. Select any finding citation to illuminate its verbatim line reference (S1, S2, …) in the source panel and inspect deterministic provenance checks.
+              <li className="rounded-xl border border-white/[0.08] bg-[#121212] p-3">
+                <span className="br-mono mr-2 font-semibold text-accent">02</span>
+                Analyze the request. Select a quote to see where a requirement came from.
               </li>
-              <li className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3">
-                <span className="br-mono mr-2 font-semibold text-sky-300">03</span>
-                Resolve open dependencies, mark non-applicable dimensions, or paste a client reply to stage diff-reviewed updates. Manual overrides remain guarded prior to re-evaluation.
+              <li className="rounded-xl border border-white/[0.08] bg-[#121212] p-3">
+                <span className="br-mono mr-2 font-semibold text-accent">03</span>
+                Review missing details with your client. Paste their reply and check the changes before applying them.
               </li>
-              <li className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3">
-                <span className="br-mono mr-2 font-semibold text-sky-300">04</span>
-                Export the verified brief (Plain Text, Markdown, or PDF) and copy formatted inquiries for WhatsApp, Slack, or Formal Email. No message is ever transmitted automatically.
+              <li className="rounded-xl border border-white/[0.08] bg-[#121212] p-3">
+                <span className="br-mono mr-2 font-semibold text-accent">04</span>
+                Download your brief or copy the questions to share with your client.
               </li>
             </ol>
             <div className="flex justify-end">
               <Button variant="primary" onClick={() => helpDialog.current?.close()}>
-                Acknowledge
+                Done
               </Button>
             </div>
           </div>
@@ -1402,15 +1245,15 @@ export default function Workspace() {
                   <Badge tone="indigo" className="self-start">
                     {formalTopicLabels[target.topic]}
                   </Badge>
-                  <h2 id="br-editor-title" className="text-base font-semibold text-[#F5F7FA]">
-                    Record Confirmed Requirement
+                  <h2 id="br-editor-title" className="text-base font-semibold text-[#faf9f5]">
+                    Confirm a requirement
                   </h2>
                 </div>
                 <button
                   type="button"
                   aria-label="Close editor"
                   onClick={() => editorDialog.current?.close()}
-                  className="br-focus rounded-lg p-1.5 text-[#748096] hover:bg-white/[0.06] hover:text-white"
+                  className="br-focus rounded-lg p-1.5 text-[#98968e] hover:bg-white/[0.06] hover:text-white"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -1418,8 +1261,8 @@ export default function Workspace() {
 
               {target.id.startsWith("manual:") && !result?.findings.some((f) => f.id === target.id) && (
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="br-req-topic" className="text-xs font-medium text-[#A8B3C5]">
-                    Scope Dimension
+                  <label htmlFor="br-req-topic" className="text-xs font-medium text-[#bbb9b1]">
+                    Topic
                   </label>
                   <select
                     id="br-req-topic"
@@ -1444,18 +1287,18 @@ export default function Workspace() {
                 </div>
               )}
 
-              <p className="text-sm leading-relaxed text-[#E2E8F0]">
+              <p className="text-sm leading-relaxed text-[#eae7e0]">
                 {targetQuestion?.question ?? target.claim}
               </p>
 
               {(targetQuestion?.options.length ?? 0) > 0 && targetQuestion && (
-                <p className="rounded-xl border border-amber-400/25 bg-amber-500/[0.08] px-3 py-2 text-xs text-[#FCD34D]">
+                <p className="rounded-xl border border-accent/25 bg-accent/[0.08] px-3 py-2 text-xs text-accent">
                   Example options (not agreed yet): {targetQuestion.options.join(" · ")}
                 </p>
               )}
 
               {target.quote && (
-                <blockquote className="rounded-xl border border-white/[0.10] bg-black/30 px-3.5 py-2.5 text-xs leading-relaxed text-[#CBD5E1]">
+                <blockquote className="rounded-xl border border-white/[0.10] bg-black/30 px-3.5 py-2.5 text-xs leading-relaxed text-[#d9d7cf]">
                   {target.lineId && (
                     <span className="mr-2">
                       <LineBadge lineId={target.lineId} />
@@ -1466,8 +1309,8 @@ export default function Workspace() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="answer" className="text-xs font-semibold text-[#E2E8F0]">
-                  Confirmed Detail (User Supplied)
+                <label htmlFor="answer" className="text-xs font-semibold text-[#eae7e0]">
+                  Confirmed detail
                 </label>
                 <textarea
                   id="answer"
@@ -1478,12 +1321,12 @@ export default function Workspace() {
                   className="br-field-input min-h-28 resize-y"
                 />
                 {decisionError ? (
-                  <p className="flex items-start gap-1.5 text-xs text-[#FDA4AF]" role="alert">
+                  <p className="flex items-start gap-1.5 text-xs text-[#fda4af]" role="alert">
                     <Ban className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                     <span>{decisionError}</span>
                   </p>
                 ) : (
-                  <p className="text-[11px] text-[#748096]">
+                  <p className="text-[11px] text-[#98968e]">
                     Entries confirmed here are attributed as user supplied and replayed against immutable source citations.
                   </p>
                 )}

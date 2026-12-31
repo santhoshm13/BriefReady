@@ -31,55 +31,37 @@ export const statusMeta: Record<
     shortLabel: string;
     description: string;
     color: string;
-    bg: string;
-    text: string;
-    border: string;
   }
 > = {
   confirmed: {
     label: "Evidence Verified",
     shortLabel: "Confirmed",
     description: "Substantiated by verbatim source wording or formal user confirmation.",
-    color: "#38BDF8",
-    bg: "rgba(56, 189, 248, 0.16)",
-    text: "#7DD3FC",
-    border: "rgba(56, 189, 248, 0.35)",
+    color: "var(--chart-confirmed)",
   },
   unclear: {
     label: "Needs Clarification",
     shortLabel: "Unclear",
     description: "Contains ambiguous wording, relative timing, or unresolved conditions.",
-    color: "#F59E0B",
-    bg: "rgba(245, 158, 11, 0.16)",
-    text: "#FCD34D",
-    border: "rgba(245, 158, 11, 0.36)",
+    color: "var(--chart-unclear)",
   },
   excluded: {
     label: "Out of Scope / Deferred",
     shortLabel: "Out of Scope",
     description: "Explicitly declined, negated, superseded, or deferred beyond initial release.",
-    color: "#A78BFA",
-    bg: "rgba(139, 92, 246, 0.16)",
-    text: "#C4B5FD",
-    border: "rgba(139, 92, 246, 0.36)",
+    color: "var(--chart-excluded)",
   },
   missing: {
     label: "Missing Dependency",
     shortLabel: "Missing",
     description: "Core dimension absent from the client submission; clarification required.",
-    color: "#F43F5E",
-    bg: "rgba(244, 63, 94, 0.16)",
-    text: "#FDA4AF",
-    border: "rgba(244, 63, 94, 0.36)",
+    color: "var(--chart-missing)",
   },
   blocked: {
     label: "Blocked for Review",
     shortLabel: "Blocked",
     description: "Downgraded by deterministic quote, numeric, or negation verification rules.",
-    color: "#F43F5E",
-    bg: "rgba(244, 63, 94, 0.20)",
-    text: "#FDA4AF",
-    border: "rgba(244, 63, 94, 0.45)",
+    color: "var(--chart-blocked)",
   },
 };
 
@@ -243,7 +225,7 @@ export function computeInsightsMetrics(source: string, review: Review, activeRow
       name: "Blocked / Downgraded",
       count: blocked,
       percent: Math.round((blocked / totalForDist) * 100),
-      color: "#BE123C",
+      color: statusMeta.blocked.color,
     },
   ];
 
@@ -291,19 +273,19 @@ export function computeInsightsMetrics(source: string, review: Review, activeRow
     {
       name: "Verified Verbatim",
       count: audit.matched - audit.rows.filter((r) => r.blockedReason && r.match).length,
-      color: "#38BDF8",
+      color: statusMeta.confirmed.color,
       description: "Exact unique citation located on referenced source line.",
     },
     {
       name: "Blocked / Downgraded",
       count: audit.blocked,
-      color: "#F43F5E",
+      color: statusMeta.blocked.color,
       description: "Claims withheld from confirmed scope pending human review.",
     },
     {
       name: "Negation & Scope Alerts",
       count: guardrailAlerts,
-      color: "#F59E0B",
+      color: statusMeta.unclear.color,
       description: "Exclusions, deferrals, and deadline-vs-scope conflicts flagged.",
     },
   ];

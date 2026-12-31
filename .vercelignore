@@ -1,0 +1,14 @@
+.env*
+.git
+.next
+node_modules
+*.tsbuildinfo
+*.ps1
+*.md
+docs
+evaluation_independent
+evaluation_results.json
+scripts
+supabase
+tests
+gemini-run-*.json

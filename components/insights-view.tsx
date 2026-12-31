@@ -3,10 +3,8 @@
 import * as React from "react";
 import {
   Ban,
-  ChevronDown,
   CircleCheck,
   FileSearch,
-  FlaskConical,
   Quote,
   RotateCcw,
   Search,
@@ -14,7 +12,6 @@ import {
 } from "lucide-react";
 import type { Review } from "@/lib/rules";
 import type { Status } from "@/lib/contracts";
-import { benchmark } from "@/lib/ai/benchmark";
 import {
   computeInsightsMetrics,
   formatLineId,
@@ -24,7 +21,6 @@ import {
   supportLabels,
 } from "@/lib/ui/present";
 import { InsightsCharts } from "./charts/insights-charts";
-import { LiveBenchmark } from "./live-benchmark";
 import { Button } from "./ui/button";
 import { Badge, LineBadge, StatusBadge } from "./ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -33,129 +29,6 @@ import { cn } from "@/lib/ui/cn";
 
 type AuditFilter = "all" | "passed" | "blocked";
 type ActiveFinding = { status: Status; manual: boolean };
-
-function BenchmarkSection() {
-  const [open, setOpen] = React.useState(false);
-  const passedCount = benchmark.cases.filter((c) => c.grade === "Pass").length;
-
-  return (
-    <Card surface="obsidian">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="br-focus flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left transition-colors hover:bg-white/[0.03]"
-      >
-        <span className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/16 text-sky-300">
-            <FlaskConical className="size-4" aria-hidden="true" />
-          </span>
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-[#F5F7FA]">
-              Extraction Benchmark Suite
-            </span>
-            <span className="text-xs text-[#A8B3C5]">
-              Recorded baseline ({passedCount}/{benchmark.cases.length} cases passed · {benchmark.matched}/{benchmark.total} quotes matched · {benchmark.mean} mean) plus optional live runner.
-            </span>
-          </span>
-        </span>
-        <ChevronDown
-          className={cn(
-            "size-4 shrink-0 text-[#A8B3C5] transition-transform duration-200",
-            open && "rotate-180",
-          )}
-          aria-hidden="true"
-        />
-      </button>
-
-      {open && (
-        <div className="flex flex-col gap-5 border-t border-white/[0.08] p-5">
-          <LiveBenchmark />
-
-          <div className="flex flex-col gap-3 border-t border-white/[0.08] pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 className="text-sm font-semibold text-[#F5F7FA]">Saved Baseline Snapshot</h4>
-                <p className="text-xs text-[#A8B3C5]">
-                  Recorded test run · {benchmark.date} · {benchmark.model}. Case 14 verified non-project rejection.
-                </p>
-              </div>
-              <Badge tone="sapphire">Synthetic Reference Data</Badge>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-sky-400/25 bg-sky-500/[0.08] p-3.5 text-center">
-                <span className="br-mono block text-xl font-semibold text-white">
-                  {passedCount}/{benchmark.cases.length}
-                </span>
-                <span className="text-[11px] text-[#CBD5E1]">Cases Passed</span>
-              </div>
-              <div className="rounded-xl border border-indigo-400/25 bg-indigo-500/[0.08] p-3.5 text-center">
-                <span className="br-mono block text-xl font-semibold text-white">
-                  {benchmark.matched}/{benchmark.total}
-                </span>
-                <span className="text-[11px] text-[#CBD5E1]">Quotes Matched</span>
-              </div>
-              <div className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3.5 text-center">
-                <span className="br-mono block text-xl font-semibold text-white">
-                  {benchmark.mean}
-                </span>
-                <span className="text-[11px] text-[#A8B3C5]">Mean Latency</span>
-              </div>
-            </div>
-            <ol className="flex flex-col gap-2">
-              {benchmark.cases.map((c, i) => (
-                <li key={c.label} className="rounded-xl border border-white/[0.08] bg-[#11151E]">
-                  <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-medium text-[#E2E8F0]">
-                      <span className="min-w-0 truncate">
-                        <span className="br-mono mr-2 text-[#748096]">{String(i + 1).padStart(2, "0")}</span>
-                        {c.label}
-                      </span>
-                      <span className="flex shrink-0 items-center gap-2">
-                        <Badge tone={c.grade === "Pass" ? "confirmed" : "unclear"}>
-                          {c.grade}
-                        </Badge>
-                        <ChevronDown className="size-3.5 text-[#748096] transition-transform group-open:rotate-180" aria-hidden="true" />
-                      </span>
-                    </summary>
-                    <div className="flex flex-col gap-2 border-t border-white/[0.07] px-3.5 py-3 text-xs">
-                      <blockquote className="rounded-lg border border-white/[0.07] bg-black/30 p-2.5 text-[#CBD5E1]">
-                        {c.input}
-                      </blockquote>
-                      {c.findings.map((f, j) => (
-                        <p key={j} className="flex flex-wrap items-center gap-2 text-[#CBD5E1]">
-                          <LineBadge
-                            lineId={f.lineId}
-                            tone={
-                              f.status === "confirmed" ||
-                              f.status === "unclear" ||
-                              f.status === "excluded" ||
-                              f.status === "missing"
-                                ? f.status
-                                : "neutral"
-                            }
-                          />
-                          <span className="text-[11px] font-semibold uppercase text-[#A8B3C5]">
-                            {f.status}
-                          </span>
-                          <span>{f.claim}</span>
-                        </p>
-                      ))}
-                      <p className="br-mono text-[11px] text-[#748096]">
-                        {c.findings.length} finding{c.findings.length === 1 ? "" : "s"} · {c.ms} ms
-                      </p>
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ol>
-            <p className="text-[11px] leading-relaxed text-[#748096]">{benchmark.note}</p>
-          </div>
-        </div>
-      )}
-    </Card>
-  );
-}
 
 export function InsightsView({
   result,
@@ -211,23 +84,23 @@ export function InsightsView({
         <CardHeader className="gap-4 border-b border-white/[0.08] pb-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-500/15 text-[#7DD3FC]">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/15 text-accent">
                 <ShieldCheck className="size-4" aria-hidden="true" />
               </span>
               <div className="flex flex-col gap-0.5">
                 <CardTitle className="text-base">Verification Audit Log</CardTitle>
                 <CardDescription>
-                  Counts source-cited claims only. Generated gaps and user-supplied overrides do not alter verification totals.
+                  Only requirements found in the original request count toward these totals.
                 </CardDescription>
               </div>
             </div>
             {metrics && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="br-mono inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/14 px-3 py-1 text-xs font-medium text-[#7DD3FC]">
+                <span className="br-mono inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/14 px-3 py-1 text-xs font-medium text-accent">
                   <Quote className="size-3" aria-hidden="true" />
                   {metrics.audit.matched} / {metrics.audit.total} verbatim quotes matched
                 </span>
-                <span className="br-mono rounded-full border border-white/[0.10] bg-white/[0.05] px-3 py-1 text-xs font-medium text-[#E2E8F0]">
+                <span className="br-mono rounded-full border border-white/[0.10] bg-white/[0.05] px-3 py-1 text-xs font-medium text-[#eae7e0]">
                   {metrics.passRate}% passed
                 </span>
               </div>
@@ -253,25 +126,23 @@ export function InsightsView({
                       onClick={() => setFilter(id)}
                       className={cn(
                         "br-focus flex flex-col gap-1 rounded-xl border p-3 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98]",
-                        active && tone === "sapphire" && "border-blue-400/50 bg-blue-500/18",
-                        active && tone === "confirmed" && "border-sky-400/50 bg-sky-500/18",
-                        active && tone === "missing" && "border-rose-400/50 bg-rose-500/18",
-                        !active && "border-white/[0.08] bg-[#11151E] hover:border-white/[0.18]",
+                        active && "border-accent/50 bg-accent/10",
+                        !active && "border-white/[0.08] bg-[#121212] hover:border-white/[0.18]",
                       )}
                     >
                       <span className="flex items-center gap-2">
                         <Icon
                           className={cn(
                             "size-4",
-                            tone === "sapphire" && "text-blue-300",
-                            tone === "confirmed" && "text-[#38BDF8]",
-                            tone === "missing" && "text-[#F43F5E]",
+                            tone === "sapphire" && "text-accent",
+                            tone === "confirmed" && "text-[#d9d7cf]",
+                            tone === "missing" && "text-accent",
                           )}
                           aria-hidden="true"
                         />
                         <span className="br-mono text-xl font-semibold text-white">{count}</span>
                       </span>
-                      <span className="text-[11px] font-medium text-[#A8B3C5]">{label}</span>
+                      <span className="text-[11px] font-medium text-[#bbb9b1]">{label}</span>
                     </button>
                   );
                 })}
@@ -280,7 +151,7 @@ export function InsightsView({
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_220px]">
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#748096]"
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#98968e]"
                     aria-hidden="true"
                   />
                   <input
@@ -308,7 +179,7 @@ export function InsightsView({
                     ))}
                 </select>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A8B3C5]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#bbb9b1]">
                 <span role="status">
                   Showing {filteredRows.length} of {metrics.audit.total} source claims
                 </span>
@@ -333,11 +204,11 @@ export function InsightsView({
 
         <CardContent className="flex flex-col gap-3 pt-4">
           {!result || !metrics ? (
-            <p className="rounded-xl border border-dashed border-white/[0.12] px-4 py-8 text-center text-xs text-[#A8B3C5]">
+            <p className="rounded-xl border border-dashed border-white/[0.12] px-4 py-8 text-center text-xs text-[#bbb9b1]">
               Submit a client message in the Workspace to inspect line-by-line deterministic verification outcomes.
             </p>
           ) : filteredRows.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/[0.12] px-4 py-6 text-center text-xs text-[#A8B3C5]">
+            <p className="rounded-xl border border-dashed border-white/[0.12] px-4 py-6 text-center text-xs text-[#bbb9b1]">
               No source claims match the selected audit filters.
             </p>
           ) : (
@@ -351,10 +222,10 @@ export function InsightsView({
                   className={cn(
                     "flex flex-col gap-3 rounded-xl border p-4 transition-colors",
                     isSelected
-                      ? "border-blue-400/50 bg-blue-500/[0.10]"
+                      ? "border-accent/50 bg-accent/[0.10]"
                       : blockedReason
-                        ? "border-rose-400/30 bg-rose-500/[0.06]"
-                        : "border-white/[0.08] bg-[#11151E]",
+                        ? "border-accent/30 bg-accent/[0.06]"
+                        : "border-white/[0.08] bg-[#121212]",
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -388,16 +259,16 @@ export function InsightsView({
                         <span>Highlight in Source</span>
                       </Button>
                     ) : (
-                      <span className="br-mono text-[11px] text-[#FDA4AF]">
+                      <span className="br-mono text-[11px] text-accent">
                         {formatLineId(item.lineId)} · {match ? "Multiple matches" : "No exact match"}
                       </span>
                     )}
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <h4 className="text-sm font-semibold text-[#F5F7FA]">{item.claim}</h4>
+                    <h4 className="text-sm font-semibold text-[#faf9f5]">{item.claim}</h4>
                     {origins?.[item.lineId - 1] && (
-                      <p className="text-[11px] text-[#748096]">
+                      <p className="text-[11px] text-[#98968e]">
                         Origin: {origins[item.lineId - 1]} · {formatLineId(item.lineId)}
                       </p>
                     )}
@@ -416,36 +287,10 @@ export function InsightsView({
             })
           )}
 
-          {/* Optional source insights & user decision log */}
-          {result?.insights && (
-            <details className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3.5 text-xs">
-              <summary className="cursor-pointer font-semibold text-sky-200">
-                Source Context &amp; API Telemetry · {result.insights.estimate}
-              </summary>
-              <div className="mt-2.5 flex flex-col gap-1 text-[#A8B3C5]">
-                <p>Domains: {result.insights.domains.join(" · ") || "Not identified"}</p>
-                <p>Engagement types: {result.insights.engagements.join(" · ") || "General"}</p>
-                {result.telemetry && (
-                  <p className="br-mono text-[11px]">
-                    {result.telemetry.attempts} API attempt{result.telemetry.attempts === 1 ? "" : "s"}
-                    {result.telemetry.usage.map((u, i) => (
-                      <span key={i}>
-                        {" · "}
-                        {u.model}
-                        {u.total !== undefined ? ` · ${u.total} tokens` : ""}
-                        {u.costUsd !== undefined ? ` · est. $${u.costUsd.toFixed(5)}` : ""}
-                      </span>
-                    ))}
-                  </p>
-                )}
-              </div>
-            </details>
-          )}
-
           {result && result.decisions.length > 0 && (
-            <details className="rounded-xl border border-white/[0.08] bg-[#11151E] p-3.5 text-xs">
-              <summary className="cursor-pointer font-semibold text-sky-200">
-                Recorded Human Overrides ({result.decisions.length})
+            <details className="rounded-xl border border-white/[0.08] bg-[#121212] p-3.5 text-xs">
+              <summary className="cursor-pointer font-semibold text-accent">
+                Your edits ({result.decisions.length})
               </summary>
               <div className="mt-2.5 flex flex-col gap-2">
                 {result.decisions.map((d) => {
@@ -455,8 +300,8 @@ export function InsightsView({
                       key={d.findingId}
                       className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2"
                     >
-                      <p className="font-medium text-[#F5F7FA]">{finding?.claim ?? d.findingId}</p>
-                      <p className="mt-0.5 text-[#A8B3C5]">
+                      <p className="font-medium text-[#faf9f5]">{finding?.claim ?? d.findingId}</p>
+                      <p className="mt-0.5 text-[#bbb9b1]">
                         {d.action === "dismiss" ? "Marked not applicable" : d.answer}
                       </p>
                     </div>
@@ -469,10 +314,8 @@ export function InsightsView({
       </Card>
 
       {/* Four-Stage Pipeline Methodology Accordion */}
-      <PipelineMethodology defaultOpen />
+      <PipelineMethodology />
 
-      {/* Live & Baseline Benchmark */}
-      <BenchmarkSection />
     </div>
   );
 }

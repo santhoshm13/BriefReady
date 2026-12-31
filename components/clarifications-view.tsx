@@ -42,13 +42,13 @@ export function ClarificationsView({
     return (
       <Card surface="obsidian" className="p-8 text-center">
         <div className="mx-auto flex max-w-md flex-col items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-500/15 text-[#FCD34D]">
+          <span className="flex size-12 items-center justify-center rounded-2xl border border-accent/30 bg-accent/15 text-accent">
             <MessagesSquare className="size-5" aria-hidden="true" />
           </span>
-          <h2 className="text-lg font-semibold text-[#F5F7FA]">
+          <h2 className="text-lg font-semibold text-[#faf9f5]">
             Client Clarification Queue
           </h2>
-          <p className="text-sm leading-relaxed text-[#A8B3C5]">
+          <p className="text-sm leading-relaxed text-[#bbb9b1]">
             Analyze a client message to assemble 5–7 prioritized inquiries split into Critical Blockers and Scope Clarifications, formatted for instant copy.
           </p>
         </div>
@@ -77,13 +77,13 @@ export function ClarificationsView({
         className={cn(
           "flex flex-col gap-3 rounded-2xl border p-4 transition-colors",
           isBlocker
-            ? "border-rose-400/28 bg-[#12101A]"
-            : "border-amber-400/24 bg-[#12131B]",
+            ? "border-accent/28 bg-[#131313]"
+            : "border-accent/24 bg-[#131313]",
         )}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="br-mono rounded-md border border-white/[0.12] bg-white/[0.06] px-1.5 py-0.5 text-[11px] font-semibold text-[#E2E8F0]">
+            <span className="br-mono rounded-md border border-white/[0.12] bg-white/[0.06] px-1.5 py-0.5 text-[11px] font-semibold text-[#eae7e0]">
               Q{index + 1}
             </span>
             <Badge tone={isBlocker ? "missing" : "unclear"}>
@@ -91,12 +91,12 @@ export function ClarificationsView({
               <span>{isBlocker ? "Critical Blocker" : "Scope Clarification"}</span>
             </Badge>
           </div>
-          <span className="text-[11px] font-medium text-[#A8B3C5]">
-            Illustrative Options — Not Yet Agreed
+          <span className="text-[11px] font-medium text-[#bbb9b1]">
+            Suggested answers
           </span>
         </div>
 
-        <h3 className="text-sm font-semibold leading-snug text-[#F5F7FA]">
+        <h3 className="text-sm font-semibold leading-snug text-[#faf9f5]">
           {q.question}
         </h3>
 
@@ -117,16 +117,16 @@ export function ClarificationsView({
                   className={cn(
                     "br-focus flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.99]",
                     active
-                      ? "border-blue-400/55 bg-blue-500/18 text-white"
-                      : "border-white/[0.08] bg-black/25 text-[#CBD5E1] hover:border-white/[0.18] hover:bg-white/[0.04]",
+                      ? "border-accent/55 bg-accent/18 text-white"
+                      : "border-white/[0.08] bg-black/25 text-[#d9d7cf] hover:border-white/[0.18] hover:bg-white/[0.04]",
                   )}
                 >
                   <span
                     className={cn(
                       "br-mono mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none",
                       active
-                        ? "bg-blue-500 text-white"
-                        : "bg-white/[0.08] text-[#A8B3C5]",
+                        ? "bg-accent text-black"
+                        : "bg-white/[0.08] text-[#bbb9b1]",
                     )}
                   >
                     {letter}
@@ -137,13 +137,13 @@ export function ClarificationsView({
             })}
           </div>
         ) : (
-          <p className="rounded-xl border border-white/[0.08] bg-black/25 px-3 py-2 text-xs text-[#A8B3C5]">
-            Open-ended specification required — enter the client&apos;s written confirmation directly.
+          <p className="rounded-xl border border-white/[0.08] bg-black/25 px-3 py-2 text-xs text-[#bbb9b1]">
+            Enter the client’s answer in their own words.
           </p>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3">
-          <span className="text-[11px] text-[#748096]">
+          <span className="text-[11px] text-[#98968e]">
             {chosen
               ? `Preview selection: ${chosen} (not saved until recorded)`
               : "Record confirmed client response to update the brief."}
@@ -172,10 +172,10 @@ export function ClarificationsView({
               )}
             </div>
             <h2 className="text-xl font-semibold tracking-[-0.02em] text-white">
-              Prioritized Client Inquiry Queue
+              Questions for your client
             </h2>
-            <p className="text-xs leading-relaxed text-[#CBD5E1]">
-              All option choices are strictly illustrative placeholders and are explicitly marked “not agreed yet” in exported messages.
+            <p className="text-xs leading-relaxed text-[#d9d7cf]">
+              Suggested answers are examples until your client confirms them.
             </p>
           </div>
           <Reply review={result} onApply={onApplyReply} />
@@ -184,11 +184,11 @@ export function ClarificationsView({
 
       {!result.questions.length ? (
         <Card surface="confirmed" className="p-6">
-          <div className="flex items-center gap-3 text-sky-100">
-            <CircleCheck className="size-5 shrink-0 text-[#38BDF8]" aria-hidden="true" />
+          <div className="flex items-center gap-3 text-accent">
+            <CircleCheck className="size-5 shrink-0 text-[#d9d7cf]" aria-hidden="true" />
             <div>
               <h3 className="text-sm font-semibold">No Outstanding Client Inquiries</h3>
-              <p className="text-xs text-[#CBD5E1]">
+              <p className="text-xs text-[#d9d7cf]">
                 All required clarification prompts have been resolved or marked not applicable.
               </p>
             </div>
@@ -201,11 +201,11 @@ export function ClarificationsView({
             {blockers.length > 0 && (
               <section className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#FDA4AF]">
+                  <h3 className="text-sm font-semibold text-accent">
                     Critical Blockers ({blockers.length})
                   </h3>
-                  <span className="text-[11px] text-[#A8B3C5]">
-                    Must resolve prior to quotation
+                  <span className="text-[11px] text-[#bbb9b1]">
+                    Resolve before quoting
                   </span>
                 </div>
                 {blockers.map((q) => renderQuestionCard(q, result.questions.indexOf(q)))}
@@ -215,10 +215,10 @@ export function ClarificationsView({
             {scopeItems.length > 0 && (
               <section className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#FCD34D]">
+                  <h3 className="text-sm font-semibold text-accent">
                     Scope Clarifications ({scopeItems.length})
                   </h3>
-                  <span className="text-[11px] text-[#A8B3C5]">
+                  <span className="text-[11px] text-[#bbb9b1]">
                     Reduces ambiguity &amp; change risk
                   </span>
                 </div>
@@ -232,13 +232,14 @@ export function ClarificationsView({
             <Card surface="obsidian" className="lg:sticky lg:top-24">
               <CardHeader className="gap-3 border-b border-white/[0.08] pb-4">
                 <div className="flex flex-col gap-1">
-                  <CardTitle>Outgoing Message Composer</CardTitle>
+                  <CardTitle>Message to client</CardTitle>
                   <CardDescription>
-                    Toggle between chat threads (WhatsApp / Slack) and formal email formatting.
+                    Choose a format and copy the message.
                   </CardDescription>
                 </div>
                 <SegmentedControl
                   id="question-channel"
+                  className="grid grid-cols-2 rounded-2xl sm:grid-cols-4 lg:grid-cols-2"
                   ariaLabel="Question message channel"
                   size="sm"
                   fullWidth
@@ -253,7 +254,7 @@ export function ClarificationsView({
                 />
               </CardHeader>
               <CardContent className="flex flex-col gap-4 pt-4">
-                <pre className="br-mono max-h-[420px] overflow-auto rounded-xl border border-white/[0.08] bg-[#07090F] p-4 text-[11px] leading-relaxed whitespace-pre-wrap text-[#E2E8F0]">
+                <pre className="br-mono max-h-[420px] overflow-auto rounded-xl border border-white/[0.08] bg-[#080808] p-4 text-[11px] leading-relaxed whitespace-pre-wrap text-[#eae7e0]">
                   {formatted}
                 </pre>
                 <div className="flex flex-col gap-2">
@@ -263,8 +264,8 @@ export function ClarificationsView({
                     copiedLabel="Copied to Clipboard"
                     className="w-full"
                   />
-                  <p className="text-center text-[11px] text-[#748096]">
-                    Manual dispatch only — verify recipient and terms before sending.
+                  <p className="text-center text-[11px] text-[#98968e]">
+                    Review the message before you send it.
                   </p>
                 </div>
               </CardContent>

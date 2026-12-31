@@ -1,13 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <defs>
-    <linearGradient id="brg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2563EB" />
-      <stop offset="1" stop-color="#4F46E5" />
-    </linearGradient>
-  </defs>
-  <rect width="40" height="40" rx="11" fill="url(#brg)" />
-  <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="10.25" stroke="white" stroke-opacity="0.22" stroke-width="1.5" />
-  <path d="M11 11h11.5a5.5 5.5 0 0 1 0 11H11V11Z" fill="white" fill-opacity="0.92" />
-  <path d="M11 22h13.5a4.5 4.5 0 0 1 0 9H11v-9Z" fill="white" fill-opacity="0.6" />
-  <circle cx="28.5" cy="14.5" r="2.5" fill="#7DD3FC" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <rect width="40" height="40" rx="9" fill="#10100f"/>
+  <path fill="#ffbf47" d="M9 5h14l8 8v22H9z"/>
+  <path fill="#10100f" d="M22 6v9h9z"/>
+  <path fill="none" stroke="#10100f" stroke-width="3" d="m13 22 5 5 9-9"/>
 </svg>

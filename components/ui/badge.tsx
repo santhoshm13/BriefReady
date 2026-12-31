@@ -16,14 +16,14 @@ export const badgeVariants = cva(
   {
     variants: {
       tone: {
-        neutral: "border-white/[0.12] bg-white/[0.06] text-[#CBD5E1]",
-        sapphire: "border-blue-400/35 bg-blue-500/16 text-sky-200",
-        indigo: "border-indigo-400/35 bg-indigo-500/16 text-indigo-200",
-        confirmed: "border-sky-400/35 bg-sky-500/16 text-[#7DD3FC]",
-        unclear: "border-amber-400/35 bg-amber-500/16 text-[#FCD34D]",
-        excluded: "border-violet-400/35 bg-violet-500/16 text-[#C4B5FD]",
-        missing: "border-rose-400/35 bg-rose-500/16 text-[#FDA4AF]",
-        blocked: "border-rose-400/45 bg-rose-500/20 text-[#FDA4AF]",
+        neutral: "border-white/[0.12] bg-white/[0.06] text-[#d9d7cf]",
+        sapphire: "border-accent/35 bg-accent/16 text-accent",
+        indigo: "border-white/15 bg-white/5 text-[#d9d7cf]",
+        confirmed: "border-white/20 bg-white/8 text-[#d9d7cf]",
+        unclear: "border-accent/35 bg-accent/16 text-accent",
+        excluded: "border-white/15 bg-transparent text-[#bbb9b1]",
+        missing: "border-dashed border-white/35 bg-white/5 text-[#d9d7cf]",
+        blocked: "border-accent/45 bg-accent/10 text-accent",
       },
     },
     defaultVariants: {
@@ -94,13 +94,13 @@ export function LineBadge({
       data-slot="line-badge"
       className={cn(
         "br-mono inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[11px] font-semibold leading-none",
-        tone === "confirmed" && "border-sky-400/35 bg-sky-500/16 text-[#7DD3FC]",
-        tone === "unclear" && "border-amber-400/35 bg-amber-500/16 text-[#FCD34D]",
-        tone === "excluded" && "border-violet-400/35 bg-violet-500/16 text-[#C4B5FD]",
-        (tone === "missing" || tone === "blocked") && "border-rose-400/35 bg-rose-500/16 text-[#FDA4AF]",
-        tone === "sapphire" && "border-blue-400/35 bg-blue-500/16 text-sky-200",
-        tone === "indigo" && "border-indigo-400/35 bg-indigo-500/16 text-indigo-200",
-        tone === "neutral" && "border-white/[0.12] bg-white/[0.06] text-[#CBD5E1]",
+        tone === "confirmed" && "border-white/20 bg-white/8 text-[#d9d7cf]",
+        tone === "unclear" && "border-accent/35 bg-accent/16 text-accent",
+        tone === "excluded" && "border-white/20 bg-white/8 text-[#d9d7cf]",
+        (tone === "missing" || tone === "blocked") && "border-accent/35 bg-accent/16 text-accent",
+        tone === "sapphire" && "border-accent/35 bg-accent/16 text-accent",
+        tone === "indigo" && "border-accent/35 bg-accent/16 text-accent",
+        tone === "neutral" && "border-white/[0.12] bg-white/[0.06] text-[#d9d7cf]",
         className,
       )}
     >

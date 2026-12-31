@@ -1,8 +1,6 @@
 import {chromium} from "playwright-core";
 import {zipSync,strToU8} from "fflate";
 import assert from "node:assert/strict";
-import {benchmark} from "../lib/ai/benchmark.ts";
-import {integratedReview} from "../lib/workspace/integrated.ts";
 const browser=await chromium.launch({channel:"chrome",args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
 try {
   const page=await browser.newPage({viewport:{width:360,height:800}});
@@ -12,17 +10,17 @@ try {
   const click=name=>page.getByRole("button",{name,exact:true}).click();
   const text=page.getByLabel("Client message");
   const upload=(name,buffer)=>page.locator('input[type=file]').setInputFiles({name,mimeType:"application/octet-stream",buffer});
-  await page.goto(process.env.BRIEFREADY_URL||"http://127.0.0.1:3210");
+  await page.goto(process.env.BRIEFREADY_URL||"http://localhost:3000");
   await click("Upload file");
   await upload("bad.exe",Buffer.from("no"));
   await page.getByText(/Unsupported file/).waitFor();
   await upload("project.txt",Buffer.from("Build a website."));
-  await click("Read document");await click("Use text");
+  await click("Read Document");await click("Use Imported Text");
   assert.equal(await text.inputValue(),"Build a website.");
   await click("Upload file");
   const xml='<w:document xmlns:w="urn:test"><w:body><w:p><w:r><w:t>No payments.</w:t></w:r></w:p></w:body></w:document>';
   await upload("brief.docx",Buffer.from(zipSync({"word/document.xml":strToU8(xml)})));
-  await click("Read document");await click("Append to request");
+  await click("Read Document");await click("Append to Source");
   assert.equal(await text.inputValue(),"Build a website.\nNo payments.");
   let calls=0;
   await page.route("**/api/transcribe",r=>{
@@ -33,41 +31,28 @@ try {
   assert.equal(calls,0);
   await click("Transcribe with Gemini");await page.getByText("Retry later").waitFor();
   await click("Transcribe with Gemini");await page.locator("#transcript").fill("Include a gallery.");
-  await click("Append to request");
+  await click("Append to Source");
   assert.match(await text.inputValue(),/Include a gallery/);
-  await click("Record voice");await page.getByText(/Stop recording/).waitFor();
-  await page.waitForTimeout(700);await page.getByText(/Stop recording/).click();
+  await click("Record voice");await page.getByText(/Stop Recording/).waitFor();
+  await page.waitForTimeout(700);await page.getByText(/Stop Recording/).click();
   await page.getByText(/Voice note\./).waitFor();
   await click("Transcribe with Gemini");await page.locator("#transcript").waitFor();
   await click("Close import");
   assert.equal(calls,3);
   await page.getByLabel("Analysis mode").selectOption("local");
-  await click("Analyze request");await click("Draft brief");
-  await click("Add requirement");await page.locator("#answer").fill("Search filters");await click("Confirm detail");
+  await click("Analyze Message");await click("Brief");
+  await click("Add Item");await page.locator("#answer").fill("Search filters");await click("Confirm Detail");
   await page.getByRole("button",{name:/Edit task Search filters/}).click();
-  await page.locator("#answer").fill("Product filters");await click("Confirm detail");
-  await page.locator(".briefPreview summary").click();
-  assert.match(await page.locator(".briefPreview pre").innerText(),/Product filters/);
+  await page.locator("#answer").fill("Product filters");await click("Confirm Detail");
+
+  assert.match(await page.locator("main pre").innerText(),/Product filters/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await page.reload();await click("Draft brief");
+  await page.reload();await click("Brief");
   await page.getByRole("button",{name:/Remove task Product filters/}).click();
-  await click("Undo last change");
+  await click("Undo Last Change");
   await page.getByRole("button",{name:/Edit task Product filters/}).waitFor();
-  await page.route("**/api/analyze",route=>{
-    const c=benchmark.cases.find(c=>c.input===route.request().postDataJSON().text);
-    assert.ok(c);
-    return route.fulfill(c.id===14?{status:422,json:{error:{code:"NO_PROJECT"}}}:
-      {json:integratedReview({source:c.input,findings:c.findings,blockedClaims:[]})});
-  });
-  await click("Audit");await page.locator(".benchmark > summary").click();
-  await page.clock.install();
-  await click("Run live benchmark");
-  for(let i=1;i<=15;i++){
-    await page.getByText(new RegExp("^"+i+"/15 attempted")).waitFor();
-    await page.clock.fastForward(5500);
-  }
-  await page.getByText(/15\/15 attempted · Finished/).waitFor();
-  console.log(await page.locator(".liveBench").innerText());
+  await click("Insights");
+  assert.equal(await page.getByText(/Run live benchmark/i).count(),0);
   assert.deepEqual(errors,[]);
-  console.log("Import, voice capture, manual edits, recovery and benchmark passed.");
+  console.log("Import, voice capture, manual edits, recovery and insights passed.");
 } finally {await browser.close();}

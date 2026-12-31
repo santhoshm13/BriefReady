@@ -8,9 +8,7 @@ import {
   Pencil,
   ScanSearch,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
-  Trash2,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -67,9 +65,7 @@ export function SourceViewer({
   onModeChange,
   onClearHighlight,
   onSelectFromSource,
-  onOpenAudit,
   onOpenEditor,
-  onClearDraft,
   onFocusResults,
 }: {
   text: string;
@@ -99,9 +95,7 @@ export function SourceViewer({
   onModeChange: (mode: "ai" | "deep" | "local") => void;
   onClearHighlight: () => void;
   onSelectFromSource: (findingId: string) => void;
-  onOpenAudit: () => void;
   onOpenEditor: (findingId: string) => void;
-  onClearDraft: () => void;
   onFocusResults: () => void;
 }) {
   const modeValue = local ? "local" : deep ? "deep" : "ai";
@@ -151,24 +145,19 @@ export function SourceViewer({
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-blue-400/30 bg-blue-500/15 text-sky-300">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/15 text-accent">
             <ScanSearch className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-[#F5F7FA]">
-              Source Client Message
+            <h2 className="truncate text-sm font-semibold text-[#faf9f5]">
+              Client request
             </h2>
-            <p className="truncate text-[11px] text-[#748096]">
-              {hasReview
-                ? `Read-only citation view · ${source.split("\n").length} indexed line${source.split("\n").length === 1 ? "" : "s"}`
-                : "Submit correspondence for structured verification"}
-            </p>
           </div>
         </div>
         {hasReview ? (
           <Button variant="secondary" size="xs" onClick={onStartEdit}>
             <Pencil aria-hidden="true" />
-            <span>Revise Input</span>
+            <span>Edit request</span>
           </Button>
         ) : (
           <Button variant="secondary" size="xs" disabled={busy || !ready} onClick={onPaste}>
@@ -183,25 +172,25 @@ export function SourceViewer({
         {hasReview && result ? (
           <>
             {/* Legend / metadata strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A8B3C5]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#bbb9b1]">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={result.mode === "local" ? "unclear" : result.partial ? "unclear" : "sapphire"}>
                   {result.mode === "local"
-                    ? "Local Matching · Limited Coverage"
+                    ? "On this device · Basic review"
                     : result.partial
                       ? "Gemini · Partial Verification"
                       : "Gemini · Source Verified"}
                 </Badge>
                 {result.telemetry && (
-                  <span className="br-mono text-[#748096]">
+                  <span className="br-mono text-[#98968e]">
                     {(result.telemetry.elapsedMs / 1000).toFixed(1)}s
                   </span>
                 )}
               </div>
               {vagueCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-[#FCD34D]">
+                <span className="inline-flex items-center gap-1.5 text-accent">
                   <span className="br-vague-word text-[11px] font-medium">Wavy underline</span>
-                  <span className="br-mono text-[#A8B3C5]">({vagueCount} vague term{vagueCount === 1 ? "" : "s"})</span>
+                  <span className="br-mono text-[#bbb9b1]">({vagueCount} vague term{vagueCount === 1 ? "" : "s"})</span>
                 </span>
               )}
             </div>
@@ -210,7 +199,7 @@ export function SourceViewer({
             <div
               tabIndex={0}
               aria-label="Original client request"
-              className="br-focus max-h-[420px] min-h-48 overflow-y-auto rounded-xl border border-white/[0.10] bg-[#07090F] p-2.5"
+              className="br-focus max-h-[420px] min-h-48 overflow-y-auto rounded-xl border border-white/[0.10] bg-[#080808] p-2.5"
             >
               {source.split("\n").map((line, i) => {
                 const lineNum = i + 1;
@@ -235,16 +224,16 @@ export function SourceViewer({
                     data-line-id={lineNum}
                     className={cn(
                       "grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2 rounded-lg px-2 py-1.5 text-[13px] leading-relaxed transition-colors",
-                      exactHit && "bg-blue-500/[0.08]",
+                      exactHit && "bg-accent/[0.08]",
                       !exactHit && candidates.length > 0 && "hover:bg-white/[0.03]",
                     )}
                   >
-                    <span className="br-mono mt-0.5 select-none text-[11px] font-medium text-[#748096]">
+                    <span className="br-mono mt-0.5 select-none text-[11px] font-medium text-[#98968e]">
                       {formatLineId(lineNum)}
                     </span>
-                    <div className="min-w-0 break-words whitespace-pre-wrap text-[#E2E8F0]">
+                    <div className="min-w-0 break-words whitespace-pre-wrap text-[#eae7e0]">
                       {origin && (
-                        <span className="mb-1 mr-2 inline-flex rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-[#A8B3C5]">
+                        <span className="mb-1 mr-2 inline-flex rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-[#bbb9b1]">
                           {origin}
                         </span>
                       )}
@@ -256,14 +245,12 @@ export function SourceViewer({
                             onClick={() => onSelectFromSource(selectedId)}
                             className={cn(
                               "br-pulse-once cursor-pointer rounded px-1 py-0.5 font-semibold",
-                              markTone === "confirmed" &&
-                                "bg-sky-500/28 text-sky-100 ring-1 ring-sky-400/50",
-                              markTone === "unclear" &&
-                                "bg-amber-500/28 text-amber-100 ring-1 ring-amber-400/50",
+                              (markTone === "confirmed" || markTone === "unclear") &&
+                                "bg-accent/20 text-white ring-1 ring-accent/50",
                               markTone === "excluded" &&
-                                "bg-violet-500/28 text-violet-100 ring-1 ring-violet-400/50",
+                                "bg-white/28 text-[#bbb9b1] ring-1 ring-white/50",
                               markTone === "blocked" &&
-                                "bg-rose-500/30 text-rose-100 ring-1 ring-rose-400/55",
+                                "bg-accent/20 text-white ring-1 ring-accent/55",
                             )}
                           >
                             {exactHit.quote}
@@ -279,12 +266,12 @@ export function SourceViewer({
                             className={cn(
                               "br-focus inline rounded border-b border-dashed px-0.5 text-left transition-colors",
                               clickableHit.blocked
-                                ? "border-rose-400/70 bg-rose-500/12 text-rose-200 hover:bg-rose-500/22"
+                                ? "border-accent/70 bg-accent/12 text-accent hover:bg-accent/22"
                                 : clickableHit.status === "excluded"
-                                  ? "border-violet-400/70 bg-violet-500/12 text-violet-200 hover:bg-violet-500/22"
+                                  ? "border-white/70 bg-white/12 text-[#bbb9b1] hover:bg-white/22"
                                   : clickableHit.status === "unclear"
-                                    ? "border-amber-400/70 bg-amber-500/12 text-amber-200 hover:bg-amber-500/22"
-                                    : "border-sky-400/70 bg-sky-500/10 text-sky-200 hover:bg-sky-500/22",
+                                    ? "border-accent/70 bg-accent/12 text-accent hover:bg-accent/22"
+                                    : "border-white/35 bg-white/5 text-white hover:bg-white/10",
                             )}
                             title="Click to inspect corresponding finding"
                           >
@@ -296,7 +283,7 @@ export function SourceViewer({
                         <button
                           type="button"
                           onClick={() => onSelectFromSource(candidates[0].id)}
-                          className="br-focus inline w-full rounded text-left hover:text-sky-200"
+                          className="br-focus inline w-full rounded text-left hover:text-accent"
                           title="Multiple cited phrases on this line — click to inspect first finding"
                         >
                           {renderTextWithVagueMarkers(line || " ")}
@@ -312,10 +299,10 @@ export function SourceViewer({
 
             {/* Active highlight feedback strip */}
             {inspected ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-400/30 bg-blue-500/[0.10] px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent/[0.10] px-3 py-2 text-xs">
                 <div className="flex items-center gap-2" role="status">
                   <LineBadge lineId={inspected.lineId} tone={isBlocked ? "blocked" : inspected.status} />
-                  <span className="text-[#E2E8F0]">
+                  <span className="text-[#eae7e0]">
                     {isBlocked ? "Blocked for Review" : formalTopicLabels[inspected.topic]}
                   </span>
                 </div>
@@ -325,8 +312,8 @@ export function SourceViewer({
                 </Button>
               </div>
             ) : (
-              <p className="text-xs text-[#748096]">
-                Select any citation in the right pane or any highlighted passage above to synchronize evidence focus.
+              <p className="text-xs text-[#98968e]">
+                Select a quote or highlighted passage to see its source and related requirements.
               </p>
             )}
 
@@ -336,12 +323,12 @@ export function SourceViewer({
             </Button>
 
             {/* Scope Coverage summary */}
-            <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#11151E] p-4">
+            <div className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#121212] p-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-[#F5F7FA]">
+                <h3 className="text-xs font-semibold text-[#faf9f5]">
                   Seven-Dimension Coverage
                 </h3>
-                <span className="br-mono text-xs font-semibold text-sky-300">
+                <span className="br-mono text-xs font-semibold text-accent">
                   {result.coverage} / 7
                 </span>
               </div>
@@ -356,7 +343,7 @@ export function SourceViewer({
                       className={cn(
                         "h-2 flex-1 rounded-full transition-colors",
                         covered
-                          ? "bg-gradient-to-r from-blue-500 to-sky-400"
+                          ? "bg-accent"
                           : "bg-white/[0.08]",
                       )}
                     />
@@ -380,14 +367,14 @@ export function SourceViewer({
                         : "Action Required"
                   }
                 />
-                <span className="br-mono text-[11px] text-[#A8B3C5]">
+                <span className="br-mono text-[11px] text-[#bbb9b1]">
                   {result.readiness.resolved} of 7 settled
                 </span>
               </div>
 
               {result.quoteGuidance.steps.length > 0 && (
-                <details className="group rounded-lg border border-amber-400/25 bg-amber-500/[0.07] p-2.5 text-xs">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-[#FCD34D]">
+                <details className="group rounded-lg border border-accent/25 bg-accent/[0.07] p-2.5 text-xs">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-accent">
                     <span className="flex items-center gap-1.5">
                       <TriangleAlert className="size-3.5" aria-hidden="true" />
                       {result.quoteGuidance.steps.length} unresolved decision
@@ -401,17 +388,17 @@ export function SourceViewer({
                         key={step.findingId}
                         type="button"
                         onClick={() => onOpenEditor(step.findingId)}
-                        className="br-focus flex w-full items-start justify-between gap-2 rounded-lg border border-white/[0.08] bg-black/25 p-2.5 text-left transition-colors hover:border-blue-400/35 hover:bg-blue-500/10"
+                        className="br-focus flex w-full items-start justify-between gap-2 rounded-lg border border-white/[0.08] bg-black/25 p-2.5 text-left transition-colors hover:border-accent/35 hover:bg-accent/10"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block text-xs font-medium text-[#F5F7FA]">
+                          <span className="block text-xs font-medium text-[#faf9f5]">
                             {step.question}
                           </span>
-                          <span className="mt-0.5 block text-[11px] text-[#A8B3C5]">
+                          <span className="mt-0.5 block text-[11px] text-[#bbb9b1]">
                             {step.reason}
                           </span>
                         </span>
-                        <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-sky-300" aria-hidden="true" />
+                        <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
                       </button>
                     ))}
                   </div>
@@ -426,27 +413,12 @@ export function SourceViewer({
                       !w.startsWith("Resolve before quoting")),
                 )
                 .map((w) => (
-                  <p key={w} className="flex items-start gap-2 text-xs leading-relaxed text-[#FCD34D]">
+                  <p key={w} className="flex items-start gap-2 text-xs leading-relaxed text-accent">
                     <ShieldAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                     <span>{w}</span>
                   </p>
                 ))}
 
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Button variant="sapphire" size="sm" className="flex-1" onClick={onOpenAudit}>
-                  <ShieldCheck aria-hidden="true" />
-                  <span>Open Insights &amp; Audit</span>
-                  {result.blockedClaims.length > 0 && (
-                    <span className="br-mono rounded-full bg-rose-500/25 px-1.5 py-0.5 text-[10px] text-[#FDA4AF]">
-                      {result.blockedClaims.length} blocked
-                    </span>
-                  )}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={onClearDraft} aria-label="Clear local draft">
-                  <Trash2 aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">Clear</span>
-                </Button>
-              </div>
             </div>
           </>
         ) : (
@@ -457,7 +429,7 @@ export function SourceViewer({
             {/* Input Textarea */}
             <div
               className={cn(
-                "flex flex-col rounded-xl border bg-[#07090F] transition-[border-color,box-shadow] duration-150 focus-within:border-blue-400/60 focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.16)]",
+                "flex flex-col rounded-xl border bg-[#080808] transition-[border-color,box-shadow] duration-150 focus-within:border-accent/60 focus-within:shadow-[0_0_0_3px_rgba(255,177,45,0.16)]",
                 error || oversize ? "border-rose-400/60" : "border-white/[0.11]",
               )}
             >
@@ -475,7 +447,7 @@ export function SourceViewer({
                   }
                 }}
                 placeholder="Paste a client email, chat transcript, or project request…"
-                className="min-h-48 w-full resize-y bg-transparent px-4 py-3.5 text-sm leading-relaxed text-[#F5F7FA] placeholder-[#6B768B] focus:outline-none sm:min-h-60"
+                className="min-h-48 w-full resize-y bg-transparent px-4 py-3.5 text-sm leading-relaxed text-[#faf9f5] placeholder-[#908e88] focus:outline-none sm:min-h-60"
               />
               {/* Length meter */}
               <div className="flex flex-col gap-2 border-t border-white/[0.06] px-4 py-2.5">
@@ -486,17 +458,17 @@ export function SourceViewer({
                       oversize
                         ? "bg-rose-500"
                         : pct > 85
-                          ? "bg-amber-400"
-                          : "bg-gradient-to-r from-blue-500 to-indigo-500",
+                          ? "bg-accent"
+                          : "bg-white/30",
                     )}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#748096]">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#98968e]">
                   <span className="br-mono">
                     {text.length.toLocaleString("en-US")} / 5,000 characters
                     {vagueCount > 0 && (
-                      <span className="ml-2 text-[#FCD34D]">
+                      <span className="ml-2 text-accent">
                         · {vagueCount} ambiguous modifier{vagueCount === 1 ? "" : "s"}
                       </span>
                     )}
@@ -506,7 +478,7 @@ export function SourceViewer({
                       type="button"
                       disabled={busy}
                       onClick={() => onReplaceText("")}
-                      className="br-focus inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#A8B3C5] hover:bg-white/[0.06] hover:text-white"
+                      className="br-focus inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#bbb9b1] hover:bg-white/[0.06] hover:text-white"
                     >
                       <X className="size-3" aria-hidden="true" />
                       Clear text
@@ -519,7 +491,7 @@ export function SourceViewer({
             {(error || oversize) && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/[0.12] px-3.5 py-2.5 text-xs leading-relaxed text-[#FDA4AF]"
+                className="flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/[0.12] px-3.5 py-2.5 text-xs leading-relaxed text-[#fda4af]"
               >
                 <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -534,9 +506,9 @@ export function SourceViewer({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="br-analysis-mode"
-                className="text-[11px] font-medium text-[#A8B3C5]"
+                className="text-[11px] font-medium text-[#bbb9b1]"
               >
-                Verification Mode
+                Analysis mode
               </label>
               <select
                 id="br-analysis-mode"
@@ -546,13 +518,13 @@ export function SourceViewer({
                 onChange={(e) => onModeChange(e.target.value as "ai" | "deep" | "local")}
                 className="br-field-input"
               >
-                <option value="ai">Gemini · Verified Extraction</option>
-                <option value="deep">Gemini · Second-Pass Audit</option>
-                <option value="local">Local Matching · Limited Coverage</option>
+                <option value="ai">Gemini · Standard review</option>
+                <option value="deep">Gemini · Detailed review (two passes)</option>
+                <option value="local">On this device · Basic review</option>
               </select>
             </div>
 
-            {/* Primary Analyze CTA */}
+            <ConfidentialityAdvisory mode={modeValue} />
             <div className="flex flex-col gap-2">
               <Button
                 variant="primary"
@@ -581,12 +553,12 @@ export function SourceViewer({
               )}
               {editing && !busy && (
                 <Button variant="ghost" size="sm" onClick={onCancelEdit}>
-                  Cancel and Return to Active Review
+                  Cancel editing
                 </Button>
               )}
             </div>
 
-            <ConfidentialityAdvisory mode={modeValue} />
+
           </>
         )}
       </div>

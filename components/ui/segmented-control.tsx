@@ -41,7 +41,7 @@ export function SegmentedControl<T extends string>({
       aria-label={ariaLabel}
       data-slot="segmented-control"
       className={cn(
-        "relative inline-flex items-center gap-0.5 rounded-full border border-white/[0.10] bg-[#0B0E15]/90 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]",
+        "relative inline-flex items-center gap-0.5 rounded-full border border-white/[0.10] bg-[#0c0c0c]/90 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]",
         fullWidth && "flex w-full",
         className,
       )}
@@ -61,7 +61,7 @@ export function SegmentedControl<T extends string>({
               size === "sm"
                 ? "min-h-8 px-2.5 text-xs [&_svg]:size-3.5"
                 : "min-h-9 px-3.5 text-xs sm:text-[13px] [&_svg]:size-3.5",
-              active ? "text-white" : "text-[#A8B3C5] hover:text-[#F5F7FA]",
+              active ? "text-white" : "text-[#bbb9b1] hover:text-[#faf9f5]",
             )}
           >
             {active && (
@@ -69,7 +69,7 @@ export function SegmentedControl<T extends string>({
                 layoutId={`br-seg-${id}`}
                 transition={{ type: "spring", stiffness: 460, damping: 36, mass: 0.7 }}
                 className={cn(
-                  "absolute inset-0 -z-10 rounded-full border border-blue-400/35 bg-gradient-to-b from-blue-500/30 to-indigo-600/35 shadow-[0_2px_10px_rgba(37,99,235,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]",
+                  "absolute inset-0 -z-10 rounded-full border border-accent/35 bg-accent/15 shadow-[0_2px_10px_rgba(255,177,45,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]",
                   pillClassName,
                 )}
               />
@@ -82,15 +82,9 @@ export function SegmentedControl<T extends string>({
                   "br-mono rounded-full px-1.5 py-0.5 text-[10px] leading-none",
                   active
                     ? "bg-white/16 text-white"
-                    : opt.tone === "confirmed"
-                      ? "bg-sky-500/18 text-[#7DD3FC]"
-                      : opt.tone === "unclear"
-                        ? "bg-amber-500/18 text-[#FCD34D]"
-                        : opt.tone === "excluded"
-                          ? "bg-violet-500/18 text-[#C4B5FD]"
-                          : opt.tone === "missing"
-                            ? "bg-rose-500/18 text-[#FDA4AF]"
-                            : "bg-white/[0.08] text-[#A8B3C5]",
+                    : opt.tone === "unclear" && opt.count > 0
+                      ? "bg-accent/10 text-accent"
+                      : "bg-white/[0.08] text-[#bbb9b1]",
                 )}
               >
                 {opt.count}
