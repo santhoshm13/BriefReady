@@ -1,5 +1,26 @@
 # BriefReady · Live Gemini extraction benchmark
 
+## Revised extraction · 31 December 2026, 1:05 PM IST
+
+Same model and 15 synthetic requests. The revised instructions separate the product from vague attributes, split responsibilities from deliverables and distinguish exclusions from approved work. Local rules flag selected explicit exclusions, simple relative deadlines and competing unqualified page or screen counts. The full verifier still needs to inspect context, negation beyond the quoted words, numbers and unsupported claims.
+
+| Measure | Original | Revised full live run |
+|---|---:|---:|
+| Passed extraction expectations | 8/15 | 14/15 |
+| Partial | 4 | 1 |
+| Unsafe confirmations seen | 3 cases | 0 cases |
+| Quotes found on cited line | 40/40 | 49/49 |
+| Mean response time | 1.67 s | 1.46 s |
+| Slowest response | 3.11 s | 2.20 s |
+
+Cases 1 and 10 separated the requested product from uncertain modifiers. Case 4 now included the store. Both conflicting page counts in case 6 were unclear. Case 7 left tomorrow unresolved. Case 8 excluded animations. Case 15 covered all seven topics. Cases 3, 5, 9 and 11–14 retained their expected outcomes. The output in case 11 preserved the revision count but grouped it under features, which may warrant a more specific constraint category.
+
+Case 2 was partial. The extractor confirmed ordering but described the ambiguous part only as standard functionality. A follow-up rule now links a vague ordering qualifier to fulfilment when no method is stated. It does not add pickup or delivery to the scope. A separate live rerun of case 2 passed with seven exact quotes in 2.09 seconds. Applying the final rules to the saved outputs changed only case 2. This targeted rerun is separate from the table above.
+
+Three additional live inputs (membership portal, A3 poster and recipe finder) passed their stated checks, with 14/14 matching quotes. Run them using `npm run benchmark:ai -- 16 17 18`. These small samples are not a reliability guarantee. The results include application logic, not model training, and do not test the downstream reviewer or UI.
+
+## Original baseline
+
 31 December 2026 · 12:55 PM IST · gemini-3.1-flash-lite
 
 **8 of 15 met the stated extraction expectations, 4 were partial and 3 contained unsafe confirmations.** All 15 returned a usable structured response after a schema compatibility fix. All 40 candidate quotes appeared verbatim on the indicated line. A correct quotation does not establish that the claim or status is correct.

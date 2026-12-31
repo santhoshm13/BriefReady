@@ -3,6 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import type { ExtractRequirements } from "../contracts";
 import { encodeRequest, systemInstruction } from "./prompt";
 import { parseCandidates, responseJsonSchema } from "./schema";
+import { guardCandidates } from "./guardrails";
 
 export class ExtractionError extends Error {
   readonly code: string;
@@ -58,7 +59,7 @@ export const extractRequirements: ExtractRequirements = async (text) => {
   }
   try {
     // Preserve unsupported candidates so verifyFindings can report blocked evidence.
-    return parseCandidates(result.text ?? "");
+    return guardCandidates(parseCandidates(result.text ?? ""), text);
   } catch {
     throw new ExtractionError("INVALID_RESPONSE", "Gemini returned an unusable response.", true);
   }

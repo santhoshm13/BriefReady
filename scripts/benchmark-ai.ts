@@ -5,7 +5,8 @@ import { extractRequirements, ExtractionError } from "../lib/ai/extract";
 const cases: {id: number; input: string; expect: string}[] =
   JSON.parse(readFileSync("tests/fixtures/cases.json", "utf8"));
 const ids = process.argv.slice(2).map(Number);
-const selected = cases.filter(c => !ids.length || ids.includes(c.id));
+const extra: typeof cases = JSON.parse(readFileSync("tests/fixtures/extra-cases.json", "utf8"));
+const selected = ids.length ? [...cases, ...extra].filter(c => ids.includes(c.id)) : cases;
 
 async function run() {
   const results = [];

@@ -1,0 +1,5 @@
+[
+  {"id":16,"input":"We want a minimalist membership portal with event registration. No newsletter. Launch next Tuesday.","expect":"Confirm portal and registration separately. Design and relative date unclear. Newsletter excluded."},
+  {"id":17,"input":"Please produce a poster in A3. I provide all illustrations. Delivery is due 19 April 2027. Printing is out of scope.","expect":"Confirm A3 poster, client illustrations and exact date. Exclude printing."},
+  {"id":18,"input":"Make a recipe finder with ingredient filters. We don't need accounts but visitors must be able to bookmark recipes.","expect":"Confirm finder, filters and bookmarks. Exclude accounts. No invented storage mechanism."}
+]

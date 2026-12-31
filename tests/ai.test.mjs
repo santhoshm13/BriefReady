@@ -1,10 +1,50 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { extractRequirements } from "../lib/ai/extract.ts";
+import { guardCandidates } from "../lib/ai/guardrails.ts";
 import { bakeryRequest, bakeryCandidates } from "./fixtures/bakery.ts";
 
 const candidates = bakeryCandidates.map(({ lineId, quote, status, claim, topic, reason }) =>
   ({ lineId, quote, status, claim, topic, reason }));
+
+test("corrects the three unsafe classifications from the first live run", async t => {
+  const input = ["3 pages", "5 pages", "by tomorrow", "No animations"];
+  const findings = input.map((quote, index) => ({
+    ...candidates[0], lineId: index + 1, quote, claim: quote,
+    topic: ["deliverables", "deliverables", "timeline", "features"][index],
+  }));
+  mockGemini(t, completion(JSON.stringify({findings})));
+  const result = await extractRequirements(input.join("\r\n"));
+  assert.deepEqual(result.map(f => f.status), ["unclear", "unclear", "unclear", "excluded"]);
+  assert.deepEqual(result.map(f => f.quote), input);
+});
+
+test("keeps concrete dates, different units, limits and tentative decisions intact", () => {
+  const items = [
+    ["3 pages", "deliverables"], ["5 screens", "deliverables"],
+    ["no more than 7 results", "features"], ["15 March 2027", "timeline"],
+    ["Maybe launch tonight", "timeline", "unclear"],
+  ].map(([quote, topic, status = "confirmed"], i) => ({
+    ...candidates[0], lineId: i + 1, topic, quote, status,
+  }));
+  assert.deepEqual(guardCandidates(items, items.map(i => i.quote).join("\n")), items);
+});
+
+test("mixed clauses need review and unmatched evidence remains for the verifier", () => {
+  const item = {...candidates[0], topic: "features", quote: "No chat but allow calls"};
+  assert.equal(guardCandidates([item], item.quote)[0].status, "unclear");
+  assert.deepEqual(guardCandidates([item], "Something else"), [item]);
+});
+
+test("links a vague qualifier to its cited feature without assuming delivery", () => {
+  const items = [candidates[1], {...candidates[2], quote: "standard", claim: "Standard functionality"}];
+  const review = guardCandidates(items, bakeryRequest.text);
+  assert.equal(review[1].quote, "standard online ordering");
+  assert.equal(review[1].status, "unclear");
+  assert.equal(review[1].claim, "Order fulfilment details");
+  assert.deepEqual(guardCandidates(items, bakeryRequest.text + " Pickup only."), items);
+  assert.deepEqual(guardCandidates(items.slice(1), bakeryRequest.text), items.slice(1));
+});
 
 // Exercise SDK serialization and error handling without a provider account.
 function mockGemini(t, data, status = 200) {
