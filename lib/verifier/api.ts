@@ -69,6 +69,7 @@ export function createHandler(
   review: BuildReview,
   timeout = 26000,
   pause = 700,
+  check?: (text:string,verified:ReturnType<VerifyFindings>,signal:AbortSignal,onUsage:(u:Usage)=>void)=>Promise<ReturnType<VerifyFindings>>,
 ) {
   return async (request: Request) => {
     if (
@@ -85,6 +86,7 @@ export function createHandler(
     if (Number(request.headers.get("content-length")) > limit)
       return tooLarge();
     let text: unknown;
+    let deep=false;
     try {
       const reader = request.body?.getReader();
       const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -100,7 +102,9 @@ export function createHandler(
         }
         raw += decoder.decode(chunk.value, { stream: true });
       }
-      text = JSON.parse(raw + decoder.decode())?.text;
+      const body=JSON.parse(raw+decoder.decode());
+      text=body?.text;
+      deep=body?.deep===true;
     } catch {
       return fail("INVALID_JSON", 400, "Send valid JSON.");
     }
@@ -142,10 +146,26 @@ export function createHandler(
             422,
             "Describe the project and what you need built.",
           );
-        const verified = verify(text, candidates);
+        let verified = verify(text, candidates);
+        let secondPass: "complete"|"unavailable"|undefined;
+        if(deep && check){
+          clearTimeout(timer);
+          const budget=54500-(Date.now()-started);
+          try{
+            if(budget<1500) throw Error("Time budget exhausted");
+            const deadline=AbortSignal.timeout(Math.min(25000,budget));
+            verified=await check(text,verified,AbortSignal.any([controller.signal,deadline]),u=>usage.push(u));
+            secondPass="complete";
+          }catch{
+            if(request.signal.aborted)return fail("CANCELLED",499,"Request cancelled.");
+            verified={...verified,partial:true};
+            secondPass="unavailable";
+          }
+        }
         return Response.json(
           {
             ...review(verified, []),
+            ...(secondPass && {secondPass}),
             mode: verified.partial ? "partial" : "ai",
             telemetry: {
               usage,

@@ -65,7 +65,7 @@ export const extractRequirements: ExtractRequirements = async (
   }
 };
 
-export async function generateJson(contents: string, instruction: string, schema: object,
+export async function generateJson(contents: string | {inlineData:{mimeType:string;data:string}}[], instruction: string, schema: object,
   signal?: AbortSignal, onUsage?: Parameters<ExtractRequirements>[2]) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey)

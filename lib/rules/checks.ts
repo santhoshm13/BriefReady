@@ -50,7 +50,7 @@ const numbers = [
   "nine",
   "ten",
   "eleven",
-  "twelve",
+  "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
 ];
 function counts(text: string, unit: string) {
   const regex = new RegExp("\\b(\\d+|" + numbers.join("|") + ")[ -]+" + unit + "s?\\b", "gi");
@@ -83,7 +83,8 @@ export function concreteChoice(key: string, answer: string) {
 }
 
 function valueKey(value: string) {
-  const normalized = normalize(value).replace(/,/g, "");
+  const normalized = normalize(value).replace(/,/g, "")
+    .replace(/^(\d+(?:\.\d+)?k?)\s*(inr|usd|eur|gbp)$/, "$2$1");
   const amount = normalized.match(/^(₹|\$|€|£|inr|usd|eur|gbp)\s*(\d+(?:\.\d+)?)(k)?$/);
   if (amount) {
     const units: Record<string, string> = { "₹": "inr", $: "usd", "€": "eur", "£": "gbp" };
@@ -141,7 +142,7 @@ export function findConflicts(facts: Fact[]): Issue[] {
       // Never infer a single total from a range or a staged breakdown.
       if (
         /\b(?:between|phase|milestone|range|deposit|instalment|installment)\b|\d\s*(?:to|[-–—])\s*[₹$€£\d]/i.test(
-          f.text,
+          f.text.replace(calendarDate, "DATE"),
         )
       )
         continue;
@@ -181,7 +182,7 @@ export function findConflicts(facts: Fact[]): Issue[] {
     "Budget amounts",
     "Which budget should we use?",
     active.filter((f) => f.topic === "budget"),
-    (text) => text.match(/(?:₹|\$|€|£|\b(?:INR|USD|EUR|GBP)\s*)\s*\d[\d,]*(?:\.\d+)?[kK]?/gi) ?? [],
+    (text) => text.match(/(?:₹|\$|€|£|\b(?:INR|USD|EUR|GBP)\s*)\s*\d[\d,]*(?:\.\d+)?k?|\b\d[\d,]*(?:\.\d+)?k?\s*(?:INR|USD|EUR|GBP)\b/gi) ?? [],
   );
   compare(
     "date",
@@ -227,12 +228,20 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
   function add(key: string, topic: Topic, label: string, reason: string, prompt: Prompt) {
     issues.push({ key, topic, label, reason, prompt, hold: [] });
   }
-  if (urgent && new Set(complex.map(normalize)).size >= 2) {
+  const delivery = /\b(?:home delivery|ship(?:ping)? to|deliver to|doorstep delivery)\b/i.test(scope);
+  if (delivery && facts.some(f => f.status === "excluded" && /\b(?:shipping |delivery )?address(?:es)?\b/i.test(f.text)))
+    add("address-method", "features", "Delivery address", "Delivery needs a destination, but address collection is excluded.",
+      ask(1, "How will orders reach customers without collecting addresses?", "Pickup only", "Use an existing address book", "Arrange by phone"));
+  if(/\bunlimited (?:changes|revisions?|rounds?)\b/i.test(scope))
+    add("unlimited-revisions","acceptance","Unbounded revisions","Unlimited changes can extend the work beyond the estimate.",
+      ask(1,"What boundary should apply to revisions?","Two rounds","A fixed review window","Bill additional rounds separately"));
+  const large = /\b(?:[2-9]\d|\d{3,}|twenty|fifty|hundred)[ -]+(?:pages?|screens?|slides?)\b/i.test(work);
+  if (urgent && (large || new Set(complex.map(normalize)).size >= 2)) {
     add(
       "schedule",
       "timeline",
       "Launch feasibility",
-      "Schedule risk — multiple features are requested on a very short timeline.",
+      "Schedule risk — check the requested scope against the short timeline.",
       ask(
         1,
         "What can flex if the full scope needs more time?",

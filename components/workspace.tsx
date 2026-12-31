@@ -34,9 +34,16 @@ import type { Decision, Finding, Status, Topic } from "@/lib/contracts";
 import { replay, reviewRows, LIMIT } from "@/lib/workspace/review";
 import { updateDecision, type Review } from "@/lib/rules";
 import { labels as topics } from "@/lib/rules/questions";
-import { formatBrief, formatQuestions } from "@/lib/outputs";
+import { display, formatBrief, formatQuestions } from "@/lib/outputs";
 import { Illustration } from "./illustration";
 import { Audit } from "./audit";
+import {criteria,risks} from "@/lib/rules/guidance";
+import {alignSources,crossSource,split} from "@/lib/workspace/sources";
+import {Account} from "./account";
+import { Projects } from "./projects";
+import { DownloadBrief } from "./download";
+import type { Draft } from "@/lib/workspace/projects";
+import { ImportRequest } from "./import";
 import { Reply } from "./reply";
 import { auditEvidence } from "@/lib/ai/audit";
 import { localReview } from "@/lib/analysis/local";
@@ -72,7 +79,7 @@ const tabs = [
   ["Audit", ShieldCheck],
 ] as const;
 const key = "briefready.draft.v1";
-type Draft = { text: string; source: string; result: Review | null };
+
 const blank: Draft = { text: "", source: "", result: null };
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -143,6 +150,14 @@ export default function Workspace() {
   const [ready, setReady] = useState(false);
   const [storage, setStorage] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [elapsed,setElapsed]=useState(0);
+  useEffect(()=>{
+    if(!busy)return;
+    const started=Date.now();
+    const timer=setInterval(()=>setElapsed(Math.floor((Date.now()-started)/1000)),1000);
+    return ()=>clearInterval(timer);
+  },[busy]);
+  const [deep,setDeep]=useState(false);
   const [local, setLocal] = useState(false);
   const [error, setError] = useState("");
   const [tab, setTab] = useState(0);
@@ -153,6 +168,7 @@ export default function Workspace() {
   const [plain, setPlain] = useState(true);
   const [channel, setChannel] = useState<Parameters<typeof formatQuestions>[1]>("whatsapp");
   const [decisionError, setDecisionError] = useState("");
+  const projectDialog=useRef<(signup:boolean,view?:"reviews"|"history")=>void>(null);
   const help = useRef<HTMLDialogElement>(null);
   const editor = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -189,7 +205,7 @@ export default function Workspace() {
               const result = value.result ? replay(value.result) : null;
               if (result && auditEvidence(value.source,result).rows.some(row =>
                 !row.blockedReason && !row.evidence)) throw new Error("Invalid saved evidence");
-              setDraft({text:value.text, source:value.source, result});
+              setDraft({text:value.text, source:value.source, result, origins:value.origins,reviewOrigins:value.reviewOrigins,project:value.project});
               setEditing(!!result && value.text !== value.source);
             } catch {
               setDraft({...blank, text:value.text});
@@ -222,13 +238,13 @@ export default function Workspace() {
     }
   }, [draft, ready, result, text]);
 
-  function replaceText(value: string) {
-    setDraft((d) => ({ ...d, text: value.replace(/\r\n?/g, "\n") }));
+  function replaceText(value: string, origins?:string[]) {
+    setDraft((d) => ({ ...d, origins:origins??(d.origins?.length?alignSources(d.text,value,d.origins):undefined), text: value.replace(/\r\n?/g, "\n") }));
     setError("");
   }
   function sample(value: string) {
     if (text.trim() && value !== text && !confirm("Replace your current request?")) return;
-    replaceText(value);
+    replaceText(value,[]);
     input.current?.focus();
   }
   async function paste() {
@@ -244,12 +260,17 @@ export default function Workspace() {
   function reset() {
     if (
       (text || result) &&
-      !confirm("Clear this request, its review and all saved edits from this browser?")
+      !confirm("Clear the local request and edits? Save any changes in Projects first. Cloud versions will be kept.")
     )
       return;
+    clearWorkspace();
+  }
+  function clearWorkspace(){
     setDraft(blank);
+    setDeep(false);
     setLocal(false);
     setHistory([]);
+    setAnswer("");setTarget(undefined);
     setError("");
     setTab(0);
     setSelected("");
@@ -278,7 +299,7 @@ export default function Workspace() {
         const verified = localReview(text);
         if (!verified.findings.length) return setError("Local matching found no supported work. Add details or try Gemini.");
         const review = integratedReview({...verified, partial:true});
-        setDraft({text,source:text,result:replay({...review,mode:"local"})});
+        setDraft({...draft,reviewOrigins:draft.origins,text,source:text,result:replay({...review,mode:"local"})});
         setHistory([]);
         setError("");
         setSelected("");
@@ -292,6 +313,7 @@ export default function Workspace() {
     }
     const request = new AbortController();
     controller.current = request;
+    setElapsed(0);
     setBusy(true);
     setError("");
     const timer = setTimeout(() => request.abort(), 58000);
@@ -299,7 +321,7 @@ export default function Workspace() {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text,deep }),
         signal: request.signal,
       });
       const data = await response.json();
@@ -309,7 +331,7 @@ export default function Workspace() {
         return;
       }
       if (!Array.isArray(data.findings)) throw new Error();
-      setDraft({ text, source: text, result: replay(data) });
+      setDraft({ ...draft, reviewOrigins:draft.origins,text, source: text, result: replay(data) });
       setHistory([]);
       setSelected("");
       setEditing(false);
@@ -330,9 +352,20 @@ export default function Workspace() {
     setSelected(id);
     requestAnimationFrame(() => {
       const mark = left.current?.querySelector("mark");
-      mark?.scrollIntoView({ block: "nearest" });
-      focusSection(left.current);
+      if(mark) mark.scrollIntoView({block:"center",inline:"nearest"});
+      else focusSection(left.current);
     });
+  }
+  function addRequirement(suggestion="") {
+    const topic=suggestion?"acceptance":"deliverables";
+    if(suggestion && pending.some(f=>f.id==="acceptance")){
+      openEditor("acceptance");setAnswer(suggestion);return;
+    }
+    setTarget({id:"manual:"+topic+":"+(globalThis.crypto.randomUUID?.() ?? Date.now().toString()), topic, status:"missing",
+      claim:"Add a requirement agreed with the client.",reason:"Added by you",quote:null,lineId:null,start:null,end:null});
+    setAnswer(suggestion);
+    setDecisionError("");
+    editor.current?.showModal();
   }
   function openEditor(id: string) {
     const item = result?.findings.find((f) => f.id === id);
@@ -363,7 +396,7 @@ export default function Workspace() {
     if (!result) return;
     const next = replay(result, updateDecision(result.decisions,id,decision ?? null));
     if (decision && !next.decisions.some(d => d.findingId === id)) {
-      setDecisionError("Enter a specific answer. Use an exact date or amount where needed.");
+      setDecisionError("Enter a specific answer. Use an exact date or amount where needed. Avoid duplicate or excluded requirements.");
       return;
     }
     applyReview(next);
@@ -386,10 +419,11 @@ export default function Workspace() {
           <div className={"finding " + (selected === f.id ? "selected" : "")} key={f.id}>
             <div>
               <strong>{f.claim}</strong>
+              {"english" in f && f.english && <small>Suggested translation · {f.english}</small>}
               {f.manual && <small>Confirmed by you</small>}
               {f.quote && (
                 <button className="quote" onClick={() => inspect(f.id)}>
-                  <b>L{f.lineId}</b>
+                  <b>L{f.lineId}</b>{draft.reviewOrigins?.[f.lineId-1]&&<small>{draft.reviewOrigins[f.lineId-1]}</small>}
                   <span>“{f.quote}”</span>
                 </button>
               )}
@@ -426,6 +460,8 @@ export default function Workspace() {
       <header>
         <div className="wrap bar">
           <div className="brand">
+            <Account busy={!ready||busy} onProjects={signup=>projectDialog.current?.(signup)}
+              onReset={reset} onExit={clearWorkspace} onGuide={()=>help.current?.showModal()} onReviews={()=>projectDialog.current?.(false,"reviews")} onHistory={()=>projectDialog.current?.(false,"history")}/>
             <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
               <rect width="40" height="40" rx="11" fill="#6246ea" />
               <path d="M10 10h14a6 6 0 0 1 6 6H16v14h-6z" fill="white" />
@@ -454,9 +490,15 @@ export default function Workspace() {
       <main className="wrap">
         <div className="heading">
           <div>
-            <h1>Project workspace</h1>
+            <h1>{draft.project?.title || "Project workspace"}</h1>
             <p>Turn a client request into a clear brief, checklist and follow-up questions.</p>
           </div>
+          <div className="libraryTools">
+          <Projects control={projectDialog} onExit={clearWorkspace} draft={draft} disabled={busy||!ready} onSave={project=>setDraft(d=>({...d,project}))}
+            onOpen={next=>{
+              setDraft(next);setHistory([]);setError("");setSelected("");setTab(0);
+              setEditing(!!next.result&&next.text!==next.source);setLocal(next.result?.mode==="local");
+            }}/>
           <span className="save" role="status">
             <HardDrive />
             {!storage
@@ -465,6 +507,7 @@ export default function Workspace() {
                 ? "Draft saved on this device"
                 : "Drafts saved on this device"}
           </span>
+          </div>
         </div>
         <div className="panels">
           <section className="panel request" ref={left} aria-label="Client request">
@@ -525,6 +568,7 @@ export default function Workspace() {
                     {result.readiness.readyToQuote ? <><CircleCheck/>Ready to quote</> : "Needs review"}
                     {" · "}{result.readiness.resolved} of 7 settled
                   </p>
+                  {result.partial && <p>Evidence is incomplete. Check Audit for skipped claims and rerun Gemini analysis before quoting.</p>}
                   {result.quoteGuidance.steps.length > 0 && (
                     <details className="quoteSteps">
                       <summary>
@@ -564,6 +608,10 @@ export default function Workspace() {
               </>
             ) : (
               <>
+                <ImportRequest current={text} disabled={busy||!ready} onUse={(value,labels,append)=>{
+                  const prior=append?split(text).map((_,i)=>draft.origins?.[i]||"Client message"):[];
+                  const duplicate=prior.some(p=>p.split(" · ")[0]===labels[0]?.split(" · ")[0]);
+                  replaceText(value,[...prior,...labels.map(p=>duplicate?"Import "+(prior.length+1)+" · "+p:p)]);requestAnimationFrame(()=>input.current?.focus());}}/>
                 <div className={"textarea " + (error || oversize ? "invalid" : "")}>
                   <textarea
                     ref={input}
@@ -611,8 +659,9 @@ export default function Workspace() {
                   </div>
                 </div>
                 <select aria-label="Analysis mode" className="modeSelect" disabled={busy || !ready}
-                  value={local ? "local" : "ai"} onChange={e=>{setLocal(e.target.value==="local"); setError("");}}>
+                  value={local ? "local" : deep ? "deep" : "ai"} onChange={e=>{setDeep(e.target.value==="deep");setLocal(e.target.value==="local"); setError("");}}>
                   <option value="ai">Gemini analysis</option>
+                  <option value="deep">Gemini + second review</option>
                   <option value="local">Local review · limited coverage</option>
                 </select>
                 <button className="primary" disabled={busy || !ready || oversize} onClick={analyze}>
@@ -637,7 +686,7 @@ export default function Workspace() {
                     className="quiet cancel"
                     disabled={busy}
                     onClick={() => {
-                      replaceText(source);
+                      replaceText(source,draft.reviewOrigins??[]);
                       setEditing(false);
                     }}
                   >
@@ -647,7 +696,7 @@ export default function Workspace() {
                 <p className="privacy">
                   <ShieldCheck />
                   {local ? "Runs on this device. Reply matching still uses Gemini." :
-                    "Sent to Gemini for analysis. Remove sensitive details first."}
+                    deep?"Two Gemini calls check meaning, missing details and translations. Remove sensitive information first.":"Sent to Gemini for analysis. Remove sensitive details first."}
                 </p>
               </>
             )}
@@ -673,7 +722,7 @@ export default function Workspace() {
               <button className="link" onClick={undo}><RotateCcw/> Undo last change</button>
             </div>}
             {tab === 3 && !busy && !editing ? (
-              <Audit result={result} source={source} inspect={inspect} selected={selected}/>
+              <Audit origins={draft.reviewOrigins} result={result} source={source} inspect={inspect} selected={selected}/>
             ) : !hasReview ? (
               <div className="empty" role="status">
                 {busy ? <div className="scanLoading" aria-hidden="true"><ScanSearch/><i/><i/><i/></div> : <Illustration />}
@@ -688,11 +737,11 @@ export default function Workspace() {
                 </h2>
                 <p>
                   {busy
-                    ? "Checking the request for evidence and open decisions."
+                    ? (elapsed<12?"Checking the request for evidence and open decisions.":"Still waiting for analysis. Cancel anytime to keep your text.")+" · "+elapsed+" s"
                     : editing
                       ? "Analyze the updated request or cancel to keep your previous review."
                       : [
-                          "Analyze a request to see what’s confirmed, what’s unclear and what’s missing.",
+                          "Paste a request, import a file or record a voice note. Check the text, then select Analyze request.",
                           "Analyze a request to build an editable brief and a checklist of agreed work.",
                           "Analyze a request to get prioritized questions you can copy into a message.",
                         ][tab]}
@@ -703,10 +752,26 @@ export default function Workspace() {
                 {tab === 0 && (
                   <>
                     <h2>Scope review</h2>
+                    {result.secondPass && <p role="status" className="hint">{result.secondPass==="complete"
+                      ? "Second review completed · "+result.findings.filter(f=>f.status!=="missing"&&f.check==="missed").length+" possible omissions · "+result.findings.filter(f=>f.status!=="missing"&&f.check==="questioned").length+" flagged interpretations"
+                      : "Second review unavailable. First-pass findings are preserved. Retry before quoting."}</p>}
                     <p className="hint">
                       {pending.length ? pending.length + " open items to clarify." : "No open items."}{" "}
                       Review each finding before sharing.
                     </p>
+                    {risks(result).length>0&&<details className="scopeTools"><summary>Project risks · {risks(result).length}</summary>
+                      {risks(result).map(item=><section key={item.id}><strong>{item.severity} · {item.title}</strong>
+                        <p>{item.impact}</p><button className="link" onClick={()=>openEditor(item.id)}>{item.question}</button>
+                      </section>)}</details>}
+                    {criteria(result).length>0&&<details className="scopeTools"><summary>Suggested acceptance criteria</summary>
+                      <p>Examples only. Confirm each test with the client before adding it.</p>
+                      {criteria(result).map(s=><section key={s}><p>{s}</p><button className="link" onClick={()=>addRequirement(s)}>Review suggestion</button></section>)}
+                    </details>}
+                    {crossSource(result,draft.reviewOrigins??[]).map(c=><details className="scopeTools" key={c.findingId}>
+                      <summary>Sources disagree · {c.reason}</summary>
+                      {c.evidence.map((e,i)=><p key={i}>{e.origin} · L{e.line} · “{e.quote}”</p>)}
+                      <button className="link" onClick={()=>openEditor(c.findingId)}>Resolve conflict</button>
+                    </details>)}
                     <div className="jump">
                       {groups.map(([s, name, I]) => {
                         const total = active.filter((f) => f.status === s).length;
@@ -776,18 +841,23 @@ export default function Workspace() {
                       <h3>Outside current scope</h3>
                       {active.filter(f=>f.status==="excluded").map(f=><p key={f.id} className="hint">{f.claim}</p>)}
                     </section>}
-                    <h3 className="checkheading">Deliverables checklist</h3>
+                    <div className="actions"><h3 className="checkheading">Deliverables checklist</h3>
+                    <button className="outline" onClick={()=>addRequirement()}><Plus/> Add requirement</button></div>
                     {result.checklist.length ? (
-                      result.checklist.map((c) => (
-                        <p className="task" key={c}>
-                          <CircleCheck />
-                          {c}
-                        </p>
-                      ))
+                      result.checklist.map(c => {
+                        const fact = result.dimensions.filter(d=>["deliverables","features","roles"].includes(d.topic))
+                          .flatMap(d=>d.agreed).find(f=>display(f)===c);
+                        return <div className="task" key={c}><CircleCheck/><span>{c}</span>
+                          {fact && <><button className="link" aria-label={"Edit task "+c} onClick={()=>openEditor(fact.id)}><Pencil/></button>
+                            <button className="quiet" aria-label={"Remove task "+c} onClick={()=>change(fact.id,
+                              fact.id.startsWith("manual:") ? undefined : {findingId:fact.id,action:"dismiss"})}><Trash2/></button></>}
+                        </div>;
+                      })
                     ) : (
                       <p className="hint">No confirmed deliverables yet.</p>
                     )}
                     <div className="actions">
+                      <details className="briefPreview"><summary>Preview client copy</summary><pre>{briefText}</pre></details>
                       <select
                         aria-label="Brief format"
                         value={plain ? "text" : "md"}
@@ -797,6 +867,7 @@ export default function Workspace() {
                         <option value="md">Markdown</option>
                       </select>
                       <CopyButton text={briefText} label="Copy brief & checklist" />
+                      <DownloadBrief review={result} title={draft.project?.title??""}/>
                     </div>
                   </>
                 )}
@@ -821,6 +892,7 @@ export default function Workspace() {
                             <h3>
                               {i + 1}. {q.question}
                             </h3>
+                            {!q.options.length && <p>Reply in your own words.</p>}
                             {q.options.map((o, j) => (
                               <p key={o}>
                                 {String.fromCharCode(65 + j)}) {o}
@@ -900,8 +972,13 @@ export default function Workspace() {
             }}
           >
             <h2>{topics[target.topic]}</h2>
+            {target.id.startsWith("manual:") && !result?.findings.some(f=>f.id===target.id) &&
+              <select aria-label="Requirement topic" value={target.topic} onChange={e=>{
+                const topic=e.target.value as Topic;
+                setTarget({...target,topic,id:"manual:"+topic+":"+target.id.split(":")[2]});
+              }}>{Object.entries(topics).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>}
             <p>{targetQuestion?.question ?? target.claim}</p>
-            {targetQuestion && <p className="hint">Examples include {targetQuestion.options.join(" · ")}</p>}
+            {(targetQuestion?.options.length ?? 0)>0 && targetQuestion && <p className="hint">Examples include {targetQuestion.options.join(" · ")}</p>}
             {target.quote && <blockquote>“{target.quote}”</blockquote>}
             <label htmlFor="answer">Confirmed detail</label>
             <textarea
@@ -920,13 +997,14 @@ export default function Workspace() {
               <button
                 className="quiet"
                 type="button"
+                hidden={target.id.startsWith("manual:")}
                 onClick={() => change(target.id, { findingId: target.id, action: "dismiss" })}
               >
                 Doesn’t apply
               </button>
               {result?.decisions.some((d) => d.findingId === target.id) && (
                 <button className="link" type="button" onClick={() => change(target.id)}>
-                  Restore original
+                  {target.id.startsWith("manual:") ? "Remove requirement" : "Restore original"}
                 </button>
               )}
             </div>

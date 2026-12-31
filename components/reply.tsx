@@ -83,9 +83,11 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
         <details><summary>Original reply</summary><blockquote>{text}</blockquote></details>
         {rows.map((row,i) => {
           const next = !row.decision && row.kind === "answer" ? applyReply(review,row.id,row.answer) : undefined;
+          const previous = review.dimensions.flatMap(d=>[...d.agreed,...d.excluded]).find(f=>f.id===row.id);
+          const updated = next?.dimensions.flatMap(d=>[...d.agreed,...d.excluded]).find(f=>f.id===row.id);
           const hold = row.kind === "conflict" ? "Conflict · Check the existing scope with the client."
             : row.kind === "unclear" ? "Unclear · Ask for a specific answer."
-            : row.kind === "unmatched" ? "New or unrelated detail · Review separately."
+            : row.kind === "unmatched" ? "Potential extra work · Check this against the agreed scope before adding it."
             : !next && /^delivery-(area|fee)$/.test(row.id) ? "Confirm delivery first, then check this detail."
             : !next ? "Cannot apply to the current questions. Review manually." : "";
           return <section className="replyRow" key={i}>
@@ -93,7 +95,14 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
             <blockquote>“{row.quote}”</blockquote>
             {row.answer !== row.quote && <p>Selected option · {row.answer}</p>}
             {row.decision ? <strong>{row.decision}</strong> : <>
+              {(next || row.kind==="conflict") && <div className="replyDiff">
+                <p><strong>Current</strong> · {previous?.text ?? "To be confirmed"}{previous?.status==="excluded" && " (excluded)"}</p>
+                <p><strong>{next ? "After approval" : "Conflicting reply"}</strong> · {updated?.text ?? row.answer}</p>
+                {next && review.checklist.filter(t=>!next.checklist.includes(t)).map(t=><p key={t}>Removes task · {t}</p>)}
+                {next && next.checklist.filter(t=>!review.checklist.includes(t)).map(t=><p key={t}>Adds task · {t}</p>)}
+              </div>}
               {hold && <p className="replyHold">{hold}</p>}
+              {row.kind==="unmatched"&&<blockquote>Suggested reply · “Can we confirm whether ‘{row.quote}’ is additional work and review the price and timeline?”</blockquote>}
               <div className="actions">
                 {next && <button className="primary" onClick={() => decide(i,next)}><Check/> Approve</button>}
                 <button className="outline" onClick={() => decide(i)}>Reject</button>

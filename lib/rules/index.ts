@@ -7,6 +7,7 @@ import type {
   Topic,
   VerificationResult,
 } from "@/lib/contracts";
+import {providerFollowup} from "./guidance.ts";
 import { buildBrief, buildChecklist, type Dimension } from "../outputs/index.ts";
 import {
   concreteChoice,
@@ -218,11 +219,20 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
   for (const f of unique(source)) {
     if (!resolve(f, clarify(f.topic, f.text, originalContext))) facts.push(f);
   }
+  // Manual items live in decisions so undo/reload never create source evidence.
+  for (const [id, d] of answers) {
+    if (!id.startsWith("manual:") || used.has(id) || d.action !== "confirm") continue;
+    const topic = id.split(":")[1] as Topic;
+    if (!topics.includes(topic) || d.answer.length > 500 || negative.test(d.answer.trim())) continue;
+    if (facts.some(f=>f.topic===topic && normalize(f.text)===normalize(d.answer))) continue;
+    gap(id, topic, labels[topic], "Added by you", missingPrompt(topic, getContext()));
+    if (pending.delete(id)) findings.pop();
+  }
   if (!mentioned.size)
     warnings.push("No verified project details yet. Please describe what you want to build or design.");
   else {
     for (const topic of topics) {
-      if (mentioned.has(topic)) continue;
+      if (mentioned.has(topic) || facts.some(f => f.topic === topic && f.id.startsWith("manual:"))) continue;
       const ctx = getContext();
       if (topic === "roles" && hostingSettled(current())) ctx.web = false;
       const label = topic === "roles" && ctx.web ? "Hosting and deployment" : labels[topic];
@@ -271,6 +281,16 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     if (pending.has(id)) warnings.push(issue.reason);
   }
 
+  const merchant=providerFollowup(current());
+  if(merchant){
+    const account=gap("merchant-account","roles","Merchant account","Checkout launch depends on the provider approving the merchant account.",merchant);
+    if(facts.some(f=>f.id===account && /setup still required|approval pending|not ready|no account/i.test(f.text))){
+      gap("merchant-owner","roles","Account activation owner","A named owner must resolve setup before live payments.",{
+        rank:5,priority:"blocker",question:"Who will complete account activation before launch?",
+        options:["Client finance team","Business owner","Existing payments team","Other"],
+      });
+    }
+  }
   for (const issue of deliveryQuestions(current(), getContext())) {
     const id = gap(issue.key, issue.topic, issue.label, issue.reason, issue.prompt);
     if (pending.has(id)) warnings.push(issue.reason);
@@ -280,7 +300,7 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     if ([...pending.values()].some(p => p.question === extra.question)) continue;
     const blocker = extra.priority === "critical" || extra.priority === "high";
     gap(extra.id,extra.topic,extra.title,extra.impact,{
-      question:extra.question,rank:blocker ? 7 : 13, priority:blocker ? "blocker" : "risk",options:["Other"],
+      question:extra.question,rank:blocker ? 7 : 13, priority:blocker ? "blocker" : "risk",options:extraOptions(extra.title),
     });
   }
   const effective = current();
@@ -370,6 +390,15 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
       readyToQuote,
     },
   };
+}
+
+function extraOptions(title:string) {
+  const options: Record<string,string[]> = {
+    "Source files":["Editable files","Reference files only","No source files"],
+    "System access":["Staging access","Read-only repository access","Guided walkthrough"],
+    "Reproduction steps":["Screen recording","Written steps and logs","Live walkthrough"],
+  };
+  return options[title] ? [...options[title],"Other"] : [];
 }
 
 const missingReasons: Record<Topic, string> = {

@@ -81,7 +81,7 @@ export function clauses(line: string) {
     .matchAll(/(?:[^.!?;\n]|(?<=\d)\.(?=\d))+/g)) {
     let start = m.index!;
     for (const part of m[0].split(
-      /\b(?:but|however|and (?=(?:we |i |also )?(?:build|fix|write|redesign|create|need|want|add|design|manage|migrate|edit|provide|send|translate)\b))\b|[—;]/i,
+      /\b(?:but|however|and (?=(?:we |i |also )?(?:build|fix|write|redesign|create|need|want|add|design|manage|migrate|edit|provide|send|translate)\b))\b|[—;]|,\s*(?=(?:no(?! (?:more|later|less) than)|without|exclude|do not|don['’]t)\b)/i,
     )) {
       const at = line.indexOf(part, start);
       start = at + part.length;

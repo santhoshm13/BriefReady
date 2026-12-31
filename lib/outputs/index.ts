@@ -12,7 +12,7 @@ export interface Dimension {
   pending: string[];
 }
 
-const display = (f: Fact) => (f.origin === "user" ? f.text + " (user supplied)" : f.text);
+export const display = (f: Fact) => (f.origin === "user" ? f.text + " (user supplied)" : f.text);
 
 export function buildBrief(dimensions: Dimension[]) {
   const lines = ["Project brief"];
@@ -67,7 +67,8 @@ export function formatQuestions(
       "Subject: A few details for your project estimate\n\nHi,\n\nCould you confirm the following before I prepare the brief?",
   };
   const items = questions.map(({ question, options }, i) => {
-    const choices = options.slice(0, 3).map((option, j) => "ABC"[j] + ") " + option);
+    const choices = options.filter(o => !/^other\b/i.test(o)).slice(0, 3).map((option, j) => "ABC"[j] + ") " + option);
+    if (!choices.length) return (i + 1) + ". " + question;
     return (
       i +
       1 +

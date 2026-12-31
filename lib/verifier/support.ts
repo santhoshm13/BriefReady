@@ -30,6 +30,16 @@ export function support(c: Candidate, line: string, at: number) {
       .pop() || "";
   const after = line.slice(at + c.quote.length);
   if (c.status !== "confirmed") return;
+  // Check the subject outside the quoted span too. A feature name alone can
+  // be a perfectly literal quotation of another company's product.
+  const clause = (before + c.quote).split(/\b(?:but|whereas|however|while|instead|and (?:we|i) (?:need|want))\b/i).pop() ?? "";
+  if (/\b(?:competitors?|rivals?|their (?:app|site|platform)|reference (?:app|site))\b/i.test(clause))
+    return "Reference only. Check whether the client wants this in their own project.";
+  if (/\b(?:provided that|subject to|depends on|depending on|only after|pending approval|assuming)\b/i.test(clause)
+      || /^\s*[,—-]?\s*(?:provided that|subject to|depends on|depending on|only if|if|unless|pending approval)\b/i.test(after))
+    return "This requirement depends on a condition. Confirm it first.";
+  if (/\b(?:used to|previously|originally|formerly|old (?:app|site)|existing (?:app|site) (?:has|includes))\b/i.test(clause))
+    return "Earlier scope. Check whether this still applies.";
   if (c.assessment && !c.assessment.supported)
     return "Model identified insufficient evidence";
   if (

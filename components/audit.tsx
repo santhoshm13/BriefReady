@@ -1,3 +1,4 @@
+import { LiveBenchmark } from "./live-benchmark";
 import { useState } from "react";
 import {
   ShieldCheck,
@@ -21,6 +22,8 @@ function Benchmark() {
       <summary>
         <FlaskConical /> Extraction benchmark <ChevronDown />
       </summary>
+      <LiveBenchmark/>
+      <h3>Saved baseline</h3>
       <p className="hint">
         Recorded test run · {benchmark.date} · {benchmark.model}
       </p>
@@ -78,11 +81,13 @@ function Benchmark() {
 }
 
 export function Audit({
+  origins,
   result,
   source,
   inspect,
   selected,
 }: {
+  origins?:string[];
   result: Review | null;
   source: string;
   inspect: (id: string) => void;
@@ -211,6 +216,8 @@ export function Audit({
                 </strong>
               </div>
               <h3>{item.claim}</h3>
+              {origins?.[item.lineId-1]&&<small>{origins[item.lineId-1]} · L{item.lineId}</small>}
+              {item.evidence?.slice(1).map(e=><small key={e.start}>Also · {origins?.[e.lineId-1]||"Client message"} · L{e.lineId}</small>)}
               {evidence ? (
                 <button className="quote" aria-pressed={selected === item.id} onClick={() => inspect(item.id)}>
                   <b>L{item.lineId}</b>

@@ -39,6 +39,9 @@ function classify(item: Candidate, line: string, at: number) {
   )
     return "excluded";
   const suffix = normalize(right);
+  const phrase=normalize(item.quote+" "+suffix.split(/[,;]|\b(?:and|aana|ana|but)\b|ஆனால்/)[0].split(/\b(?:venum|vendum)\b|வேண்டும்/i)[0]);
+  if(/(?:வேண்டாம்|தேவையில்லை|\b(?:vendam|vendaam|thevai illa|thevai illai)\b)/i.test(phrase))
+    return "excluded";
   if (/^(?:,\s*)?(?:but )?not (?:without|unnecessary)/.test(tail))
     return "unclear";
   if (

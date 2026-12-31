@@ -11,6 +11,7 @@ export function replay(result: AnalysisResult, decisions: Decision[] = result.de
     .map(f => [f.id, f.topic]));
   const review = buildReview({findings, blockedClaims:result.blockedClaims, partial:result.partial},
     decisions.map(d => ({...d, findingId:legacyIds.get(d.findingId) ?? d.findingId})), result.insights);
+  if(result.secondPass) review.secondPass=result.secondPass;
   if (result.mode) review.mode = result.mode;
   if (result.partial) review.partial = true;
   if (result.telemetry) review.telemetry = result.telemetry;

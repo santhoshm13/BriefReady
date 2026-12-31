@@ -25,6 +25,8 @@ export interface Context {
   }[];
 }
 export interface Candidate {
+  english?: string;
+  check?: "questioned" | "missed";
   offset?: number;
   intent?:
     | "service"
@@ -91,6 +93,7 @@ export interface ClientQuestion {
 }
 
 export interface AnalysisResult {
+  secondPass?: "complete" | "unavailable";
   mode?: "ai" | "partial" | "local";
   telemetry?: {usage:Usage[];attempts:number;elapsedMs:number};
   insights?: {
