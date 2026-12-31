@@ -52,9 +52,17 @@ try {
     await click("Review");
     await page.locator("#group-excluded .quote").click();
     assert.equal(await page.locator("mark").textContent(), "No online payments yet");
-    await click("Resolve Fulfilment method");
+    await page.locator(".quoteSteps summary").click();
+    await click("Answer How will customers receive orders?");
+    await page.locator("#answer").fill("Both");
+    await click("Confirm detail");
+    const area = page.getByRole("button", { name: "Answer Where should customers be able to receive orders?" });
+    await area.waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole("button", { name: /Edit Fulfilment method.*Both/ }).click();
     await page.locator("#answer").fill("Pickup only");
     await click("Confirm detail");
+    await area.waitFor({state:"detached"});
     await click("Resolve Timeline");
     await click("Doesn’t apply");
     await page.reload();

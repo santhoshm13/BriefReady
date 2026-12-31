@@ -7,6 +7,16 @@ import { reviewRows, replay } from "../lib/workspace/review.ts";
 import { verifyFindings } from "../lib/workspace/verify.ts";
 import { auditEvidence } from "../lib/ai/audit.ts";
 
+test("Both on an extracted order fulfilment detail opens delivery decisions until pickup replaces it", () => {
+  const verified = verifyFindings(bakeryRequest.text, bakeryCandidates);
+  verified.findings.find(f => f.id === "method").claim = "Order fulfilment details";
+  const method = answer => ({findingId:"method", action:"confirm", answer});
+  const both = buildReview(verified, [method("Both")]);
+  const delivery = review => review.quoteGuidance.steps.map(s => s.findingId).filter(id => id.startsWith("delivery-"));
+  assert.deepEqual(delivery(both), ["delivery-area", "delivery-fee"]);
+  assert.deepEqual(delivery(replay(both, [method("Pickup only")])), []);
+});
+
 test("audit counts only extractions and distinguishes rejected claims from mismatched quotes", () => {
   const text = bakeryRequest.text.replace("\n", "\r\n");
   const verified = verifyFindings(text, [...bakeryCandidates, {

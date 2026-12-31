@@ -474,6 +474,29 @@ h3 {
   color: var(--violet);
   font-size: 13px;
 }
+.quoteSteps > div {
+  max-height: 32vh;
+  overflow: auto;
+  padding: 5px;
+}
+.quoteSteps button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  color: var(--violet);
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.quoteSteps button:hover {
+  background: #f6f5ff;
+}
+.quoteSteps small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+  color: var(--soft);
+  font-size: 13px;
+}
 .meter {
   margin: 12px 0 16px;
   display: flex;

@@ -462,7 +462,24 @@ export default function Workspace() {
                     {result.readiness.readyToQuote ? <><CircleCheck/>Ready to quote</> : "Needs review"}
                     {" · "}{result.readiness.resolved} of 7 settled
                   </p>
-                  {result.warnings.map((w) => (
+                  {result.quoteGuidance.steps.length > 0 && (
+                    <details className="quoteSteps">
+                      <summary>
+                        {result.quoteGuidance.steps.length} {result.quoteGuidance.steps.length === 1 ? "decision" : "decisions"} before quoting
+                      </summary>
+                      <div>
+                        {result.quoteGuidance.steps.map(step => (
+                          <button key={step.findingId} onClick={() => openEditor(step.findingId)}
+                            aria-label={"Answer " + step.question}>
+                            <span>{step.question}<small>{step.reason}</small></span>
+                            <ArrowRight />
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                  {result.warnings.filter(w => !result.quoteGuidance.steps.some(step => step.reason === w)
+                    && (w !== result.quoteGuidance.summary || !w.startsWith("Resolve before quoting"))).map((w) => (
                     <p key={w}>
                       <TriangleAlert />
                       {w}
