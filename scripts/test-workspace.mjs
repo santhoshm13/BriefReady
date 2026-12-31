@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { bakeryCandidates, bakeryRequest } from "../tests/fixtures/bakery.ts";
+import { verifyFindings } from "../lib/workspace/verify.ts";
+import { buildReview } from "../lib/workspace/review.ts";
+
+const url = process.env.BRIEFREADY_URL || "http://localhost:3000";
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
+try {
+  for (const width of [1366, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    let calls = 0;
+    await page.route("**/api/analyze", (route) => {
+      calls++;
+      if (calls === 1)
+        return route.fulfill({ status: 503, json: { error: { message: "Temporary outage" } } });
+      return route.fulfill({
+        json: buildReview(verifyFindings(bakeryRequest.text, bakeryCandidates), []),
+      });
+    });
+    const click = (name) => page.getByRole("button", { name, exact: true }).first().click();
+    const input = page.getByLabel("Client message");
+    await page.goto(url, { timeout: 30000 });
+    await click("Analyze request");
+    await page.locator(".request [role=alert]").waitFor();
+    assert.equal(calls, 0);
+    await input.fill("x".repeat(5001));
+    assert.ok(await page.getByRole("button", { name: "Analyze request" }).isDisabled());
+    await click("Clear");
+    await click("Bakery site");
+    await input.fill(bakeryRequest.text);
+    await click("Analyze request");
+    await page.getByText("Temporary outage").waitFor();
+    assert.equal(await input.inputValue(), bakeryRequest.text);
+    await click("Analyze request");
+    await page.locator("#group-excluded .quote").click();
+    assert.equal(await page.locator("mark").textContent(), "No online payments yet");
+    await click("Resolve Fulfilment method");
+    await page.locator("#answer").fill("Pickup only");
+    await click("Confirm detail");
+    await click("Resolve Deadline");
+    await click("Doesn’t apply");
+    await page.reload();
+    await page.getByText("Pickup only", { exact: true }).waitFor();
+    await click("Draft brief");
+    assert.doesNotMatch(await page.locator(".review").innerText(), /online payments|5 pages|Deadline/i);
+    await page.getByLabel("Brief format").selectOption("md");
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }),
+    );
+    await click("Copy brief & checklist");
+    assert.match(await page.getByLabel("Copy text").inputValue(), /- \[ \] Pickup only/);
+    await click("Close");
+    await click("Questions");
+    await page.getByLabel("Question format").selectOption("email");
+    await click("Copy questions");
+    assert.match(await page.getByLabel("Copy text").inputValue(), /^Subject:/);
+    await click("Close");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await click("Edit request");
+    page.once("dialog", (d) => d.dismiss());
+    await click("Analyze request");
+    assert.equal(calls, 2);
+    await click("Cancel and return to review");
+    await click("Review");
+    await page.locator("summary").filter({ hasText: "Dismissed" }).click();
+    await click("Restore");
+    await page.getByRole("button", { name: "Resolve Deadline" }).waitFor();
+    page.once("dialog", (d) => d.accept());
+    await click("New brief");
+    await input.waitFor();
+    await page.reload();
+    await page.locator("textarea[aria-label='Client message']:enabled").waitFor();
+    assert.equal(await input.inputValue(), "");
+    assert.deepEqual(errors, []);
+    console.log("Workspace journey passed at", width, "px");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

@@ -6,7 +6,17 @@ ARISTOS · Project scoping from client messages
 
 Use Node 24 and npm. Run `npm ci`, then `npm run check` and `npm run dev`. Open http://localhost:3000. No API key is needed for the fixtures. For live AI work, copy `.env.example` to `.env.local` and set the key locally. Never commit keys or expose them to the browser.
 
-## First parallel milestone
+## Review the workspace
+
+Choose Bakery site and press Analyze request. The app sends the text to Gemini only when you analyze it. Open an Out of scope quote and check the highlighted source. Resolve fulfilment with “Pickup only”, then open Draft brief and Questions to inspect the change. Try Portfolio for a detailed brief, or Online store for conflicting counts. All samples use the same endpoint as pasted text.
+
+The current browser keeps one draft, including source, analysis and decisions, in local storage. New brief clears it. Avoid sensitive client details, especially on shared devices. Users choose what to copy. The app sends no client messages.
+
+For the production build use `npm run build` followed by `npm start`. For browser tests, start the app, then run `npm run test:workspace` in another terminal with Chrome installed. Override `BRIEFREADY_URL` or `BROWSER_CHANNEL` if needed. The test uses isolated browser contexts and simulated API responses, including a service outage. See [workspace test results and roadmap](docs/workspace.md) and [live Gemini evidence](docs/gemini-benchmark.md).
+
+## Team integration
+
+This branch has a working POST handler plus interim implementations of verification and review in `lib/workspace/`. They are here to run the UI end to end while the other branches are in progress. Santhosh should reconcile the handler and verifier, and Prabanjan should reconcile review and formatting. Keep the original findings and IDs when applying decisions so undo, highlighting and exports stay synchronized. The assignments below describe planned ownership.
 
 Branch from the latest main. Each person owns one working module and its tests. Import types from `@/lib/contracts`. The examples in `tests/fixtures/bakery.ts` are development inputs and expected outputs only.
 
