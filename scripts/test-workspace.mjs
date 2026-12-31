@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { bakeryCandidates, bakeryRequest } from "../tests/fixtures/bakery.ts";
 import { verifyFindings } from "../lib/workspace/verify.ts";
-import { buildReview } from "../lib/workspace/review.ts";
+import { buildReview } from "../lib/rules/index.ts";
 
 const url = process.env.BRIEFREADY_URL || "http://localhost:3000";
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
@@ -41,18 +41,19 @@ try {
     await click("Resolve Fulfilment method");
     await page.locator("#answer").fill("Pickup only");
     await click("Confirm detail");
-    await click("Resolve Deadline");
+    await click("Resolve Timeline");
     await click("Doesn’t apply");
     await page.reload();
-    await page.getByText("Pickup only", { exact: true }).waitFor();
+    await page.locator(".finding strong").filter({hasText:"Pickup only"}).waitFor();
     await click("Draft brief");
-    assert.doesNotMatch(await page.locator(".review").innerText(), /online payments|5 pages|Deadline/i);
+    assert.doesNotMatch((await page.locator(".task").allTextContents()).join(" "), /online payments|5 pages/i);
+    await page.getByRole("heading", { name: "Outside current scope" }).waitFor();
     await page.getByLabel("Brief format").selectOption("md");
     await page.evaluate(() =>
       Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }),
     );
     await click("Copy brief & checklist");
-    assert.match(await page.getByLabel("Copy text").inputValue(), /- \[ \] Pickup only/);
+    assert.match(await page.getByLabel("Copy text").inputValue(), /- \[ \] .*Pickup only/);
     await click("Close");
     await click("Questions");
     await page.getByLabel("Question format").selectOption("email");
@@ -68,7 +69,7 @@ try {
     await click("Review");
     await page.locator("summary").filter({ hasText: "Dismissed" }).click();
     await click("Restore");
-    await page.getByRole("button", { name: "Resolve Deadline" }).waitFor();
+    await page.getByRole("button", { name: "Resolve Timeline" }).waitFor();
     page.once("dialog", (d) => d.accept());
     await click("New brief");
     await input.waitFor();

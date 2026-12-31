@@ -16,17 +16,11 @@ For the production build use `npm run build` followed by `npm start`. For browse
 
 ## Team integration
 
-This branch has a working POST handler plus interim implementations of verification and review in `lib/workspace/`. They are here to run the UI end to end while the other branches are in progress. Santhosh should reconcile the handler and verifier, and Prabanjan should reconcile review and formatting. Keep the original findings and IDs when applying decisions so undo, highlighting and exports stay synchronized. The assignments below describe planned ownership.
+Prabanjan’s review and export engine from `ab1b5b8` is integrated. The API uses `lib/rules/index.ts` and the editor replays decisions through that same function. `lib/workspace/review.ts` maps its results to visible rows. `lib/outputs/index.ts` supplies the brief, checklist and question formats. See [Prabanjan’s module notes](docs/PRABANJAN.md) for the annotated benchmark and decision API.
 
-Branch from the latest main. Each person owns one working module and its tests. Import types from `@/lib/contracts`. The examples in `tests/fixtures/bakery.ts` are development inputs and expected outputs only.
+Santhosh’s verification branch is still pending. Preserve the original verified findings, offsets, IDs and blocked claims when replacing `lib/workspace/verify.ts`. The browser and server must agree on the full Review response. Do not use hand-labelled test data in production.
 
-| Owner and branch | Start now | First working result |
-|---|---|---|
-| Nithin · feature/ai-frontend | Implement `extractRequirements` in `lib/ai/extract.ts`. Build the UI in `app/page.tsx` and `components/` with `bakeryResult`. | Extract ordering and vague wording separately. Show the payment exclusion and highlight its source. Integrate all modules. |
-| Santhosh · feature/backend-verifier | Implement `verifyFindings` in `lib/verifier/index.ts` with `bakeryRequest.text` and `bakeryCandidates`. Own `app/api/analyze/route.ts`. | Produce `bakeryVerified`. Locate quotes, check polarity and numbers, block the invented page count. Wire POST /api/analyze and handle errors. |
-| Prabanjan · feature/backend-logic | Implement `buildReview` in `lib/rules/index.ts` with `bakeryVerified` and an empty decisions array. Own `lib/outputs/`. | Derive missing topics, conflicts, readiness, questions, confirmed checklist and brief. Recompute after decisions. No Gemini, UI or API dependency. |
-
-Use `git switch -c <your-branch>` once, then push your own branch. Coordinate changes to shared types before merging. Everyone tests their own module first. Run the 15 cases in `tests/fixtures/cases.json` together after integration.
+Run `npm run demo:review -- 6` for the offline conflict example. `npm test` runs the rules, integration, contract and AI tests. The browser suite also checks rejection of stale edits and copy fallback.
 
 ## Data flow
 

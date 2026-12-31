@@ -1,0 +1,321 @@
+import type {
+  AnalysisResult,
+  ClientQuestion,
+  Decision,
+  Finding,
+  MissingFinding,
+  Topic,
+  VerificationResult,
+} from "@/lib/contracts";
+import { buildBrief, buildChecklist, type Dimension } from "../outputs/index.ts";
+import {
+  concreteChoice,
+  dependencies,
+  findConflicts,
+  hasDate,
+  normalize,
+  subject,
+  type Fact,
+} from "./checks.ts";
+import {
+  clarify,
+  context,
+  fulfilmentTerms,
+  labels,
+  missingPrompt,
+  relativeTime,
+  topics,
+  type Prompt,
+} from "./questions.ts";
+
+export interface Review extends AnalysisResult {
+  dimensions: Dimension[];
+  readiness: {
+    resolved: number;
+    blockers: string[];
+    readyToQuote: boolean;
+  };
+  conflicts: { findingId: string; relatedIds: string[]; reason: string }[];
+  /** Additional prompts still affect readiness and move into the next batch after edits. */
+  remainingQuestions: ClientQuestion[];
+}
+
+/** Replace or undo one answer without mutating a saved draft. */
+export function updateDecision(
+  decisions: readonly Decision[],
+  id: string,
+  next: Decision | null,
+): Decision[] {
+  if (next && next.findingId !== id) throw new Error("Decision and finding IDs must match");
+  const rest = decisions.filter((d) => d.findingId !== id);
+  return next ? [...rest, next] : rest;
+}
+
+const incomplete =
+  /^(?:other(?: \(your own answer\))?|to be confirmed|tbc|tbd|unknown|not sure|maybe|propose another value|fixed cap|budget range|range|a fixed date|a target week|a list of pages|one finished item|a set of items|review separately)?$/i;
+const negative =
+  /^(?:exclude|defer|not required|out of scope|no|later|not applicable|doesn['’]t apply|not needed|no thanks)$|^(?:no |without |exclude |defer |do not (?:include|need) )|\b(?:not required|not needed|phase (?:two|2)|out of scope)$/i;
+
+function validDecision(d: Decision) {
+  return (
+    d?.action === "dismiss" ||
+    (d?.action === "confirm" && typeof d.answer === "string" && !incomplete.test(normalize(d.answer)))
+  );
+}
+
+function applyAnswer(fact: Fact, decision: Decision): Fact | undefined {
+  if (decision.action === "dismiss") return undefined;
+  const answer = decision.answer.trim().replace(/\s+/g, " ");
+  const include = /^(include now|yes)$/i.test(answer);
+  const label =
+    fact.status === "unclear" &&
+    fact.text !== labels[fact.topic] &&
+    fact.topic !== "timeline" &&
+    fact.topic !== "budget";
+  const isTask = fact.topic === "features" || fact.topic === "deliverables";
+  if ((isTask && negative.test(answer)) || /^(?:exclude|defer|out of scope|not required)$/i.test(answer)) {
+    return { ...fact, text: fact.text + " — " + answer, origin: "user", status: "excluded" };
+  }
+  const text = include ? fact.text : label ? fact.text + " — " + answer : answer;
+  return { ...fact, origin: "user", status: "confirmed", text };
+}
+
+function key(f: Fact) {
+  return f.topic + ":" + f.status + ":" + normalize(f.text);
+}
+
+function unique(facts: Fact[]) {
+  const seen = new Set<string>();
+  return facts.filter((f) => {
+    if (seen.has(key(f))) return false;
+    seen.add(key(f));
+    return true;
+  });
+}
+
+function sourceFact(f: VerificationResult["findings"][number]): Fact {
+  const wording = f.claim + " " + f.quote;
+  const relative = f.topic === "timeline" && relativeTime.test(wording) && !hasDate(wording);
+  return {
+    id: f.id,
+    topic: f.topic,
+    origin: "source",
+    text: f.claim,
+    status: relative && f.status === "confirmed" ? "unclear" : f.status,
+  };
+}
+
+/** Always replay against the original verification result, never a previous review. */
+export function buildReview(verified: VerificationResult, decisions: readonly Decision[] = []): Review {
+  const findings: Finding[] = verified.findings.map((f) => ({ ...f }));
+  const blockedClaims = verified.blockedClaims.map((f) => ({ ...f }));
+  const used = new Set([...findings, ...blockedClaims].map((f) => f.id));
+  const source = verified.findings.map(sourceFact);
+  const mentioned = new Set(source.map((f) => f.topic));
+  const excluded = source.filter((f) => f.status === "excluded");
+  const answers = new Map<string, Decision>();
+  // Repeated source mentions share a decision, even if edited via the second quotation.
+  const aliases = new Map<string, string>();
+  const canonical = new Map<string, string>();
+  for (const f of source) {
+    const id = canonical.get(key(f)) ?? f.id;
+    canonical.set(key(f), id);
+    aliases.set(f.id, id);
+  }
+  for (const d of decisions) {
+    if (!validDecision(d)) continue;
+    const findingId = aliases.get(d.findingId) ?? d.findingId;
+    answers.set(findingId, { ...d, findingId });
+  }
+  const applied: Decision[] = [];
+  const dismissed = new Set<Topic>();
+  const pending = new Map<string, Prompt>();
+  const warnings: string[] = [];
+  const conflicts: Review["conflicts"] = [];
+  const facts: Fact[] = [];
+  const held = new Set<string>();
+  const current = () => unique(facts.filter((f) => !held.has(f.id)));
+  const getContext = () =>
+    context(
+      current()
+        .filter((f) => f.status !== "excluded" && ["deliverables", "features"].includes(f.topic))
+        .map((f) => f.text)
+        .join("\n"),
+    );
+
+  function resolve(fact: Fact, prompt: Prompt, issueKey = "", exclusionConflict = false) {
+    const decision = answers.get(fact.id);
+    if (!decision || fact.status === "excluded") return false;
+    if (decision.action === "confirm") {
+      const answer = decision.answer.trim();
+      if (exclusionConflict && !/^(exclude|defer)$/i.test(answer)) return false;
+      if (/^(yes|include now)$/i.test(answer) && !prompt.options.includes("Include now")) return false;
+      if (fact.topic === "timeline" && relativeTime.test(answer) && !hasDate(answer)) return false;
+      if (excluded.some((e) => subject(e.text) === subject(answer)) && !exclusionConflict) return false;
+      if (!concreteChoice(issueKey, answer)) return false;
+    }
+    applied.push(decision);
+    const result = applyAnswer(fact, decision);
+    if (!result) dismissed.add(fact.topic);
+    else if (!exclusionConflict) facts.push(result);
+    return true;
+  }
+
+  function gap(
+    key: string,
+    topic: Topic,
+    claim: string,
+    reason: string,
+    prompt: Prompt,
+    exclusionConflict = false,
+  ) {
+    let id = key;
+    while (used.has(id)) id = "missing:" + id;
+    used.add(id);
+    const item: MissingFinding = {
+      id,
+      topic,
+      claim,
+      reason,
+      status: "missing",
+      quote: null,
+      lineId: null,
+      start: null,
+      end: null,
+    };
+    findings.push(item);
+    if (
+      !resolve(
+        { id, topic, text: claim, origin: "source", status: "unclear" },
+        prompt,
+        key,
+        exclusionConflict,
+      )
+    )
+      pending.set(id, prompt);
+    return id;
+  }
+
+  const originalContext = context(
+    source
+      .filter((f) => f.status !== "excluded")
+      .map((f) => f.text)
+      .join("\n"),
+  );
+  for (const f of unique(source)) {
+    if (!resolve(f, clarify(f.topic, f.text, originalContext))) facts.push(f);
+  }
+  if (!mentioned.size)
+    warnings.push("No verified project details yet. Please describe what you want to build or design.");
+  else {
+    for (const topic of topics) {
+      if (mentioned.has(topic)) continue;
+      const ctx = getContext();
+      const label = topic === "roles" && ctx.web ? "Hosting and deployment" : labels[topic];
+      gap(topic, topic, label, "Not specified in the request.", missingPrompt(topic, ctx));
+    }
+  }
+
+  const clashes = findConflicts(current());
+  for (const issue of clashes) {
+    issue.hold.forEach((id) => held.add(id));
+    const id = gap(issue.key, issue.topic, issue.label, issue.reason, issue.prompt, !!issue.excludedId);
+    if (!pending.has(id)) continue;
+    warnings.push(issue.reason);
+    const relatedIds = issue.excludedId ? [...issue.hold, issue.excludedId] : issue.hold;
+    conflicts.push({ findingId: id, relatedIds, reason: issue.reason });
+  }
+
+  const inactive = new Set<string>();
+  // A fulfilment answer is conditional on the order feature still being in scope.
+  if (
+    !current().some((f) => f.status === "confirmed" && /\b(orders?|ordering)\b/i.test(f.text)) &&
+    source.some((f) => f.status === "confirmed" && /\b(orders?|ordering)\b/i.test(f.text))
+  ) {
+    for (const f of source) {
+      if (f.status === "unclear" && fulfilmentTerms.test(f.text)) {
+        held.add(f.id);
+        inactive.add(f.id);
+      }
+    }
+  }
+  const ctx = getContext();
+  for (const issue of dependencies(current(), ctx)) {
+    if (issue.key === "hosting" && !mentioned.has("roles")) continue;
+    if (issue.key === "page-scope" && clashes.some((c) => c.key === "conflict-page")) continue;
+    if (
+      issue.key === "fulfilment" &&
+      source.some(
+        (f) =>
+          f.topic === "features" && fulfilmentTerms.test(f.text) && answers.get(f.id)?.action === "dismiss",
+      )
+    )
+      continue;
+    const id = gap(issue.key, issue.topic, issue.label, issue.reason, issue.prompt);
+    if (pending.has(id)) warnings.push(issue.reason);
+  }
+
+  const effective = current();
+  for (const fact of effective) {
+    if (fact.status === "unclear") pending.set(fact.id, clarify(fact.topic, fact.text, ctx));
+  }
+  const ranked: ClientQuestion[] = [...pending]
+    .sort((a, b) => a[1].rank - b[1].rank)
+    .map(([findingId, p]) => ({
+      findingId,
+      question: p.question,
+      priority: p.priority,
+      options: [...p.options],
+    }));
+
+  const dimensions = topics.map((topic): Dimension => {
+    const agreed = effective.filter((f) => f.topic === topic && f.status === "confirmed");
+    const excluded = effective.filter((f) => f.topic === topic && f.status === "excluded");
+    const open = findings.filter((f) => f.topic === topic && pending.has(f.id));
+    const resolved = !open.length && (agreed.length > 0 || excluded.length > 0 || dismissed.has(topic));
+    const status = resolved
+      ? "confirmed"
+      : agreed.length
+        ? "partial"
+        : mentioned.has(topic)
+          ? "ambiguous"
+          : "missing";
+    return {
+      topic,
+      status,
+      resolved,
+      dismissed: dismissed.has(topic),
+      agreed,
+      excluded,
+      pending: open.map((f) => f.claim),
+    };
+  });
+  const blockers = ranked.filter((q) => q.priority === "blocker").map((q) => q.findingId);
+  const checklist = buildChecklist(dimensions);
+  const hasDeliverable = dimensions.some((d) => d.topic === "deliverables" && d.agreed.length > 0);
+  if (mentioned.size && !hasDeliverable) warnings.push("Confirm a deliverable before preparing a quote.");
+  if (blockers.length)
+    warnings.push(
+      blockers.length +
+        (blockers.length === 1 ? " decision needs" : " decisions need") +
+        " clarification before quoting.",
+    );
+  return {
+    findings,
+    blockedClaims,
+    decisions: applied.filter((d) => !inactive.has(d.findingId)),
+    coverage: mentioned.size,
+    dimensions,
+    checklist,
+    warnings,
+    conflicts,
+    questions: ranked.slice(0, 7),
+    remainingQuestions: ranked.slice(7),
+    brief: buildBrief(dimensions),
+    readiness: {
+      resolved: dimensions.filter((d) => d.resolved).length,
+      blockers,
+      readyToQuote: !blockers.length && hasDeliverable,
+    },
+  };
+}

@@ -30,8 +30,11 @@ import {
   ChevronRight,
   TriangleAlert,
 } from "lucide-react";
-import type { AnalysisResult, Decision, Finding, Status, Topic, VerifiedFinding } from "@/lib/contracts";
-import { applyDecisions, buildReview, formatQuestions, LIMIT, topics } from "@/lib/workspace/review";
+import type { Decision, Finding, Status, Topic } from "@/lib/contracts";
+import { replay, reviewRows, LIMIT } from "@/lib/workspace/review";
+import { updateDecision, type Review } from "@/lib/rules";
+import { labels as topics } from "@/lib/rules/questions";
+import { formatBrief, formatQuestions } from "@/lib/outputs";
 import { Illustration } from "./illustration";
 
 const presets = [
@@ -63,7 +66,7 @@ const tabs = [
   ["Questions", MessagesSquare],
 ] as const;
 const key = "briefready.draft.v1";
-type Draft = { text: string; source: string; result: AnalysisResult | null };
+type Draft = { text: string; source: string; result: Review | null };
 const blank: Draft = { text: "", source: "", result: null };
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -140,7 +143,8 @@ export default function Workspace() {
   const [target, setTarget] = useState<Finding>();
   const [answer, setAnswer] = useState("");
   const [plain, setPlain] = useState(true);
-  const [email, setEmail] = useState(false);
+  const [channel, setChannel] = useState<Parameters<typeof formatQuestions>[1]>("whatsapp");
+  const [decisionError, setDecisionError] = useState("");
   const help = useRef<HTMLDialogElement>(null);
   const editor = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -149,7 +153,7 @@ export default function Workspace() {
   const controller = useRef<AbortController | null>(null);
   const inspected = result?.findings.find((f) => f.id === selected);
   const hasReview = !!result && !editing;
-  const active = result ? applyDecisions(result.findings, result.decisions) : [];
+  const active = result ? reviewRows(result) : [];
   const pending = active.filter((f) => f.status === "unclear" || f.status === "missing");
   const oversize = text.length > LIMIT;
   const modified = !!result?.decisions.length;
@@ -172,7 +176,7 @@ export default function Workspace() {
                   (f: Finding) => f && typeof f.claim === "string" && typeof f.id === "string",
                 )))
           ) {
-            setDraft(value);
+            setDraft({...value, result:value.result ? replay(value.result) : null});
             setEditing(!!value.result && value.text !== value.source);
           }
         }
@@ -263,7 +267,7 @@ export default function Workspace() {
         return;
       }
       if (!Array.isArray(data.findings)) throw new Error();
-      setDraft({ text, source: text, result: data });
+      setDraft({ text, source: text, result: replay(data) });
       setSelected("");
       setEditing(false);
       setTab(0);
@@ -288,6 +292,7 @@ export default function Workspace() {
   function openEditor(id: string) {
     const item = result?.findings.find((f) => f.id === id);
     if (!item) return;
+    setDecisionError("");
     setTarget(item);
     const decision = result?.decisions.find((d) => d.findingId === id);
     setAnswer(
@@ -298,27 +303,18 @@ export default function Workspace() {
   }
   function change(id: string, decision?: Decision) {
     if (!result) return;
-    const decisions = result.decisions.filter((d) => d.findingId !== id);
-    if (decision) decisions.push(decision);
-    const next = buildReview(
-      {
-        findings: result.findings.filter((f): f is VerifiedFinding => f.status !== "missing"),
-        blockedClaims: result.blockedClaims,
-      },
-      decisions,
-    );
+    const next = replay(result, updateDecision(result.decisions,id,decision ?? null));
+    if (decision && !next.decisions.some(d => d.findingId === id)) {
+      setDecisionError("Enter a specific answer. Use an exact date or amount where needed.");
+      return;
+    }
     setDraft({ ...draft, result: next });
+    setSelected("");
     editor.current?.close();
   }
-  const briefText = result
-    ? [
-        (plain ? "" : "# ") + "Project brief",
-        result.brief,
-        (plain ? "" : "## ") + "Deliverables checklist",
-        result.checklist.map((f) => (plain ? "☐ " : "- [ ] ") + f).join("\n") ||
-          "No confirmed deliverables yet.",
-      ].join("\n\n")
-    : "";
+  const briefText = result ? formatBrief(result, plain ? "plain" : "markdown") : "";
+  const targetQuestion = result && [...result.questions, ...result.remainingQuestions]
+    .find(q => q.findingId === target?.id);
 
   function group(status: Status, label: string, Icon: typeof CircleCheck) {
     const rows = active.filter((f) => f.status === status);
@@ -340,9 +336,14 @@ export default function Workspace() {
                   <span>“{f.quote}”</span>
                 </button>
               )}
-              {!f.manual && status === "unclear" && <small>{f.reason}</small>}
+              {!f.manual && (status === "unclear" || f.id.startsWith("conflict-")) && <small>{f.reason}</small>}
+              {result?.conflicts.find(c=>c.findingId===f.id)?.relatedIds.map(id=>{
+                const evidence = result.findings.find(row=>row.id===id);
+                return evidence?.quote && <button key={id} className="quote" onClick={()=>inspect(id)}>
+                  <b>L{evidence.lineId}</b><span>“{evidence.quote}”</span></button>;
+              })}
             </div>
-            <button
+            {(status !== "excluded" || f.manual) && <button
               className="link"
               aria-label={
                 (status === "confirmed" || status === "excluded" ? "Edit " : "Resolve ") + f.claim
@@ -356,7 +357,7 @@ export default function Workspace() {
                   Resolve <ChevronRight />
                 </>
               )}
-            </button>
+            </button>}
           </div>
         ))}
       </section>
@@ -449,11 +450,15 @@ export default function Workspace() {
                       <i
                         key={t}
                         className={
-                          active.some((f) => f.topic === t && f.status !== "missing") ? "filled" : ""
+                          result.findings.some((f) => f.topic === t && f.status !== "missing") ? "filled" : ""
                         }
                       />
                     ))}
                   </div>
+                  <p aria-live="polite">
+                    {result.readiness.readyToQuote ? <><CircleCheck/>Ready to quote</> : "Needs review"}
+                    {" · "}{result.readiness.resolved} of 7 settled
+                  </p>
                   {result.warnings.map((w) => (
                     <p key={w}>
                       <TriangleAlert />
@@ -660,8 +665,8 @@ export default function Workspace() {
                             {rows.map((f) => (
                               <button key={f.id} onClick={() => openEditor(f.id)}>
                                 <span>
-                                  {f.status === "missing" ? "To be confirmed" : f.claim}
-                                  {f.status === "unclear" && <small>To be confirmed</small>}
+                                  {f.claim}
+                                  {(f.status === "unclear" || f.status === "missing") && <small>To be confirmed</small>}
                                   {f.manual && <small>Confirmed by you</small>}
                                 </span>
                                 <Pencil />
@@ -671,6 +676,10 @@ export default function Workspace() {
                         )
                       );
                     })}
+                    {active.some(f=>f.status==="excluded") && <section className="briefrow">
+                      <h3>Outside current scope</h3>
+                      {active.filter(f=>f.status==="excluded").map(f=><p key={f.id} className="hint">{f.claim}</p>)}
+                    </section>}
                     <h3 className="checkheading">Deliverables checklist</h3>
                     {result.checklist.length ? (
                       result.checklist.map((c) => (
@@ -701,6 +710,7 @@ export default function Workspace() {
                     <p className="hint">
                       Example choices only. Nothing is agreed until you confirm an answer.
                     </p>
+                    {result.remainingQuestions.length > 0 && <p className="hint">{result.remainingQuestions.length} more in the queue. Answer or dismiss a question to see the next one.</p>}
                     {!result.questions.length ? (
                       <p className="task">
                         <CircleCheck />
@@ -727,14 +737,16 @@ export default function Workspace() {
                         <div className="actions">
                           <select
                             aria-label="Question format"
-                            value={email ? "email" : "chat"}
-                            onChange={(e) => setEmail(e.target.value === "email")}
+                            value={channel}
+                            onChange={(e) => setChannel(e.target.value as typeof channel)}
                           >
-                            <option value="chat">WhatsApp</option>
+                            <option value="whatsapp">WhatsApp</option>
+                            <option value="slack">Slack</option>
+                            <option value="plain">Plain text</option>
                             <option value="email">Email</option>
                           </select>
                           <CopyButton
-                            text={formatQuestions(result.questions, email)}
+                            text={formatQuestions(result.questions, channel)}
                             label="Copy questions"
                           />
                         </div>
@@ -791,7 +803,8 @@ export default function Workspace() {
             }}
           >
             <h2>{topics[target.topic]}</h2>
-            <p>{target.claim}</p>
+            <p>{targetQuestion?.question ?? target.claim}</p>
+            {targetQuestion && <p className="hint">Examples include {targetQuestion.options.join(" · ")}</p>}
             {target.quote && <blockquote>“{target.quote}”</blockquote>}
             <label htmlFor="answer">Confirmed detail</label>
             <textarea
@@ -801,7 +814,8 @@ export default function Workspace() {
               onChange={(e) => setAnswer(e.target.value)}
               placeholder="Enter the agreed requirement in full…"
             />
-            <p className="hint">This will be marked as confirmed by you.</p>
+            {decisionError ? <p className="error" role="alert">{decisionError}</p> :
+              <p className="hint">Your answer will be marked as user supplied.</p>}
             <button className="primary" disabled={!answer.trim()}>
               Confirm detail
             </button>

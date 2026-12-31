@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bakeryCandidates, bakeryRequest } from "./fixtures/bakery.ts";
-import { buildReview, formatQuestions } from "../lib/workspace/review.ts";
+import { buildReview } from "../lib/rules/index.ts";
+import { formatQuestions } from "../lib/outputs/index.ts";
+import { reviewRows, replay } from "../lib/workspace/review.ts";
 import { verifyFindings } from "../lib/workspace/verify.ts";
 
-test("preserves offsets, blocks invented numbers, keeps exclusions out of export", () => {
+test("preserves offsets, blocks invented numbers, separates exclusions in export", () => {
   const text = bakeryRequest.text.replace("\n", "\r\n");
   const verified = verifyFindings(text, bakeryCandidates);
   assert.equal(verified.blockedClaims.length, 1);
@@ -12,20 +14,21 @@ test("preserves offsets, blocks invented numbers, keeps exclusions out of export
   const result = buildReview(verified, []);
   assert.equal(result.coverage, 2);
   assert.deepEqual(result.checklist, ["Bakery website", "Online ordering"]);
-  assert.doesNotMatch(result.brief, /payment|5 pages/i);
+  assert.match(result.brief, /Outside current scope\n- Online payments/);
+  assert.doesNotMatch(result.brief.split("Outside current scope")[0], /payment|5 pages/i);
 });
 
 test("manual decisions update all derived outputs without changing source findings", () => {
   const verified = verifyFindings(bakeryRequest.text, bakeryCandidates);
   const updated = buildReview(verified, [
     { action: "confirm", findingId: "method", answer: "Pickup only" },
-    { action: "dismiss", findingId: "missing-budget" },
+    { action: "dismiss", findingId: "budget" },
   ]);
-  assert.match(updated.brief, /Pickup only \(user confirmed\)/);
+  assert.match(updated.brief, /Pickup only \(user supplied\)/);
   assert.ok(updated.checklist.some((s) => s.includes("Pickup only")));
-  assert.ok(!updated.questions.some((q) => ["method", "missing-budget"].includes(q.findingId)));
-  assert.match(formatQuestions(updated.questions, true), /^Subject:/);
-  assert.doesNotMatch(formatQuestions(updated.questions, false), /^Subject:/);
+  assert.ok(!updated.questions.some((q) => ["method", "budget"].includes(q.findingId)));
+  assert.match(formatQuestions(updated.questions, "email"), /^Subject:/);
+  assert.doesNotMatch(formatQuestions(updated.questions, "whatsapp"), /^Subject:/);
   assert.equal(verified.findings.find((f) => f.id === "method").status, "unclear");
 });
 
@@ -41,12 +44,29 @@ test("conflicting counts remain open and never become two checklist promises", (
   const result = buildReview(verified, []);
   assert.equal(result.checklist.length, 0);
   assert.match(result.warnings.join(" "), /Conflicting/);
-  assert.deepEqual(result.questions[0].options, ["3", "5", "Other / exact answer"]);
+  assert.deepEqual(result.questions[0].options, ["3 pages", "5 pages", "Propose another value", "Other"]);
 });
 
 test("protects against unsupported quotes and stripped negations", () => {
   const candidate = { ...bakeryCandidates[1], quote: "online payments", claim: "Online payments" };
   for (const input of ["Do not include online payments", "Do not include checkout"]) {
     assert.equal(verifyFindings(input, [candidate]).blockedClaims.length, 1);
+  }
+});
+
+test("held counts never appear as confirmed rows and answers survive reload", () => {
+  const candidates = ["3 pages","5 pages"].map((quote, i)=>({...bakeryCandidates[0],id:String(i),claim:quote,quote,lineId:i+1}));
+  const result=buildReview(verifyFindings("3 pages\n5 pages",candidates));
+  assert.equal(reviewRows(result).some(f=>f.status==="confirmed"),false);
+  const resolved=replay(result,[{findingId:"conflict-page",action:"confirm",answer:"5 pages"}]);
+  assert.deepEqual(replay(resolved),resolved);
+  assert.equal(reviewRows(resolved).filter(f=>f.status==="confirmed").length,1);
+  assert.equal(replay(resolved,[]).conflicts.length,1);
+});
+
+test("Gemini deployment wording includes builder work and excludes client work",()=>{
+  for(const [claim,expected] of [["Freelancer deploys to client hosting",1],["Client deploys to own hosting",0]]) {
+    const item={...bakeryCandidates[0],topic:"roles",quote:claim,claim};
+    assert.equal(buildReview(verifyFindings(claim,[item])).checklist.length,expected);
   }
 });

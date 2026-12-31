@@ -1,6 +1,7 @@
 import { extractRequirements, ExtractionError } from "@/lib/ai/extract";
 import { verifyFindings } from "@/lib/workspace/verify";
-import { buildReview, LIMIT } from "@/lib/workspace/review";
+import { buildReview } from "@/lib/rules";
+import { LIMIT } from "@/lib/workspace/review";
 
 function failure(code: string, message: string, status: number, retryable = false) {
   return Response.json({ error: { code, message, retryable } }, { status });
