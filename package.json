@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "tsc --noEmit && eslint . && node --test tests/contracts.test.mjs"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/contracts.test.mjs tests/rules/*.test.mjs",
+    "demo:review": "node tests/rules/demo.mjs",
+    "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
