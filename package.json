@@ -9,7 +9,8 @@
     "lint": "eslint",
     "check": "tsc --noEmit && eslint . && node --test tests/contracts.test.mjs && npm run test:ai",
     "test:ai": "node --conditions=react-server --import tsx --test tests/ai.test.mjs",
-    "smoke:ai": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/smoke-ai.ts"
+    "smoke:ai": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/smoke-ai.ts",
+    "eval:dataset": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/evaluate.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

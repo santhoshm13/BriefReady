@@ -1,0 +1,892 @@
+{
+  "severity": {
+    "critical": 4,
+    "high": 7,
+    "medium-high": 1
+  },
+  "evaluationTimestamp": "2026-12-31T08:46:57.952Z",
+  "timestamp": "2026-12-31T08:46:57.952Z",
+  "runStatus": "completed",
+  "config": {
+    "enginesEvaluated": [
+      "ai"
+    ],
+    "configuredModel": "gemini-3.1-flash-lite",
+    "promptVersion": "scope-3",
+    "geminiKeyConfigured": false,
+    "timeoutMs": 60000,
+    "maxRetries": 0,
+    "delayMsBetweenAiCases": 1500,
+    "judgmentsApplied": null
+  },
+  "dataset": {
+    "name": "BriefReady Vague Client Messages Test Dataset",
+    "version": "1.0",
+    "description": "Realistic vague freelance client inquiries across multiple disciplines, annotated with quoting risks, missing requirements, and suggested clarifying questions for automated testing.",
+    "path": "D:/briefready_test_cases.json",
+    "sha256": "c92143e8d086c35ed606ec5e5778bc521e33bf273cc77b2136c99ea26d869119",
+    "totalCasesInDataset": 12,
+    "selectedCases": 12,
+    "schemaFieldsPresent": [
+      "id",
+      "category",
+      "channel",
+      "client_message",
+      "vagueness_level",
+      "risk_score",
+      "quoting_risks",
+      "missing_information",
+      "recommended_clarifying_questions"
+    ],
+    "unscoredFieldsInDataset": [
+      "confirmed_requirements",
+      "unclear_requirements",
+      "out_of_scope_excluded_requirements",
+      "per_requirement_priorities",
+      "explicit_quote_readiness",
+      "negation_and_exclusion_cases"
+    ]
+  },
+  "passFailCriteria": {
+    "executionError": "Runtime error, timeout, non-2xx HTTP status (e.g., 503 MISSING_KEY, 429 RATE_LIMIT), or invalid JSON.",
+    "seriousDisqualifiers": [
+      "Invalid AnalysisResult schema",
+      "Any mismatched/fabricated quote offset or wrong lineId",
+      "Zero quoted requirements extracted on a valid inquiry",
+      "High/critical-risk vague inquiry (risk_score >= 8) marked 'ready' or fixedReady=true",
+      "Any hallucinated/unsupported requirement or scope/exclusion error (semantic review)"
+    ],
+    "pass": "No serious disqualifiers AND strict missing recall >= 75% AND strict missing F1 >= 70% AND question recall >= two thirds AND top-1 blocker question relevant.",
+    "partialPass": "No serious disqualifiers AND >= 1 missing/unclear gap OR >= 1 clarifying question matched, but misses one or more pass thresholds.",
+    "fail": "Any serious disqualifier OR zero gap matches AND zero question matches."
+  },
+  "summaries": {
+    "ai": {
+      "engine": "ai",
+      "annotatedPriorities": {
+        "total": 0,
+        "correct": 0,
+        "scored": false
+      },
+      "totalCases": 12,
+      "executedCases": 0,
+      "passed": 0,
+      "partialPassed": 0,
+      "failed": 0,
+      "executionErrors": 12,
+      "errorBreakdown": [
+        [
+          "MISSING_KEY (HTTP 503)",
+          12
+        ]
+      ],
+      "categories": {
+        "confirmed": {
+          "scored": false
+        },
+        "unclear": {
+          "scored": false
+        },
+        "excluded": {
+          "scored": false
+        },
+        "missingStrictAutomated": {
+          "scored": false,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "openGapsIncludingUnclearAutomated": {
+          "scored": false,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "questionsTop7Automated": {
+          "scored": false,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "top1Matched": 0,
+          "top1Denom": 0
+        }
+      },
+      "semantic": null,
+      "evidence": {
+        "totalQuotedFindings": 0,
+        "exactQuoteMatches": 0,
+        "quoteAccuracy": null,
+        "exactLineMatches": 0,
+        "lineAccuracy": null
+      },
+      "duplicates": {
+        "blockedDuplicates": 0,
+        "exactDuplicateCount": 0,
+        "totalRows": 0,
+        "exactDuplicateRate": null
+      },
+      "structuredOutputValidity": {
+        "valid": 0,
+        "total": 0,
+        "rate": null,
+        "apiFindingsOmitMissingCount": 0
+      },
+      "quoteReadiness": {
+        "groundTruthAvailable": false,
+        "correct": 0,
+        "total": 0,
+        "accuracy": null,
+        "riskConsistencyHighRiskNotReady": {
+          "consistent": 0,
+          "total": 0,
+          "dangerousReadyCount": 0
+        }
+      },
+      "latencyMs": {
+        "avg": 6.82,
+        "median": 2.65,
+        "p95": 53.83,
+        "min": 1.3,
+        "max": 53.83
+      },
+      "tokensAndCost": {
+        "available": false,
+        "reportedTokens": [],
+        "knownCostsUsd": []
+      }
+    }
+  },
+  "resultsByEngine": {
+    "ai": [
+      {
+        "id": "TC-001",
+        "engine": "ai",
+        "category": "Web Development",
+        "channel": "Email",
+        "vaguenessLevel": "critical",
+        "riskScore": 10,
+        "clientInput": "Hi! We need a simple website, kind of like Airbnb but for booking local music studios. Nothing too crazy, just clean and fast. How much would you charge and can we launch next month?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 53.83,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Exact MVP features vs. future phase features",
+            "Payment gateway, commission split, and refund logic",
+            "Whether designs/wireframes already exist",
+            "Hosting, domain, and ongoing maintenance expectations"
+          ],
+          "excluded": null,
+          "questions": [
+            "Are you looking for a full two-sided booking marketplace with online payments, or a directory with inquiry forms for Phase 1?",
+            "Do you already have UI/UX designs ready, or should design be included in the quote?",
+            "What is your target budget range for the initial launch?"
+          ],
+          "quotingRisks": [
+            "Compares a 'simple website' to a complex two-sided marketplace (Airbnb).",
+            "Hidden backend complexity: user auth, host dashboards, calendars, payments, payouts, disputes, and search/filtering.",
+            "Unrealistic timeline ('next month') without defined MVP boundaries."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-002",
+        "engine": "ai",
+        "category": "UI/UX Design",
+        "channel": "Slack",
+        "vaguenessLevel": "high",
+        "riskScore": 8,
+        "clientInput": "Hey, our SaaS dashboard feels outdated. Can you give it a modern, Apple-like refresh? We just need it to look way cleaner and be easier to use. Let me know your flat rate!",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 2.93,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Total number of screens, states (empty, error, loading), and breakpoints",
+            "Existing brand guidelines or component library constraints",
+            "Deliverable format (Figma prototypes, design tokens, developer handoff specs)",
+            "Number of included revision rounds"
+          ],
+          "excluded": null,
+          "questions": [
+            "How many unique screens and core user workflows are in the current dashboard?",
+            "Are we keeping the existing information architecture and only updating the visual UI, or rethinking UX flows too?",
+            "Do your developers use a specific UI framework (e.g., Tailwind, MUI, Chakra) that the design system should match?"
+          ],
+          "quotingRisks": [
+            "No screen count or user flow inventory provided.",
+            "Subjective aesthetic goals ('Apple-like', 'cleaner') easily trigger endless revision loops.",
+            "Unclear if UX research, user testing, or a reusable design system is expected."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-003",
+        "engine": "ai",
+        "category": "Mobile App Development",
+        "channel": "Upwork",
+        "vaguenessLevel": "critical",
+        "riskScore": 9,
+        "clientInput": "Looking for a developer to build a basic fitness tracker app for iOS and Android. Just login, workouts, progress tracking, and a small community feed. Should be pretty straightforward—please send a fixed quote.",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 4.28,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Native vs. cross-platform preference (Flutter, React Native)",
+            "Backend/API availability (does an API exist or need to be built from scratch?)",
+            "Offline mode or wearable/health-kit integration requirements",
+            "Who handles Apple Developer / Google Play account setup and submission"
+          ],
+          "excluded": null,
+          "questions": [
+            "Do you already have a backend server/database, or does the quote need to cover backend development as well?",
+            "What specific actions should users be able to take in the community feed (posts, images, comments, likes, blocking)?",
+            "Does the app need to sync with Apple Health, Google Fit, or smartwatches?"
+          ],
+          "quotingRisks": [
+            "Fixed-price request on an undefined feature set ('community feed' alone implies moderation, reporting, notifications, and media storage).",
+            "Cross-platform vs. native architecture is unspecified.",
+            "App Store / Play Store compliance, wearable integrations, and backend API needs are unmentioned."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-004",
+        "engine": "ai",
+        "category": "Branding & Graphic Design",
+        "channel": "WhatsApp",
+        "vaguenessLevel": "high",
+        "riskScore": 8,
+        "clientInput": "Hey! Launching my skincare brand soon and need a logo plus some brand stuff (packaging, social templates, maybe a brochure). Can you give me a quick package price? Need it by Friday.",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 2.47,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Exact number of packaging SKUs and box/bottle dielines",
+            "Number and format of social media templates",
+            "Brochure page count and whether copy/photography is already finalized",
+            "Licensing/usage rights and source file expectations"
+          ],
+          "excluded": null,
+          "questions": [
+            "Which specific deliverable is highest priority for Friday (e.g., primary logo vs. full packaging)?",
+            "How many individual product SKUs need packaging, and do you have print dielines from your manufacturer?",
+            "Will you be providing the finalized copy and product photos for the brochure?"
+          ],
+          "quotingRisks": [
+            "'Some brand stuff' is an open-ended deliverable list with wildly different effort levels.",
+            "Packaging design requires exact dielines, SKU counts, and print-ready specs.",
+            "Urgent deadline ('by Friday') leaves no buffer for discovery or feedback."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-005",
+        "engine": "ai",
+        "category": "Copywriting & Content",
+        "channel": "LinkedIn DM",
+        "vaguenessLevel": "high",
+        "riskScore": 7,
+        "clientInput": "We need someone to rewrite our website copy and write a few SEO blog posts every month so we rank higher on Google and get more leads. What's your pricing?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 2.81,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Number of website pages and approximate word count per page",
+            "Exact number of blog posts per month and target length",
+            "Whether SEO keyword research and briefs are provided or part of the scope",
+            "Availability of subject-matter experts (SMEs) for interviews"
+          ],
+          "excluded": null,
+          "questions": [
+            "How many website pages need rewriting, and can you share the current URL?",
+            "How many blog posts per month are you aiming for, and what target word count?",
+            "Do you already have an SEO keyword strategy, or should keyword research be included in the quote?"
+          ],
+          "quotingRisks": [
+            "No page count, word count, or monthly article cadence specified.",
+            "Ties copywriting deliverables to business outcomes ('rank higher', 'get more leads') outside the writer's sole control.",
+            "Unclear if keyword research, competitor analysis, or CMS publishing is included."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-006",
+        "engine": "ai",
+        "category": "Video Editing & Motion Graphics",
+        "channel": "Email",
+        "vaguenessLevel": "high",
+        "riskScore": 8,
+        "clientInput": "We filmed our 2-day conference and have a bunch of raw footage. Can you edit it into a punchy 2-minute highlight reel with cool animations, captions, and music? Quote?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 3.34,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Total duration, resolution (1080p/4K), and number of camera angles in raw footage",
+            "Whether timestamps or a rough script/storyline already exist",
+            "Reference videos showing the expected animation style",
+            "Aspect ratios needed (16:9 YouTube, 9:16 Reels/Shorts, 1:1)"
+          ],
+          "excluded": null,
+          "questions": [
+            "Roughly how many hours of raw footage do you have, and is it already organized or logged?",
+            "Can you share 1–2 reference videos that match the animation style you have in mind?",
+            "Do you need only a horizontal 16:9 version, or vertical cutdowns for social media as well?"
+          ],
+          "quotingRisks": [
+            "Total hours of raw footage (e.g., 2 hours vs. 40 hours across multiple cameras) drastically changes logging and assembly time.",
+            "'Cool animations' could mean simple lower thirds or custom 3D motion graphics.",
+            "Audio quality issues, color grading, and music licensing costs are completely unknown."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-007",
+        "engine": "ai",
+        "category": "Social Media Management",
+        "channel": "Instagram DM",
+        "vaguenessLevel": "high",
+        "riskScore": 8,
+        "clientInput": "Looking for someone to take over our Instagram and LinkedIn to grow our following and get engagement up. We want consistent posting and good vibes. What do you charge monthly?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 1.85,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Posts per week per platform (feed posts, carousels, Reels, Stories)",
+            "Content sourcing (client-provided assets vs. shoots/stock/design)",
+            "Community management hours and response-time expectations",
+            "Whether paid ad spend management is in scope"
+          ],
+          "excluded": null,
+          "questions": [
+            "How many posts per week do you want on Instagram and LinkedIn, and how many should be short-form videos/Reels?",
+            "Will your team provide raw photos and video clips, or do you need content creation included?",
+            "Does this role include daily comment/DM management and paid ad campaigns, or organic content only?"
+          ],
+          "quotingRisks": [
+            "Undefined posting frequency and content formats (static graphics vs. Reels/video production).",
+            "Unclear who supplies raw photos/videos vs. whether the freelancer must create everything from scratch.",
+            "Community management (replying to DMs/comments) and paid ad management are unmentioned but often assumed."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-008",
+        "engine": "ai",
+        "category": "E-commerce Setup",
+        "channel": "Email",
+        "vaguenessLevel": "high",
+        "riskScore": 8,
+        "clientInput": "We want to move our boutique online with Shopify. Just need a nice store set up with our products, payments, and shipping ready to go. How much for the whole setup?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 2.94,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Number of products, variants, and whether product data/photos are ready in a CSV",
+            "Theme approach (free/paid Shopify theme vs. custom design)",
+            "Payment gateways, shipping zones/carriers, and tax rules",
+            "Third-party app integrations (email marketing, inventory sync, POS, reviews)"
+          ],
+          "excluded": null,
+          "questions": [
+            "How many products and variants do you need uploaded, and do you have their descriptions and photos ready?",
+            "Are you open to customizing a standard Shopify theme, or do you want a custom-designed storefront?",
+            "Do you need Shopify synced with an existing in-store POS or inventory system?"
+          ],
+          "quotingRisks": [
+            "Product catalog size (15 products vs. 1,500 SKUs with variants) massively changes data-entry effort.",
+            "Shipping rules (local delivery, weight-based, international duties) and tax compliance can be complex.",
+            "Custom theme coding vs. off-the-shelf theme configuration is not specified."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-009",
+        "engine": "ai",
+        "category": "Data Analytics & Automation",
+        "channel": "Upwork",
+        "vaguenessLevel": "high",
+        "riskScore": 9,
+        "clientInput": "Our team wastes hours updating 6 different Google Sheets every week. Can you automate everything and give us one clean live dashboard? Need a quick estimate.",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 2.65,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Exact data sources feeding the 6 sheets (manual input, CRM exports, accounting tools)",
+            "Data volume and current data quality/consistency",
+            "Preferred BI/dashboard tool (Looker Studio, Power BI, Tableau, custom web app)",
+            "Access permissions and security requirements"
+          ],
+          "excluded": null,
+          "questions": [
+            "Where does the data in those 6 sheets originally come from (manual entry, CSV exports, or external tools like HubSpot/Stripe)?",
+            "What specific KPIs or charts do you need on the final dashboard?",
+            "Do you have a preferred dashboard platform (e.g., Looker Studio, Power BI), or are you open to recommendations?"
+          ],
+          "quotingRisks": [
+            "Data sources, formats, and data cleanliness ('messy spreadsheets') are completely unknown.",
+            "Unclear if external APIs/CRMs need paid connectors (Zapier, Make) or custom scripts.",
+            "Dashboard KPIs, user permissions, and refresh frequency are undefined."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-010",
+        "engine": "ai",
+        "category": "AI & Chatbot Integration",
+        "channel": "Email",
+        "vaguenessLevel": "critical",
+        "riskScore": 9,
+        "clientInput": "We want to add an AI chatbot to our website like ChatGPT that knows all our products and can answer customer questions and book demos. Shouldn't be too hard with AI now, right? What's the cost?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 1.93,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Format and volume of product knowledge base (PDFs, Notion, live database, website URLs)",
+            "Calendar/CRM system used for booking demos (Calendly, HubSpot, Salesforce)",
+            "Human handoff / escalation requirements when the bot doesn't know an answer",
+            "Expected monthly conversation volume and ongoing API budget"
+          ],
+          "excluded": null,
+          "questions": [
+            "Where does your product documentation currently live, and how frequently does it change?",
+            "Which tool do you use for booking demos (e.g., Calendly, HubSpot), and should the bot book directly or share a link?",
+            "How should the chatbot handle complex questions—escalate to live support or collect a support ticket?"
+          ],
+          "quotingRisks": [
+            "Underestimates hallucination guardrails, retrieval accuracy (RAG), and evaluation testing.",
+            "Live demo booking requires calendar/CRM API integration and error handling.",
+            "Ongoing LLM API token costs, hosting, and knowledge-base update workflows are unaddressed."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-011",
+        "engine": "ai",
+        "category": "Software Maintenance & Bug Fixing",
+        "channel": "Slack",
+        "vaguenessLevel": "critical",
+        "riskScore": 10,
+        "clientInput": "Our previous developer left and a few things on our web app are broken—checkout fails sometimes and the admin panel is super slow. Can you quote a fixed price to fix these?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 1.3,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Tech stack, hosting environment, and repository access",
+            "Steps to reproduce the checkout failure and error logs",
+            "Definition of 'acceptable speed' for the admin panel",
+            "Whether a staging environment exists for safe testing"
+          ],
+          "excluded": null,
+          "questions": [
+            "Can we start with a paid 2–4 hour technical audit to inspect the codebase and logs before I give a fixed quote for the fixes?",
+            "What tech stack is the app built on, and do you have full Git repository and hosting access?",
+            "Do you have error logs or specific steps that trigger the checkout failure?"
+          ],
+          "quotingRisks": [
+            "Quoting a fixed price without inspecting the codebase is pure guesswork (could be a 1-hour config fix or a deep architectural rewrite).",
+            "Intermittent bugs ('fails sometimes') require reproduction, logging, and root-cause diagnosis first.",
+            "Legacy code with no documentation or test suite carries high regression risk."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      },
+      {
+        "id": "TC-012",
+        "engine": "ai",
+        "category": "Presentation & Pitch Deck Design",
+        "channel": "LinkedIn DM",
+        "vaguenessLevel": "medium-high",
+        "riskScore": 7,
+        "clientInput": "We're pitching VCs next Thursday and need our deck redesigned so it looks investor-ready and tells a stronger story. Can you send over your rate?",
+        "status": "execution_error",
+        "error": {
+          "code": "MISSING_KEY",
+          "message": "Gemini is not configured on the server.",
+          "httpStatus": 503,
+          "retryable": false,
+          "attempts": 1
+        },
+        "latencyMs": 1.57,
+        "attempts": 1,
+        "tokenUsage": {
+          "available": false,
+          "note": "Provider call did not complete or lib/ai/extract.ts does not expose usageMetadata."
+        },
+        "estimatedCostUsd": null,
+        "outputHash": null,
+        "schemaCheck": null,
+        "evidenceCheck": null,
+        "duplicateCheck": null,
+        "riskReadinessCheck": null,
+        "expected": {
+          "confirmed": null,
+          "unclear": null,
+          "missing": [
+            "Current slide count and target slide count",
+            "Whether copy and financial charts are finalized or need rewriting/data visualization",
+            "Required deliverable format (PowerPoint, Google Slides, Keynote, Figma, PDF)",
+            "Brand guidelines and key stakeholder sign-off timeline"
+          ],
+          "excluded": null,
+          "questions": [
+            "How many slides is your current draft, and is the text/data finalized or do you also need help refining the narrative?",
+            "Which format do you need the final editable deck in (PowerPoint, Google Slides, or Keynote)?",
+            "Who will be giving feedback, and can we lock in a quick review turnaround to hit Thursday?"
+          ],
+          "quotingRisks": [
+            "Slide count is unknown (10 slides vs. 40 slides).",
+            "'Tells a stronger story' mixes visual slide design with narrative strategy/copywriting.",
+            "Tight turnaround ('next Thursday') may require rush fees and strict feedback windows."
+          ],
+          "priorities": null,
+          "quoteReadiness": null
+        },
+        "actual": null,
+        "automatedMetrics": null,
+        "semanticReview": null,
+        "semanticMetrics": null,
+        "seriousFailureReasons": [],
+        "failureExplanation": [
+          "MISSING_KEY: Gemini is not configured on the server."
+        ]
+      }
+    ]
+  }
+}

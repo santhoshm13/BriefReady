@@ -18,48 +18,125 @@ export class ExtractionError extends Error {
 
 function providerError(error: unknown) {
   const status = Number((error as { status?: number } | null)?.status);
-  if (status === 429) return new ExtractionError("RATE_LIMIT", "Gemini is busy. Try again shortly.", true);
-  if (status === 408 || status === 504 ||
-      (error instanceof Error && ["AbortError", "TimeoutError"].includes(error.name))) {
-    return new ExtractionError("TIMEOUT", "Analysis timed out. Please retry.", true);
+  if (status === 429)
+    return new ExtractionError(
+      "RATE_LIMIT",
+      "Gemini is busy. Try again shortly.",
+      true,
+    );
+  if (
+    status === 408 ||
+    status === 504 ||
+    (error instanceof Error &&
+      ["AbortError", "TimeoutError"].includes(error.name))
+  ) {
+    return new ExtractionError(
+      "TIMEOUT",
+      "Analysis timed out. Please retry.",
+      true,
+    );
   }
   if (status >= 400 && status < 500) {
-    return new ExtractionError("PROVIDER_REJECTED", "Gemini rejected the request. Check the server configuration.");
+    return new ExtractionError(
+      "PROVIDER_REJECTED",
+      "Gemini rejected the request. Check the server configuration.",
+    );
   }
-  return new ExtractionError("UNAVAILABLE", "Gemini is temporarily unavailable.", true);
+  return new ExtractionError(
+    "UNAVAILABLE",
+    "Gemini is temporarily unavailable.",
+    true,
+  );
 }
 
-export const extractRequirements: ExtractRequirements = async (text) => {
-  if (!text.trim()) throw new ExtractionError("EMPTY_INPUT", "Paste a project request first.");
+export const extractRequirements: ExtractRequirements = async (
+  text,
+  signal,
+  onUsage,
+) => {
+  if (!text.trim())
+    throw new ExtractionError("EMPTY_INPUT", "Paste a project request first.");
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) throw new ExtractionError("MISSING_KEY", "Gemini is not configured on the server.");
+  if (!apiKey)
+    throw new ExtractionError(
+      "MISSING_KEY",
+      "Gemini is not configured on the server.",
+    );
 
   // The API route owns retry policy. Never log raw SDK errors or client messages.
   const client = new GoogleGenAI({
     apiKey,
     httpOptions: { timeout: 25000, retryOptions: { attempts: 1 } },
   });
-  const result = await client.models.generateContent({
-    model: process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
-    contents: encodeRequest(text),
-    config: {
-      systemInstruction,
-      responseMimeType: "application/json",
-      responseJsonSchema,
-    },
-  }).catch((error: unknown) => { throw providerError(error); });
+  const result = await client.models
+    .generateContent({
+      model: process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
+      contents: encodeRequest(text),
+      config: {
+        abortSignal: signal,
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseJsonSchema,
+      },
+    })
+    .catch((error: unknown) => {
+      throw providerError(error);
+    });
 
+  const usage = result.usageMetadata;
+  if (usage) {
+    const input = usage.promptTokenCount,
+      total = usage.totalTokenCount;
+    const output =
+      total !== undefined && input !== undefined
+        ? total - input
+        : usage.candidatesTokenCount;
+    const inRate = Number(process.env.GEMINI_INPUT_USD_PER_MILLION || NaN);
+    const outRate = Number(process.env.GEMINI_OUTPUT_USD_PER_MILLION || NaN);
+    const costUsd =
+      input !== undefined &&
+      output !== undefined &&
+      Number.isFinite(inRate) &&
+      Number.isFinite(outRate) &&
+      inRate >= 0 &&
+      outRate >= 0
+        ? (input * inRate + output * outRate) / 1e6
+        : undefined;
+    onUsage?.({
+      model:
+        result.modelVersion ||
+        process.env.GEMINI_MODEL ||
+        "gemini-3.1-flash-lite",
+      input,
+      output,
+      total,
+      costUsd,
+    });
+  }
   const finish = result.candidates?.[0]?.finishReason;
-  if (result.promptFeedback?.blockReason || (finish && finish !== "STOP" && finish !== "MAX_TOKENS")) {
-    throw new ExtractionError("BLOCKED", "Analysis was blocked. Please revise the request.");
+  if (
+    result.promptFeedback?.blockReason ||
+    (finish && finish !== "STOP" && finish !== "MAX_TOKENS")
+  ) {
+    throw new ExtractionError(
+      "BLOCKED",
+      "Analysis was blocked. Please revise the request.",
+    );
   }
   if (finish === "MAX_TOKENS") {
-    throw new ExtractionError("TRUNCATED", "Response incomplete. Try a shorter request.");
+    throw new ExtractionError(
+      "TRUNCATED",
+      "Response incomplete. Try a shorter request.",
+    );
   }
   try {
     // Preserve unsupported candidates so verifyFindings can report blocked evidence.
     return parseCandidates(result.text ?? "");
   } catch {
-    throw new ExtractionError("INVALID_RESPONSE", "Gemini returned an unusable response.", true);
+    throw new ExtractionError(
+      "INVALID_RESPONSE",
+      "Gemini returned an unusable response.",
+      true,
+    );
   }
 };

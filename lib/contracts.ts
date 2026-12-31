@@ -13,7 +13,39 @@ export interface AnalyzeRequest {
   text: string;
 }
 
+export type Priority = "critical" | "high" | "medium" | "low";
+export interface Context {
+  domains: string[];
+  gaps: {
+    title: string;
+    question: string;
+    impact: string;
+    priority: Priority;
+    kind: "missing" | "unclear";
+  }[];
+}
 export interface Candidate {
+  offset?: number;
+  intent?:
+    | "service"
+    | "context"
+    | "reference"
+    | "commercial"
+    | "responsibility"
+    | "constraint"
+    | "defect"
+    | "preference"
+    | "requirement";
+  phase?: "future" | "superseded" | "conditional";
+  evidence?: { lineId: number; start: number; end: number; quote: string }[];
+  support?: "literal" | "model-reviewed" | "uncertain";
+  assessment?: {
+    action: string;
+    actor: string;
+    object: string;
+    supported: boolean;
+  };
+  context?: Context;
   lineId: number; // One-based, including blank lines
   quote: string;
   status: Exclude<Status, "missing">;
@@ -41,6 +73,8 @@ export interface MissingFinding {
 export type Finding = VerifiedFinding | MissingFinding;
 
 export interface VerificationResult {
+  source?: string;
+  partial?: boolean;
   findings: VerifiedFinding[];
   blockedClaims: (Candidate & { blockedReason: string })[];
 }
@@ -57,6 +91,7 @@ export interface ClientQuestion {
 }
 
 export interface AnalysisResult {
+  partial?: boolean;
   findings: Finding[];
   blockedClaims: VerificationResult["blockedClaims"];
   decisions: Decision[];
@@ -71,6 +106,23 @@ export interface ApiError {
   error: { code: string; message: string; retryable: boolean };
 }
 
-export type ExtractRequirements = (text: string) => Promise<Candidate[]>;
-export type VerifyFindings = (text: string, candidates: Candidate[]) => VerificationResult;
-export type BuildReview = (verified: VerificationResult, decisions: Decision[]) => AnalysisResult;
+export type Usage = {
+  model: string;
+  input?: number;
+  output?: number;
+  total?: number;
+  costUsd?: number;
+};
+export type ExtractRequirements = (
+  text: string,
+  signal?: AbortSignal,
+  onUsage?: (u: Usage) => void,
+) => Promise<Candidate[]>;
+export type VerifyFindings = (
+  text: string,
+  candidates: Candidate[],
+) => VerificationResult;
+export type BuildReview = (
+  verified: VerificationResult,
+  decisions: Decision[],
+) => AnalysisResult;

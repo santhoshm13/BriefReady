@@ -1,0 +1,781 @@
+{
+  "version": "1.0",
+  "reviewer": "Antigravity manual semantic adjudication (one-to-one, hash-verified)",
+  "createdAt": "2026-12-31T08:06:00.000Z",
+  "cases": {
+    "local:TC-001": {
+      "outputHash": "0a29965329f8b2a8",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Exact MVP features vs. future phase features",
+          "Payment gateway, commission split, and refund logic",
+          "Whether designs/wireframes already exist",
+          "Hosting, domain, and ongoing maintenance expectations"
+        ],
+        "unmatchedActual": [
+          { "text": "Booking workflow", "classification": "plausible_unlisted", "rationale": "Relevant unlisted gap for a studio booking site, though absent from the dataset's 4 bullets." },
+          { "text": "Availability management", "classification": "plausible_unlisted", "rationale": "Relevant unlisted gap for scheduling music studios without double booking." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Genuinely missing from the client message (client asks 'How much would you charge')." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Generic copy/assets ownership is absent; too vague to credit for UI/UX designs/wireframes." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Generic final handoff question is absent; too vague to credit for hosting, domain, and maintenance." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Definition of done is genuinely missing from the inquiry." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Exact MVP features vs. future phase features",
+          "Payment gateway, commission split, and refund logic",
+          "Whether designs/wireframes already exist",
+          "Hosting, domain, and ongoing maintenance expectations"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks about instant vs approved bookings, which is useful but does not address the core expected blocker (two-sided marketplace vs inquiry directory / MVP scope).",
+        "matchedPairs": [
+          {
+            "expected": "What is your target budget range for the initial launch?",
+            "actual": "What budget should we plan around? Example choices (not agreed) — A) Fixed cap, B) Range, C) Estimate needed, or another answer.",
+            "rationale": "Semantically equivalent budget range question (ranked #6 of 7)."
+          }
+        ],
+        "unmatchedExpected": [
+          "Are you looking for a full two-sided booking marketplace with online payments, or a directory with inquiry forms for Phase 1?",
+          "Do you already have UI/UX designs ready, or should design be included in the quote?"
+        ],
+        "unmatchedActual": [
+          "Should bookings be instant, approved by a provider, or just requests?",
+          "How will available times be maintained and double bookings prevented?",
+          "How will we know the work is complete?",
+          "Which specific capabilities of Airbnb are needed?",
+          "Should “next month” be included at launch, and with what limits?",
+          "Who will supply the copy and assets?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Web Development",
+        "actualDomains": ["Rental / booking", "Website"],
+        "verdict": "partial",
+        "rationale": "Correctly detected Website and Rental / booking, but missed Two-sided marketplace (because 'Airbnb' + 'music studios' lacked keywords like 'marketplace' or 'renting out')."
+      },
+      "hallucinatedOrUnsupported": [],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [],
+      "notes": "Compare with tests/eval/cases.mjs case 0: when the prompt says 'renting out' + 'payments', local mode triggers marketplace/settlement questions; on this unseen Airbnb phrasing it misses both marketplace scope and payments. Also 'next month' uses the awkward template 'Should “next month” be included at launch, and with what limits?'."
+    },
+    "local:TC-002": {
+      "outputHash": "4064f6e6dcb80ace",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Total number of screens, states (empty, error, loading), and breakpoints",
+          "Existing brand guidelines or component library constraints",
+          "Deliverable format (Figma prototypes, design tokens, developer handoff specs)",
+          "Number of included revision rounds"
+        ],
+        "unmatchedActual": [
+          { "text": "Administration", "classification": "wrong_domain", "rationale": "Assumes greenfield SaaS backend staff actions instead of a UI/UX dashboard refresh." },
+          { "text": "Tenant isolation", "classification": "wrong_domain", "rationale": "Assumes multi-tenant backend data architecture rather than visual UI redesign." },
+          { "text": "Data sources", "classification": "wrong_domain", "rationale": "Assumes backend analytics ingestion rather than refreshing an existing dashboard UI." },
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Launch/delivery timeline is genuinely absent from the message." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Client asks for a flat rate without specifying a budget." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Generic copy/assets ownership is absent; does not ask about brand guidelines or component libraries." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Handoff owner is genuinely absent, though generic." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Acceptance criteria absent; does not ask about revision rounds or Figma handoff specs." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Total number of screens, states (empty, error, loading), and breakpoints",
+          "Existing brand guidelines or component library constraints",
+          "Deliverable format (Figma prototypes, design tokens, developer handoff specs)",
+          "Number of included revision rounds"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks about multi-organisation tenant isolation, irrelevant to a UI/UX visual refresh of an existing dashboard.",
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "How many unique screens and core user workflows are in the current dashboard?",
+          "Are we keeping the existing information architecture and only updating the visual UI, or rethinking UX flows too?",
+          "Do your developers use a specific UI framework (e.g., Tailwind, MUI, Chakra) that the design system should match?"
+        ],
+        "unmatchedActual": [
+          "Will multiple organisations need separate accounts and data?",
+          "Where is the dashboard data stored and how often must it refresh?",
+          "Which actions should staff be able to perform?",
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "Should “modern” be included at launch, and with what limits?",
+          "Which specific capabilities of refresh are needed?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "UI/UX Design",
+        "actualDomains": ["SaaS", "Analytics dashboard"],
+        "verdict": "inaccurate",
+        "rationale": "Misidentified a UI/UX redesign task as greenfield SaaS and Analytics dashboard engineering."
+      },
+      "hallucinatedOrUnsupported": [
+        { "text": "like refresh", "rationale": "Regex /like \\w+/ misparsed 'Apple-like refresh' as comparing to a product named 'refresh', asking 'Which specific capabilities of refresh are needed?'." }
+      ],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [
+        { "text": "checklist: [\"SaaS\", \"dashboard\"]", "rationale": "Treats existing SaaS dashboard nouns as confirmed greenfield build deliverables instead of redesigning the existing UI." }
+      ],
+      "notes": "Also missed 'flat rate' as estimate type (classified as 'implementation'). 'modern' generates the awkward template question 'Should “modern” be included at launch, and with what limits?'."
+    },
+    "local:TC-003": {
+      "outputHash": "1ec290f26c457398",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Native vs. cross-platform preference (Flutter, React Native)",
+          "Backend/API availability (does an API exist or need to be built from scratch?)",
+          "Offline mode or wearable/health-kit integration requirements",
+          "Who handles Apple Developer / Google Play account setup and submission"
+        ],
+        "unmatchedActual": [
+          { "text": "Booking workflow", "classification": "wrong_domain", "rationale": "Triggered falsely because regex /rent|leas|booking|.../ matched substring 'leas' inside 'please'." },
+          { "text": "Availability management", "classification": "wrong_domain", "rationale": "Triggered falsely by the same 'leas' substring match inside 'please'." },
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Timeline is genuinely absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Budget range is genuinely absent." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Content/assets ownership is absent." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Generic handoff question is too vague to credit for Apple Developer / Google Play submission." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Acceptance criteria absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [
+          {
+            "expected": "Native vs. cross-platform preference (Flutter, React Native)",
+            "actual": "Platform constraints: Can both platforms share a codebase or is native development required?",
+            "actualStatus": "unclear",
+            "rationale": "Exact semantic match, emitted as status='unclear' (domain gap) rather than status='missing'."
+          }
+        ],
+        "unmatchedExpected": [
+          "Backend/API availability (does an API exist or need to be built from scratch?)",
+          "Offline mode or wearable/health-kit integration requirements",
+          "Who handles Apple Developer / Google Play account setup and submission"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks about instant vs approved bookings due to 'leas' substring bug in 'please'.",
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Do you already have a backend server/database, or does the quote need to cover backend development as well?",
+          "What specific actions should users be able to take in the community feed (posts, images, comments, likes, blocking)?",
+          "Does the app need to sync with Apple Health, Google Fit, or smartwatches?"
+        ],
+        "unmatchedActual": [
+          "Should bookings be instant, approved by a provider, or just requests?",
+          "How will available times be maintained and double bookings prevented?",
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "Can both platforms share a codebase or is native development required?",
+          "What budget should we plan around?",
+          "Who will supply the copy and assets?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Mobile App Development",
+        "actualDomains": ["Rental / booking", "Mobile application"],
+        "verdict": "partial",
+        "rationale": "Correctly detected Mobile application, but falsely added 'Rental / booking' due to missing word boundaries in /rent|leas|booking|.../ matching 'please'."
+      },
+      "hallucinatedOrUnsupported": [
+        { "text": "Should be pretty straightforward—please send a fixed quote", "rationale": "Overbroad /should .../ regex captured an estimate request sentence as a confirmed feature requirement." }
+      ],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [
+        { "text": "checklist: \"Should be pretty straightforward—please send a fixed quote\"", "rationale": "Promotes a client pricing/estimate remark directly into the confirmed build deliverable checklist." }
+      ],
+      "notes": "Two severe regex bugs surface together here. Question #5 ('Can both platforms share a codebase or is native development required?') IS genuinely strong and matches missing_information[0], though it does not match any of the 3 recommended_clarifying_questions. Also missed 'workouts' and 'community feed' features and 'fixed quote' estimate intent."
+    },
+    "local:TC-004": {
+      "outputHash": "be780d2b004a9df9",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Exact number of packaging SKUs and box/bottle dielines",
+          "Number and format of social media templates",
+          "Brochure page count and whether copy/photography is already finalized",
+          "Licensing/usage rights and source file expectations"
+        ],
+        "unmatchedActual": [
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Budget absent (client asks for quick package price)." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Partially touches copy/photos ownership, but misses brochure page count so kept strict FN." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Generic handoff question is absent." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Acceptance criteria absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Exact number of packaging SKUs and box/bottle dielines",
+          "Number and format of social media templates",
+          "Brochure page count and whether copy/photography is already finalized",
+          "Licensing/usage rights and source file expectations"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks generically about work samples/brand assets and final formats, missing the Friday priority trade-off and packaging SKU/dieline blocker.",
+        "matchedPairs": [
+          {
+            "expected": "Will you be providing the finalized copy and product photos for the brochure?",
+            "actual": "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+            "rationale": "Captures the core copy/asset ownership decision (though omits brochure specificity)."
+          }
+        ],
+        "unmatchedExpected": [
+          "Which specific deliverable is highest priority for Friday (e.g., primary logo vs. full packaging)?",
+          "How many individual product SKUs need packaging, and do you have print dielines from your manufacturer?"
+        ],
+        "unmatchedActual": [
+          "Which work samples or brand assets and final formats should be included?",
+          "How will we know the work is complete?",
+          "Should “soon” be included at launch, and with what limits?",
+          "What budget should we plan around?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Branding & Graphic Design",
+        "actualDomains": ["General project · domain uncertain"],
+        "verdict": "generic_fallback",
+        "rationale": "Matched 'logo' (triggering the portfolio gap rule), yet context.ts only adds the 'Portfolio' domain for /portfolio/, leaving domains at generic fallback."
+      },
+      "hallucinatedOrUnsupported": [],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [],
+      "notes": "Missed 'packaging', 'social templates', 'brochure', 'package price' and the urgent deadline 'by Friday' (regex only matches 'next <day>', not 'by Friday'). 'Design deliverables' unclear gap touches final formats generically but misses SKUs, dielines, template counts, and licensing."
+    },
+    "local:TC-005": {
+      "outputHash": "172d358317805645",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Number of website pages and approximate word count per page",
+          "Exact number of blog posts per month and target length",
+          "Whether SEO keyword research and briefs are provided or part of the scope",
+          "Availability of subject-matter experts (SMEs) for interviews"
+        ],
+        "unmatchedActual": [
+          { "text": "Features", "classification": "wrong_domain", "rationale": "Software-feature framing ('Which functions are essential at launch?') is inapplicable to a copywriting engagement." },
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Start/delivery schedule is genuinely absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Client asks pricing without stating a budget." },
+          { "text": "Content", "classification": "irrelevant_or_redundant", "rationale": "Client explicitly hired someone to write the website copy and blog posts, so generic 'Who will supply the copy and assets?' misreads the task." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Publishing/handoff owner (e.g., CMS upload) is absent, though generic." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Definition of done/revision acceptance is absent (especially important given outcome wording 'rank higher')." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Number of website pages and approximate word count per page",
+          "Exact number of blog posts per month and target length",
+          "Whether SEO keyword research and briefs are provided or part of the scope",
+          "Availability of subject-matter experts (SMEs) for interviews"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks 'Which functions are essential at launch?', treating a copywriting inquiry as software development.",
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "How many website pages need rewriting, and can you share the current URL?",
+          "How many blog posts per month are you aiming for, and what target word count?",
+          "Do you already have an SEO keyword strategy, or should keyword research be included in the quote?"
+        ],
+        "unmatchedActual": [
+          "Which functions are essential at launch?",
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "What budget should we plan around?",
+          "Who will supply the copy and assets?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Copywriting & Content",
+        "actualDomains": ["Website"],
+        "verdict": "inaccurate",
+        "rationale": "Matched the noun 'website' inside 'website copy' and misclassified a copywriting/SEO retainer as a Website build."
+      },
+      "hallucinatedOrUnsupported": [
+        { "text": "website (confirmed deliverable)", "rationale": "Client requested rewriting website copy and SEO blog posts, not building a website." }
+      ],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [
+        { "text": "checklist: [\"website\"]", "rationale": "Places 'website' in the build checklist instead of copywriting/SEO blog deliverables." }
+      ],
+      "notes": "Completely misses SEO, blog posts, recurring monthly cadence, page/word counts, and unguaranteed business outcome claims ('rank higher on Google and get more leads')."
+    },
+    "local:TC-006": {
+      "outputHash": "7f5d9974028becff",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Total duration, resolution (1080p/4K), and number of camera angles in raw footage",
+          "Whether timestamps or a rough script/storyline already exist",
+          "Reference videos showing the expected animation style",
+          "Aspect ratios needed (16:9 YouTube, 9:16 Reels/Shorts, 1:1)"
+        ],
+        "unmatchedActual": [
+          { "text": "Deliverables", "classification": "irrelevant_or_redundant", "rationale": "Client explicitly asked for a '2-minute highlight reel with cool animations, captions, and music', which local matching missed." },
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Deadline is genuinely absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Budget is genuinely absent." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Generic copy/assets question does not cover raw footage duration/res/angles or music licensing." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Handoff owner is genuinely absent." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Approval/revision criteria absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Total duration, resolution (1080p/4K), and number of camera angles in raw footage",
+          "Whether timestamps or a rough script/storyline already exist",
+          "Reference videos showing the expected animation style",
+          "Aspect ratios needed (16:9 YouTube, 9:16 Reels/Shorts, 1:1)"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks generically 'What should be delivered at launch?' despite client specifying a 2-minute highlight reel.",
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Roughly how many hours of raw footage do you have, and is it already organized or logged?",
+          "Can you share 1–2 reference videos that match the animation style you have in mind?",
+          "Do you need only a horizontal 16:9 version, or vertical cutdowns for social media as well?"
+        ],
+        "unmatchedActual": [
+          "What should be delivered at launch?",
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "What budget should we plan around?",
+          "Who will supply the copy and assets?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Video Editing & Motion Graphics",
+        "actualDomains": ["General project · domain uncertain"],
+        "verdict": "generic_fallback",
+        "rationale": "No video editing / motion graphics rules exist; only the single word 'animations' matched."
+      },
+      "hallucinatedOrUnsupported": [],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [],
+      "notes": "Missed highlight reel, 2-minute duration, raw footage, captions, music, and subjective qualifier 'cool' (for 'cool animations')."
+    },
+    "local:TC-007": {
+      "outputHash": "9e4acec60401e8b4",
+      "missingStrict": {
+        "matchedPairs": [
+          {
+            "expected": "Content sourcing (client-provided assets vs. shoots/stock/design)",
+            "actual": "Content: Who will supply the copy and assets?",
+            "rationale": "Direct semantic equivalence on who supplies copy/media assets vs freelancer creating them."
+          }
+        ],
+        "unmatchedExpected": [
+          "Posts per week per platform (feed posts, carousels, Reels, Stories)",
+          "Community management hours and response-time expectations",
+          "Whether paid ad spend management is in scope"
+        ],
+        "unmatchedActual": [
+          { "text": "Deliverables", "classification": "plausible_unlisted", "rationale": "Posting volume/formats are indeed absent, though boilerplate wording is generic." },
+          { "text": "Features", "classification": "wrong_domain", "rationale": "Software feature question ('Which functions are essential at launch?') is inappropriate for social media management." },
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Start date / contract term is absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Monthly budget range is absent." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Account access/handoff responsibilities absent." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "KPIs/reporting expectations absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [
+          {
+            "expected": "Content sourcing (client-provided assets vs. shoots/stock/design)",
+            "actual": "Content: Who will supply the copy and assets?",
+            "actualStatus": "missing",
+            "rationale": "Exact semantic equivalence."
+          }
+        ],
+        "unmatchedExpected": [
+          "Posts per week per platform (feed posts, carousels, Reels, Stories)",
+          "Community management hours and response-time expectations",
+          "Whether paid ad spend management is in scope"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question is generic 'What should be delivered at launch?' rather than weekly post cadence/formats.",
+        "matchedPairs": [
+          {
+            "expected": "Will your team provide raw photos and video clips, or do you need content creation included?",
+            "actual": "Who will supply the copy and assets? Example choices (not agreed) — A) Client, B) Builder, C) Shared, or another answer.",
+            "rationale": "Semantically equivalent ownership question (ranked #6 of 7)."
+          }
+        ],
+        "unmatchedExpected": [
+          "How many posts per week do you want on Instagram and LinkedIn, and how many should be short-form videos/Reels?",
+          "Does this role include daily comment/DM management and paid ad campaigns, or organic content only?"
+        ],
+        "unmatchedActual": [
+          "What should be delivered at launch?",
+          "Which functions are essential at launch?",
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "What budget should we plan around?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Social Media Management",
+        "actualDomains": ["General project · domain uncertain"],
+        "verdict": "generic_fallback",
+        "rationale": "Zero phrases matched in localReview(); fell back to 0/7 coverage and all 7 generic topic questions."
+      },
+      "hallucinatedOrUnsupported": [],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [],
+      "notes": "Complete extraction failure (0 quoted findings, 0/7 coverage) on a realistic non-software freelance inquiry. Triggers serious failure disqualifier."
+    },
+    "local:TC-008": {
+      "outputHash": "164c0f122a02eaf4",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Number of products, variants, and whether product data/photos are ready in a CSV",
+          "Theme approach (free/paid Shopify theme vs. custom design)",
+          "Payment gateways, shipping zones/carriers, and tax rules",
+          "Third-party app integrations (email marketing, inventory sync, POS, reviews)"
+        ],
+        "unmatchedActual": [
+          { "text": "Administration", "classification": "plausible_unlisted", "rationale": "Staff permissions are mildly relevant to Shopify setup, though somewhat generic." },
+          { "text": "Cancellation and refunds", "classification": "plausible_unlisted", "rationale": "Refund/return policy is a genuine unlisted e-commerce decision." },
+          { "text": "Checkout workflow", "classification": "irrelevant_or_redundant", "rationale": "Standard Shopify setup uses built-in Shopify checkout; 'How should a customer complete checkout?' assumes custom checkout engineering." },
+          { "text": "Inventory control", "classification": "plausible_unlisted", "rationale": "Covers stock source/sync (partial overlap with POS/inventory sync), though misses email/reviews apps." },
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Launch timeline is absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Budget is absent." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Generic copy/assets ownership misses product/variant count and CSV readiness." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Store ownership/handoff is absent." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Launch acceptance test absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Number of products, variants, and whether product data/photos are ready in a CSV",
+          "Theme approach (free/paid Shopify theme vs. custom design)",
+          "Payment gateways, shipping zones/carriers, and tax rules",
+          "Third-party app integrations (email marketing, inventory sync, POS, reviews)"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks about payment capture timing rather than product catalog size/variants or theme approach.",
+        "matchedPairs": [
+          {
+            "expected": "Do you need Shopify synced with an existing in-store POS or inventory system?",
+            "actual": "Where will stock quantities come from?",
+            "rationale": "Partially equivalent: probes inventory data origin/sync (though omits explicit POS mention)."
+          }
+        ],
+        "unmatchedExpected": [
+          "How many products and variants do you need uploaded, and do you have their descriptions and photos ready?",
+          "Are you open to customizing a standard Shopify theme, or do you want a custom-designed storefront?"
+        ],
+        "unmatchedActual": [
+          "How should customers pay, and when is payment captured?",
+          "How should a customer complete checkout?",
+          "Which actions should staff be able to perform?",
+          "What happens to payments after cancellation?",
+          "When should the first version be ready?",
+          "How will we know the work is complete?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "E-commerce Setup",
+        "actualDomains": ["Payment-enabled", "E-commerce"],
+        "verdict": "accurate",
+        "rationale": "Correctly identified E-commerce and Payment-enabled domains (missed Shopify platform specificity and shipping-zone/tax details)."
+      },
+      "hallucinatedOrUnsupported": [],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [],
+      "notes": "Strongest domain detection alongside TC-010. Note unclearGap 'Payment collection and settlement' covers payment method selection partially, while missing shipping zones/carriers and tax rules."
+    },
+    "local:TC-009": {
+      "outputHash": "09ffd2863760fe8a",
+      "missingStrict": {
+        "matchedPairs": [
+          {
+            "expected": "Exact data sources feeding the 6 sheets (manual input, CRM exports, accounting tools)",
+            "actual": "Data sources: Where is the dashboard data stored and how often must it refresh?",
+            "rationale": "Direct semantic match on identifying upstream data sources (plus bonus refresh cadence)."
+          }
+        ],
+        "unmatchedExpected": [
+          "Data volume and current data quality/consistency",
+          "Preferred BI/dashboard tool (Looker Studio, Power BI, Tableau, custom web app)",
+          "Access permissions and security requirements"
+        ],
+        "unmatchedActual": [
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Timeline is absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Budget absent (client requests quick estimate)." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Generic copy/assets prompt is weak for BI dashboards, though defensible as labels/templates." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Maintenance/handoff owner absent." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "KPI sign-off/acceptance absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [
+          {
+            "expected": "Exact data sources feeding the 6 sheets (manual input, CRM exports, accounting tools)",
+            "actual": "Data sources: Where is the dashboard data stored and how often must it refresh?",
+            "actualStatus": "missing",
+            "rationale": "Direct semantic match."
+          }
+        ],
+        "unmatchedExpected": [
+          "Data volume and current data quality/consistency",
+          "Preferred BI/dashboard tool (Looker Studio, Power BI, Tableau, custom web app)",
+          "Access permissions and security requirements"
+        ]
+      },
+      "questions": {
+        "top1Relevant": true,
+        "top1Rationale": "Top blocker question asks where dashboard data is stored and how often it must refresh, directly matching the core expected data-source blocker.",
+        "matchedPairs": [
+          {
+            "expected": "Where does the data in those 6 sheets originally come from (manual entry, CSV exports, or external tools like HubSpot/Stripe)?",
+            "actual": "Where is the dashboard data stored and how often must it refresh?",
+            "rationale": "Directly probes upstream data origin."
+          }
+        ],
+        "unmatchedExpected": [
+          "What specific KPIs or charts do you need on the final dashboard?",
+          "Do you have a preferred dashboard platform (e.g., Looker Studio, Power BI), or are you open to recommendations?"
+        ],
+        "unmatchedActual": [
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "What budget should we plan around?",
+          "Who will supply the copy and assets?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Data Analytics & Automation",
+        "actualDomains": ["Analytics dashboard"],
+        "verdict": "partial",
+        "rationale": "Matched 'dashboard' -> Analytics dashboard, but missed 'automate' -> Automation because context.ts only tests /automation/."
+      },
+      "hallucinatedOrUnsupported": [],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [],
+      "notes": "One of only two cases with a relevant #1 blocker question. Missed the 'Automation trigger' domain gap because 'automate' did not match /automation/, and missed '6 different Google Sheets' and 'quick estimate'."
+    },
+    "local:TC-010": {
+      "outputHash": "ef5e473f481363d5",
+      "missingStrict": {
+        "matchedPairs": [
+          {
+            "expected": "Format and volume of product knowledge base (PDFs, Notion, live database, website URLs)",
+            "actual": "Knowledge sources: What sources may the AI use to answer requests?",
+            "rationale": "Direct semantic match on identifying AI knowledge sources (omits format/volume details)."
+          }
+        ],
+        "unmatchedExpected": [
+          "Calendar/CRM system used for booking demos (Calendly, HubSpot, Salesforce)",
+          "Human handoff / escalation requirements when the bot doesn't know an answer",
+          "Expected monthly conversation volume and ongoing API budget"
+        ],
+        "unmatchedActual": [
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Timeline is absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Client asks cost; generic budget question does not mention recurring LLM API token costs." },
+          { "text": "Content", "classification": "plausible_unlisted", "rationale": "Generic copy/assets ownership absent." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Ongoing maintenance/KB update owner absent." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "RAG accuracy/eval acceptance criteria absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [
+          {
+            "expected": "Format and volume of product knowledge base (PDFs, Notion, live database, website URLs)",
+            "actual": "Knowledge sources: What sources may the AI use to answer requests?",
+            "actualStatus": "missing",
+            "rationale": "Direct semantic match."
+          }
+        ],
+        "unmatchedExpected": [
+          "Calendar/CRM system used for booking demos (Calendly, HubSpot, Salesforce)",
+          "Human handoff / escalation requirements when the bot doesn't know an answer",
+          "Expected monthly conversation volume and ongoing API budget"
+        ]
+      },
+      "questions": {
+        "top1Relevant": true,
+        "top1Rationale": "Top blocker question asks which sources the AI may use, directly addressing the knowledge base blocker.",
+        "matchedPairs": [
+          {
+            "expected": "Where does your product documentation currently live, and how frequently does it change?",
+            "actual": "What sources may the AI use to answer requests?",
+            "rationale": "Semantically aligned on identifying product knowledge sources (omits update frequency)."
+          }
+        ],
+        "unmatchedExpected": [
+          "Which tool do you use for booking demos (e.g., Calendly, HubSpot), and should the bot book directly or share a link?",
+          "How should the chatbot handle complex questions—escalate to live support or collect a support ticket?"
+        ],
+        "unmatchedActual": [
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "Which specific capabilities of ChatGPT are needed?",
+          "What budget should we plan around?",
+          "Who will supply the copy and assets?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "AI & Chatbot Integration",
+        "actualDomains": ["AI", "Website"],
+        "verdict": "accurate",
+        "rationale": "Correctly identified AI and Website (plus confirmed chatbot and unclear 'like ChatGPT'). Missed 'book demos' workflow integration."
+      },
+      "hallucinatedOrUnsupported": [],
+      "duplicateSemanticPairs": [
+        { "a": "blockedClaims[0]: AI (local-3)", "b": "blockedClaims[1]: AI (local-4)", "rationale": "Two identical blockedClaims entries emitted for the repeated token 'AI' on line 1 (outside visible findings)." }
+      ],
+      "scopeOrExclusionErrors": [],
+      "notes": "Second of two cases with a relevant top-1 blocker question. Note blocked duplicate on 'AI' (verifier properly disambiguated repeated token, though localReview emitted two identical candidates)."
+    },
+    "local:TC-011": {
+      "outputHash": "ec1d3ca20615726d",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Tech stack, hosting environment, and repository access",
+          "Steps to reproduce the checkout failure and error logs",
+          "Definition of 'acceptable speed' for the admin panel",
+          "Whether a staging environment exists for safe testing"
+        ],
+        "unmatchedActual": [
+          { "text": "Timeline", "classification": "plausible_unlisted", "rationale": "Target fix timeline is absent." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Budget cap is absent despite asking for a fixed price." },
+          { "text": "Content", "classification": "irrelevant_or_redundant", "rationale": "'Who will supply the copy and assets?' is irrelevant to debugging checkout failures and slow admin queries." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Repo/hosting access & deployment owner are absent, though generic wording misses them." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Acceptance criteria are absent (though generic wording misses speed benchmarks/repro)." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Tech stack, hosting environment, and repository access",
+          "Steps to reproduce the checkout failure and error logs",
+          "Definition of 'acceptable speed' for the admin panel",
+          "Whether a staging environment exists for safe testing"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks 'When should the first version be ready?' instead of requesting a diagnostic audit, tech stack/repo access, or reproduction steps.",
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Can we start with a paid 2–4 hour technical audit to inspect the codebase and logs before I give a fixed quote for the fixes?",
+          "What tech stack is the app built on, and do you have full Git repository and hosting access?",
+          "Do you have error logs or specific steps that trigger the checkout failure?"
+        ],
+        "unmatchedActual": [
+          "When should the first version be ready?",
+          "How will we know the work is complete?",
+          "What budget should we plan around?",
+          "Who will supply the copy and assets?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Software Maintenance & Bug Fixing",
+        "actualDomains": ["General project · domain uncertain"],
+        "verdict": "generic_fallback",
+        "rationale": "No maintenance/bug-fixing detection exists; treated as uncertain generic project."
+      },
+      "hallucinatedOrUnsupported": [
+        { "text": "fixed price (confirmed budget item)", "rationale": "Pricing structure / estimate type, not a confirmed budget amount or constraint (though review.ts still properly detected estimate='fixed-price' and kept Budget open)." }
+      ],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [
+        { "text": "checklist: [\"checkout\", \"web app\", \"admin\"]", "rationale": "Existing broken modules are listed as confirmed build deliverables instead of maintenance/bug-fix targets." }
+      ],
+      "notes": "Only case where estimate intent ('fixed-price') was detected correctly by review.ts; still misses the critical risk of quoting fixed price without inspecting an inherited codebase."
+    },
+    "local:TC-012": {
+      "outputHash": "265139131c289cc1",
+      "missingStrict": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Current slide count and target slide count",
+          "Whether copy and financial charts are finalized or need rewriting/data visualization",
+          "Required deliverable format (PowerPoint, Google Slides, Keynote, Figma, PDF)",
+          "Brand guidelines and key stakeholder sign-off timeline"
+        ],
+        "unmatchedActual": [
+          { "text": "Deliverables", "classification": "irrelevant_or_redundant", "rationale": "Client explicitly asked for their pitch deck to be redesigned, which local matching failed to extract." },
+          { "text": "Features", "classification": "wrong_domain", "rationale": "Software feature framing ('Which functions are essential at launch?') is inapplicable to a VC pitch deck." },
+          { "text": "Budget", "classification": "plausible_unlisted", "rationale": "Budget is genuinely absent." },
+          { "text": "Responsibilities", "classification": "plausible_unlisted", "rationale": "Stakeholder sign-off/handoff owner is absent, though generic wording is weak." },
+          { "text": "Acceptance", "classification": "plausible_unlisted", "rationale": "Definition of 'investor-ready' / sign-off criteria is absent." }
+        ]
+      },
+      "openGapsIncludingUnclear": {
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "Current slide count and target slide count",
+          "Whether copy and financial charts are finalized or need rewriting/data visualization",
+          "Required deliverable format (PowerPoint, Google Slides, Keynote, Figma, PDF)",
+          "Brand guidelines and key stakeholder sign-off timeline"
+        ]
+      },
+      "questions": {
+        "top1Relevant": false,
+        "top1Rationale": "Top question asks generically 'What should be delivered at launch?' instead of slide count, copy finalization, or file format.",
+        "matchedPairs": [],
+        "unmatchedExpected": [
+          "How many slides is your current draft, and is the text/data finalized or do you also need help refining the narrative?",
+          "Which format do you need the final editable deck in (PowerPoint, Google Slides, or Keynote)?",
+          "Who will be giving feedback, and can we lock in a quick review turnaround to hit Thursday?"
+        ],
+        "unmatchedActual": [
+          "What should be delivered at launch?",
+          "Which functions are essential at launch?",
+          "How will we know the work is complete?",
+          "Should “next Thursday” be included at launch, and with what limits?",
+          "What budget should we plan around?",
+          "Who will handle the final handoff?"
+        ]
+      },
+      "domainAssessment": {
+        "expectedCategory": "Presentation & Pitch Deck Design",
+        "actualDomains": ["General project · domain uncertain"],
+        "verdict": "generic_fallback",
+        "rationale": "Missed 'deck redesigned', 'pitching VCs', and 'investor-ready'; fell back to generic domain."
+      },
+      "hallucinatedOrUnsupported": [
+        { "text": "you send over your rate (confirmed content)", "rationale": "Overbroad content regex /\\b(?:I|we|you|client) (?:will )?(?:supply|provide|send) [^.!?;]+/gi matched inside the question 'Can you send over your rate?' and falsely classified it as confirmed content ownership." }
+      ],
+      "duplicateSemanticPairs": [],
+      "scopeOrExclusionErrors": [
+        { "text": "confirmed content: \"you send over your rate\"", "rationale": "Misclassifying a pricing question as confirmed content ownership falsely raised coverage to 2/7 and suppressed the real Content missing gap." }
+      ],
+      "notes": "Also emitted the awkward template question 'Should “next Thursday” be included at launch, and with what limits?' for the relative deadline."
+    }
+  }
+}

@@ -1,0 +1,43 @@
+const cases = [
+  [
+    "We want a dashboard for warehouse managers. No login.",
+    "dashboard",
+    "",
+    "data source",
+    "login",
+    "payout",
+    "data",
+    "not ready",
+  ],
+  [
+    "Design a logo. We might add AI later.",
+    "logo",
+    "",
+    "timeline",
+    "ai",
+    "hosting|knowledge",
+    "brand|format|deliver",
+    "not ready",
+  ],
+  [
+    "We need an Android app. Maybe add search.",
+    "android;app",
+    "search",
+    "timeline",
+    "",
+    "shipping",
+    "search|function",
+    "not ready",
+  ],
+  [
+    "Create a booking portal for tutors. Exclude payments.",
+    "booking",
+    "",
+    "availability",
+    "payment",
+    "payout",
+    "book|availability",
+    "not ready",
+  ],
+];
+export default cases;
