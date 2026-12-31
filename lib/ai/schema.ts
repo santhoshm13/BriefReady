@@ -12,7 +12,16 @@ const finding = z.strictObject({
 });
 
 const output = z.strictObject({ findings: z.array(finding).max(80) });
-export const responseJsonSchema = z.toJSONSchema(output, { target: "draft-7" });
+// Gemini's constrained decoder can reject bounded arrays of complex objects.
+// Keep these limits in Zod, while sending only the structure and enums.
+export const responseJsonSchema = z.toJSONSchema(output, {
+  target: "draft-7",
+  override({ jsonSchema }) {
+    for (const key of ["maxItems", "maximum", "exclusiveMinimum", "minLength"]) {
+      delete jsonSchema[key];
+    }
+  },
+});
 delete responseJsonSchema.$schema;
 
 export function parseCandidates(raw: string): Candidate[] {

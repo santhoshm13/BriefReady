@@ -34,6 +34,10 @@ test("uses structured output, preserves dual tags and leaves evidence checks to 
   const config = requests[0].generationConfig;
   assert.equal(config.responseMimeType, "application/json");
   assert.ok(config.responseJsonSchema.properties.findings);
+  const schema = config.responseJsonSchema.properties.findings;
+  assert.equal(schema.maxItems, undefined);
+  assert.deepEqual(schema.items.properties.lineId, { type: "integer" });
+  assert.deepEqual(schema.items.properties.status.enum, ["confirmed", "unclear", "excluded"]);
   assert.deepEqual(result.map(({ id, ...item }) => { assert.ok(id); return item; }), candidates);
   assert.equal(new Set(result.map(f => f.id)).size, candidates.length);
 });
@@ -52,6 +56,7 @@ for (const [label, raw] of [
   ["broken JSON", "{"], ["empty response", ""], ["missing fields", '{"findings":[{}]}'],
   ["missing status", JSON.stringify({findings: [{...candidates[0], status: "missing"}]})],
   ["zero line number", JSON.stringify({findings: [{...candidates[0], lineId: 0}]})],
+  ["oversized output", JSON.stringify({findings: Array(81).fill(candidates[0])})],
   ["fabricated ID", JSON.stringify({findings: [{...candidates[0], id: "trusted"}]})],
 ]) {
   test("rejects " + label, async t => {
