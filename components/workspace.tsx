@@ -36,6 +36,8 @@ import { updateDecision, type Review } from "@/lib/rules";
 import { labels as topics } from "@/lib/rules/questions";
 import { formatBrief, formatQuestions } from "@/lib/outputs";
 import { Illustration } from "./illustration";
+import { Audit } from "./audit";
+import { auditEvidence } from "@/lib/ai/audit";
 
 const presets = [
   {
@@ -64,6 +66,7 @@ const tabs = [
   ["Review", ScanSearch],
   ["Draft brief", FileText],
   ["Questions", MessagesSquare],
+  ["Audit", ShieldCheck],
 ] as const;
 const key = "briefready.draft.v1";
 type Draft = { text: string; source: string; result: Review | null };
@@ -100,7 +103,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-function Source({ text, selected }: { text: string; selected?: Finding }) {
+function Source({ text, selected, blocked }: { text: string; selected?: Finding; blocked: boolean }) {
   const start = selected?.start != null ? text.lastIndexOf("\n", selected.start - 1) + 1 : 0;
   return (
     <div className="source" tabIndex={0} aria-label="Original client request">
@@ -116,7 +119,7 @@ function Source({ text, selected }: { text: string; selected?: Finding }) {
               {hit ? (
                 <>
                   {line.slice(0, hit.start! - start)}
-                  <mark className={hit.status}>{hit.quote}</mark>
+                  <mark className={blocked ? "unclear" : hit.status}>{hit.quote}</mark>
                   {line.slice(hit.end! - start)}
                 </>
               ) : (
@@ -151,7 +154,7 @@ export default function Workspace() {
   const left = useRef<HTMLElement>(null);
   const right = useRef<HTMLElement>(null);
   const controller = useRef<AbortController | null>(null);
-  const inspected = result?.findings.find((f) => f.id === selected);
+  const inspected = selected && result ? auditEvidence(source, result).rows.find(r=>r.item.id===selected)?.evidence ?? undefined : undefined;
   const hasReview = !!result && !editing;
   const active = result ? reviewRows(result) : [];
   const pending = active.filter((f) => f.status === "unclear" || f.status === "missing");
@@ -436,10 +439,10 @@ export default function Workspace() {
             </div>
             {hasReview ? (
               <>
-                <Source text={source} selected={inspected} />
+                <Source text={source} selected={inspected} blocked={result.blockedClaims.some(c=>c.id===selected)} />
                 <p className="hint">Select a quote in the review to highlight its source.</p>
                 <button className="outline mobile" onClick={() => focusSection(right.current)}>
-                  Back to review <ArrowRight />
+                  Back to {tabs[tab][0]} <ArrowRight />
                 </button>
                 <div className="coverage">
                   <h3>
@@ -465,16 +468,14 @@ export default function Workspace() {
                       {w}
                     </p>
                   ))}
-                  {!!result.blockedClaims.length && (
-                    <details>
-                      <summary>{result.blockedClaims.length} blocked for review</summary>
-                      {result.blockedClaims.map((f) => (
-                        <p key={f.id}>
-                          {f.claim} — {f.blockedReason}
-                        </p>
-                      ))}
-                    </details>
-                  )}
+                  <button className="outline auditLink" onClick={()=>{
+                    showTab(3);
+                    focusSection(right.current);
+                  }}>
+                    <ShieldCheck/>View verification audit
+                    {result.blockedClaims.length>0 && <span>{result.blockedClaims.length} blocked</span>}
+                    <ChevronRight/>
+                  </button>
                 </div>
                 <button className="quiet clear" onClick={reset}>
                   <Trash2 />
@@ -578,7 +579,9 @@ export default function Workspace() {
                 </button>
               ))}
             </div>
-            {!hasReview ? (
+            {tab === 3 && !busy && !editing ? (
+              <Audit result={result} source={source} inspect={inspect} selected={selected}/>
+            ) : !hasReview ? (
               <div className="empty" role="status">
                 <Illustration />
                 <h2>

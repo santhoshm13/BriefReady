@@ -5,6 +5,26 @@ import { buildReview } from "../lib/rules/index.ts";
 import { formatQuestions } from "../lib/outputs/index.ts";
 import { reviewRows, replay } from "../lib/workspace/review.ts";
 import { verifyFindings } from "../lib/workspace/verify.ts";
+import { auditEvidence } from "../lib/ai/audit.ts";
+
+test("audit counts only extractions and distinguishes rejected claims from mismatched quotes", () => {
+  const text = bakeryRequest.text.replace("\n", "\r\n");
+  const verified = verifyFindings(text, [...bakeryCandidates, {
+    ...bakeryCandidates[0], id: "fabricated", quote:"not in request"
+  }]);
+  const result = buildReview(verified, [{findingId:"method",action:"confirm",answer:"Pickup"}]);
+  const audit = auditEvidence(text,result);
+  assert.equal(audit.total,6);
+  assert.equal(audit.passed,4);
+  assert.equal(audit.blocked,2);
+  assert.equal(audit.matched,5);
+  assert.equal(audit.rows.find(r=>r.item.id==="fabricated").evidence,null);
+  assert.ok(audit.rows.find(r=>r.item.id==="pages").blockedReason);
+  for(const row of audit.rows.filter(r=>r.evidence)) {
+    assert.equal(text.slice(row.evidence.start,row.evidence.end),row.item.quote);
+  }
+  assert.deepEqual(auditEvidence(text,buildReview(verified,[])),audit);
+});
 
 test("preserves offsets, blocks invented numbers, separates exclusions in export", () => {
   const text = bakeryRequest.text.replace("\n", "\r\n");

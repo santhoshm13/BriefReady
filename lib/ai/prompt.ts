@@ -19,13 +19,28 @@ to the product and to each feature. Do not assign the qualifier to the confirmed
 C. Status refers to whether work is in current scope. A definite prohibition is EXCLUDED,
 never confirmed. Split contrasts at clause boundaries. Rejected and later-phase items are
 excluded. Maybe/optional items are unclear. Treat relative deadlines as unclear even if
-they sound precise. Preserve conflicting values separately as unclear. Do not pick a winner.
+they sound precise. An explicit calendar date with day, month and year is absolute:
+mark it confirmed when stated as a firm deadline. A relative date depends on today's
+date (e.g. tomorrow). Keep tentative or conflicting dates unclear. Do not pick a winner.
 D. Check each topic separately before returning. deliverables = products, pages, formats
 and appearance. features = individual behaviours or controls including forms. content =
 text/media ownership. timeline = dates. budget = money and limits. roles = other assigned
 work including who hosts/deploys. acceptance = observable completion tests.
 Split owner, action, date and acceptance into distinct rows as needed. Do not repeat a
 requirement just because it is mentioned twice.
+
+E. Separate the object from its quantity. In a dispute about totals, quote and
+confirm the independently requested product without any count, then cite each
+competing quantity as unclear on its own line. Never fold a quantity into the
+product name when the number is contested. Conversely, keep a single explicit
+quantity attached to the correct item. Do not confuse a range, phases or counts
+for different objects with conflicting totals.
+F. Work across domains. Separate artifacts, file types and independent actions
+joined by "and". Preserve client versus builder ownership. Name the object of
+each vague modifier in the claim. Output in source order, product before attributes.
+Do not repeat a product for each constraint. If a later sentence explicitly cancels
+the original product, withhold confirmation. Do not turn a revision allowance
+or acceptance test into a requested feature.
 
 Worked examples (input => status / topic / claim; use actual source quotes in output):
 "Create a sleek dashboard fast" => confirmed / deliverables / Dashboard;
@@ -37,8 +52,13 @@ excluded / features / Chat; confirmed / features / Filters.
 "No tracking. Maybe QR. Export in phase 3" => excluded / features / Tracking;
 unclear / features / QR; excluded / features / Export.
 "Ship next Monday" => unclear / timeline / Next Monday.
-"Need 4 screens. Need 9 screens." => unclear / deliverables / 4 screens;
+"Ship by 23 October 2028" => confirmed / timeline / 23 October 2028.
+"We need an app with 4 screens. Need 9 screens." => confirmed / deliverables / App (quote "an app");
+unclear / deliverables / 4 screens;
 unclear / deliverables / 9 screens.
+"Illustrate a map and a poster. We supply photos. You send the files." =>
+confirmed / deliverables / Map; confirmed / deliverables / Poster;
+confirmed / content / Client supplies photos; confirmed / roles / Builder sends files.
 "Build a portal with alerts. You publish it on 8 June 2028." => confirmed / deliverables / Portal;
 confirmed / features / Alerts; confirmed / roles / Builder publishes; confirmed / timeline / 8 June 2028.
 

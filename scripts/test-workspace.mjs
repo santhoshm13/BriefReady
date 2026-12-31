@@ -24,6 +24,10 @@ try {
     const click = (name) => page.getByRole("button", { name, exact: true }).first().click();
     const input = page.getByLabel("Client message");
     await page.goto(url, { timeout: 30000 });
+    await click("Audit");
+    await page.locator(".benchmark > summary").click();
+    assert.equal(await page.locator(".benchmark li").count(),15);
+    await click("Review");
     await click("Analyze request");
     await page.locator(".request [role=alert]").waitFor();
     assert.equal(calls, 0);
@@ -36,6 +40,16 @@ try {
     await page.getByText("Temporary outage").waitFor();
     assert.equal(await input.inputValue(), bakeryRequest.text);
     await click("Analyze request");
+    await click("View verification audit 1 blocked");
+    await page.locator(".filter2").click();
+    assert.equal(await page.locator(".auditRow").count(),1);
+    assert.match(await page.locator(".blockReason").innerText(), /number/i);
+    await page.locator(".auditRow .quote").click();
+    assert.equal(await page.locator("mark").textContent(),"bakery website");
+    await page.locator(".filter1").click();
+    assert.equal(await page.locator(".auditRow").count(),4);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await click("Review");
     await page.locator("#group-excluded .quote").click();
     assert.equal(await page.locator("mark").textContent(), "No online payments yet");
     await click("Resolve Fulfilment method");

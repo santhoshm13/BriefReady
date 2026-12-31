@@ -1,5 +1,15 @@
 # BriefReady · Live Gemini extraction benchmark
 
+## Product and date checks · 31 December 2026, 1:52 PM IST
+
+The Audit tab displays the [recorded synthetic examples](../lib/ai/benchmark.json) for this run. It calculates the quote counts and mean duration from the snapshot. The current request is evaluated separately. Opening Audit makes no Gemini request.
+
+The first run of the updated prompt kept the site separate from the disputed page counts but marked 15 March 2027 unclear. I added a firm calendar deadline example alongside the relative date example. The extractor can also separate an explicitly requested product when the model returns only two disputed counts. This narrow rule requires quoted quantities and a direct request, and skips tentative requests.
+
+In the next continuous live run, all 15 original cases met their extraction expectations under manual review. All 49 returned quotations matched their stated source lines. Mean request time was 1.62 seconds and the slowest request took 2.98 seconds. The extra member portal, poster and recipe finder cases met their expectations with 14 matching quotes out of 14. These are known development cases, not an estimate of accuracy on new clients or a test of the final checklist. The three extra requests are not included in the dashboard totals.
+
+Reproduce with `npm run benchmark:ai` and, separately, `npm run benchmark:ai -- 16 17 18`. The model can return different answers on successive runs. Inspect meaning and status as well as exact quotations before publishing another result.
+
 ## Revised extraction · 31 December 2026, 1:05 PM IST
 
 Same model and 15 synthetic requests. The revised instructions separate the product from vague attributes, split responsibilities from deliverables and distinguish exclusions from approved work. Local rules flag selected explicit exclusions, simple relative deadlines and competing unqualified page or screen counts. The full verifier still needs to inspect context, negation beyond the quoted words, numbers and unsupported claims.

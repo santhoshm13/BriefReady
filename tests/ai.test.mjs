@@ -61,6 +61,22 @@ function completion(text, finishReason = "STOP") {
   return { candidates: [{ finishReason, content: { role: "model", parts: [{ text }] } }] };
 }
 
+test("an explicit product survives a size dispute without inventing a total", () => {
+  const items = ["4 screens", "7 screens"].map((quote,i) => ({
+    ...candidates[0], lineId:i+2, quote, claim:quote, id:String(i), status:"unclear"
+  }));
+  const text = "\r\nWe need a mobile app with 4 screens.\r\nWe need 7 screens.";
+  const rows = guardCandidates(items,text);
+  assert.equal(rows.length,3);
+  assert.equal(rows[0].lineId,2);
+  assert.equal(rows[0].quote,"mobile app");
+  assert.equal(rows[0].status,"confirmed");
+  assert.deepEqual(guardCandidates(rows,text),rows);
+  assert.deepEqual(guardCandidates(items,text.replace("We need a","Maybe we need a")),items);
+  assert.deepEqual(guardCandidates(items,text+" Cancel the app."),items);
+  assert.deepEqual(guardCandidates([],text),[]);
+});
+
 test("rejects blank input and missing credentials before calling Gemini", async () => {
   delete process.env.GEMINI_API_KEY;
   await assert.rejects(extractRequirements(" \n "), { code: "EMPTY_INPUT" });
