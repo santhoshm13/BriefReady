@@ -79,9 +79,10 @@ test("conflicting counts remain open and never become two checklist promises", (
 
 test("protects against unsupported quotes and stripped negations", () => {
   const candidate = { ...bakeryCandidates[1], quote: "online payments", claim: "Online payments" };
-  for (const input of ["Do not include online payments", "Do not include checkout"]) {
-    assert.equal(verifyFindings(input, [candidate]).blockedClaims.length, 1);
-  }
+  const negative = verifyFindings("Do not include online payments", [candidate]);
+  assert.equal(negative.findings[0].status,"excluded");
+  assert.deepEqual(buildReview(negative).checklist,[]);
+  assert.equal(verifyFindings("Do not include checkout", [candidate]).blockedClaims.length,1);
 });
 
 test("held counts never appear as confirmed rows and answers survive reload", () => {

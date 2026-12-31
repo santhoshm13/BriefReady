@@ -1073,6 +1073,7 @@ dialog label {
   background:white;
 }
 .auditTools input:focus-visible { outline:3px solid #9581ff; outline-offset:2px; }
+.modeSelect { width:100%; margin-bottom:12px; font-size:14px; }
 .decisionLog { border-top:1px solid var(--edge); margin-top:16px; padding-top:12px; }
 .decisionLog div { margin-top:8px; padding:9px 12px; background:#f8f8fc; border-radius:8px; }
 .decisionLog strong { color:var(--ink); }

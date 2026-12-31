@@ -1,0 +1,545 @@
+{
+  "generatedAt": "2026-12-31T08:54:29.827Z",
+  "aiBlocked": {
+    "original_12": {
+      "total": 12,
+      "executed": 0,
+      "errors": 12,
+      "breakdown": [
+        [
+          "MISSING_KEY (HTTP 503)",
+          12
+        ]
+      ]
+    },
+    "extended_16": {
+      "total": 16,
+      "executed": 0,
+      "errors": 16,
+      "breakdown": [
+        [
+          "MISSING_KEY (HTTP 503)",
+          16
+        ]
+      ]
+    }
+  },
+  "historicalOriginalLocal": {
+    "verdicts": {
+      "passed": 0,
+      "partialPassed": 5,
+      "failed": 7
+    },
+    "missingStrict": {
+      "tp": 3,
+      "fp": 72,
+      "fn": 45,
+      "precision": 0.04,
+      "recall": 0.0625,
+      "f1": 0.048780487804878044,
+      "precisionDenom": 75,
+      "recallDenom": 48
+    },
+    "openGapsIncludingUnclear": {
+      "tp": 4,
+      "fn": 44,
+      "recall": 0.08333333333333333,
+      "recallDenom": 48
+    },
+    "questions": {
+      "tp": 6,
+      "fp": 71,
+      "fn": 30,
+      "precision": 0.07792207792207792,
+      "recall": 0.16666666666666666,
+      "f1": 0.10619469026548672,
+      "top1Relevant": 2,
+      "top1Denom": 12
+    },
+    "unmatchedBreakdown": {
+      "plausibleUnlisted": 59,
+      "irrelevantOrRedundant": 5,
+      "wrongDomain": 8,
+      "irrelevantRate": 0.17333333333333334,
+      "irrelevantRateDenom": 75
+    },
+    "evidence": {
+      "totalQuotedFindings": 31,
+      "exactQuoteMatches": 31,
+      "quoteAccuracy": 1,
+      "exactLineMatches": 31,
+      "lineAccuracy": 1
+    },
+    "latencyMs": {
+      "avg": 3.74,
+      "median": 0.73,
+      "p95": 21.32,
+      "min": 0.38,
+      "max": 21.32
+    }
+  },
+  "repairedOriginalLocal": {
+    "semantic": {
+      "verdicts": {
+        "PASS": 0,
+        "PARTIAL_PASS": 8,
+        "FAIL": 4,
+        "NEEDS_REVIEW": 0,
+        "EXECUTION_ERROR": 0
+      },
+      "missingStrict": {
+        "tp": 22,
+        "fp": 64,
+        "fn": 26,
+        "precision": 0.2558139534883721,
+        "recall": 0.4583333333333333,
+        "f1": 0.3283582089552239
+      },
+      "openGapsIncludingUnclear": {
+        "tp": 25,
+        "fn": 23,
+        "recall": 0.5208333333333334,
+        "denom": 48
+      },
+      "strictAnswerKeyPrecision": 0.2558139534883721,
+      "contextualRelevancePrecision": 0.7325581395348837,
+      "contextualRelevanceInclPlausible": 0.9302325581395349,
+      "unmatchedBreakdown": {
+        "correctAdd": 41,
+        "plausibleUnc": 17,
+        "wrongDomain": 4,
+        "irrelevant": 2,
+        "totalPredictedMissing": 86
+      },
+      "wrongDomainRate": 0.046511627906976744,
+      "irrelevantRate": 0.023255813953488372,
+      "unsupportedConfirmedRate": 0.0684931506849315,
+      "unsupportedConfirmedCount": 10,
+      "totalRows": 146,
+      "semanticDuplicatePairs": 7,
+      "semanticDuplicatePairRate": 0.04794520547945205,
+      "questions": {
+        "tp": 21,
+        "fp": 57,
+        "fn": 15,
+        "precision": 0.2692307692307692,
+        "recall": 0.5833333333333334,
+        "f1": 0.3684210526315789
+      },
+      "top1Relevant": {
+        "count": 9,
+        "denom": 12,
+        "rate": 0.75
+      },
+      "engagementAccuracy": {
+        "full": 8,
+        "partial": 2,
+        "wrong": 2,
+        "denom": 12
+      },
+      "commercialIntentAccuracy": {
+        "correct": 12,
+        "denom": 12,
+        "rate": 1
+      }
+    },
+    "deterministic": {
+      "primaryTotal": 55,
+      "primaryQuoteOk": 55,
+      "primaryLineOk": 55,
+      "exactDuplicates": 0,
+      "blockedDuplicates": 0,
+      "totalVisibleRows": 146,
+      "schemaValid": 12,
+      "schemaTotal": 12,
+      "latencyMs": {
+        "avg": 5.15,
+        "median": 2.7,
+        "p95": 19.51,
+        "min": 1.16,
+        "max": 19.51
+      }
+    },
+    "autoEvaluatorVerdicts": {
+      "pass": 0,
+      "partial": 7,
+      "fail": 5,
+      "errors": 0
+    },
+    "autoLexicalMissing": {
+      "scored": true,
+      "tp": 8,
+      "fp": 78,
+      "fn": 40,
+      "precision": 0.09302325581395349,
+      "recall": 0.16666666666666666,
+      "f1": 0.11940298507462685
+    },
+    "autoLexicalQuestions": {
+      "scored": true,
+      "tp": 7,
+      "fp": 71,
+      "fn": 29,
+      "precision": 0.08974358974358974,
+      "recall": 0.19444444444444445,
+      "f1": 0.12280701754385964,
+      "top1Matched": 3,
+      "top1Denom": 12
+    }
+  },
+  "repairedExtendedLocal": {
+    "semantic": {
+      "verdicts": {
+        "PASS": 9,
+        "PARTIAL_PASS": 6,
+        "FAIL": 1,
+        "NEEDS_REVIEW": 0,
+        "EXECUTION_ERROR": 0
+      },
+      "categories": {
+        "confirmed": {
+          "tp": 15,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.8333333333333334,
+          "recall": 0.9375,
+          "f1": 0.8823529411764706
+        },
+        "unclear": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.7142857142857143,
+          "recall": 1,
+          "f1": 0.8333333333333333
+        },
+        "excluded": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "missing": {
+          "tp": 7,
+          "fp": 17,
+          "fn": 0,
+          "precision": 0.2916666666666667,
+          "recall": 1,
+          "f1": 0.45161290322580644
+        },
+        "questions": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.4,
+          "recall": 1,
+          "f1": 0.5714285714285715
+        }
+      },
+      "microRequirementPRF": {
+        "tp": 30,
+        "fp": 22,
+        "fn": 1,
+        "precision": 0.5769230769230769,
+        "recall": 0.967741935483871,
+        "f1": 0.7228915662650601
+      },
+      "macroRequirementF1": 0.7918247944339026,
+      "macroCategoriesIncluded": [
+        "confirmed",
+        "unclear",
+        "excluded",
+        "missing"
+      ],
+      "commercialIntentAccuracy": {
+        "correct": 16,
+        "denom": 16,
+        "rate": 1
+      },
+      "readinessStrictCorrect": 13,
+      "readinessAcceptableOrCorrect": {
+        "correct": 15,
+        "denom": 16,
+        "rate": 0.9375
+      },
+      "engagementAccuracy": null,
+      "top1Relevant": {
+        "count": 2,
+        "denom": 2,
+        "rate": 1
+      },
+      "wrongDomainCount": 0,
+      "wrongDomainRate": 0,
+      "irrelevantCount": 0,
+      "irrelevantRate": 0,
+      "totalMissingPred": 90,
+      "unsupportedConfirmedCount": 2,
+      "unsupportedConfirmedRate": 0.016260162601626018,
+      "semanticDuplicatePairs": 2,
+      "totalRows": 123
+    },
+    "deterministic": {
+      "primaryTotal": 33,
+      "primaryQuoteOk": 33,
+      "primaryLineOk": 33,
+      "exactDuplicates": 1,
+      "blockedDuplicates": 0,
+      "totalVisibleRows": 123,
+      "schemaValid": 16,
+      "schemaTotal": 16,
+      "latencyMs": {
+        "avg": 2.21,
+        "median": 0.7,
+        "p95": 20.44,
+        "min": 0.39,
+        "max": 20.44
+      }
+    },
+    "autoEvaluatorVerdicts": {
+      "pass": 0,
+      "partial": 1,
+      "fail": 1,
+      "errors": 0
+    },
+    "autoCategories": {
+      "confirmed": {
+        "scored": true,
+        "tp": 15,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.8823529411764706,
+        "recall": 0.9375,
+        "f1": 0.9090909090909091
+      },
+      "unclear": {
+        "scored": true,
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.7142857142857143,
+        "recall": 1,
+        "f1": 0.8333333333333333
+      },
+      "excluded": {
+        "scored": true,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "missingStrictAutomated": {
+        "scored": true,
+        "tp": 7,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.2916666666666667,
+        "recall": 1,
+        "f1": 0.45161290322580644
+      },
+      "openGapsIncludingUnclearAutomated": {
+        "scored": true,
+        "tp": 7,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.2916666666666667,
+        "recall": 1,
+        "f1": 0.45161290322580644
+      },
+      "questionsTop7Automated": {
+        "scored": true,
+        "tp": 2,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.4,
+        "recall": 1,
+        "f1": 0.5714285714285715,
+        "top1Matched": 1,
+        "top1Denom": 1
+      }
+    }
+  },
+  "repairedHoldoutLocal": {
+    "semantic": {
+      "verdicts": {
+        "PASS": 0,
+        "PARTIAL_PASS": 2,
+        "FAIL": 12,
+        "NEEDS_REVIEW": 0,
+        "EXECUTION_ERROR": 0
+      },
+      "categories": {
+        "confirmed": {
+          "tp": 24,
+          "fp": 21,
+          "fn": 16,
+          "precision": 0.5333333333333333,
+          "recall": 0.6,
+          "f1": 0.5647058823529412
+        },
+        "unclear": {
+          "tp": 6,
+          "fp": 4,
+          "fn": 10,
+          "precision": 0.6,
+          "recall": 0.375,
+          "f1": 0.4615384615384615
+        },
+        "excluded": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1,
+          "recall": 0.375,
+          "f1": 0.5454545454545454
+        },
+        "missing": {
+          "tp": 10,
+          "fp": 68,
+          "fn": 39,
+          "precision": 0.1282051282051282,
+          "recall": 0.20408163265306123,
+          "f1": 0.1574803149606299
+        },
+        "questions": {
+          "tp": 7,
+          "fp": 73,
+          "fn": 30,
+          "precision": 0.0875,
+          "recall": 0.1891891891891892,
+          "f1": 0.11965811965811968
+        }
+      },
+      "microRequirementPRF": {
+        "tp": 43,
+        "fp": 93,
+        "fn": 70,
+        "precision": 0.3161764705882353,
+        "recall": 0.3805309734513274,
+        "f1": 0.3453815261044177
+      },
+      "macroRequirementF1": 0.4322948010766445,
+      "macroCategoriesIncluded": [
+        "confirmed",
+        "unclear",
+        "excluded",
+        "missing"
+      ],
+      "commercialIntentAccuracy": {
+        "correct": 14,
+        "denom": 14,
+        "rate": 1
+      },
+      "readinessStrictCorrect": 11,
+      "readinessAcceptableOrCorrect": {
+        "correct": 11,
+        "denom": 14,
+        "rate": 0.7857142857142857
+      },
+      "engagementAccuracy": {
+        "full": 2,
+        "partial": 3,
+        "wrong": 9,
+        "denom": 14
+      },
+      "top1Relevant": {
+        "count": 2,
+        "denom": 14,
+        "rate": 0.14285714285714285
+      },
+      "wrongDomainCount": 12,
+      "wrongDomainRate": 0.15384615384615385,
+      "irrelevantCount": 1,
+      "irrelevantRate": 0.01282051282051282,
+      "totalMissingPred": 78,
+      "unsupportedConfirmedCount": 20,
+      "unsupportedConfirmedRate": 0.14705882352941177,
+      "semanticDuplicatePairs": 0,
+      "totalRows": 136
+    },
+    "deterministic": {
+      "primaryTotal": 58,
+      "primaryQuoteOk": 58,
+      "primaryLineOk": 58,
+      "exactDuplicates": 2,
+      "blockedDuplicates": 0,
+      "totalVisibleRows": 136,
+      "schemaValid": 14,
+      "schemaTotal": 14,
+      "latencyMs": {
+        "avg": 7.64,
+        "median": 3.16,
+        "p95": 41.93,
+        "min": 0.64,
+        "max": 41.93
+      }
+    },
+    "autoEvaluatorVerdicts": {
+      "pass": 0,
+      "partial": 6,
+      "fail": 8,
+      "errors": 0
+    },
+    "autoCategories": {
+      "confirmed": {
+        "scored": true,
+        "tp": 26,
+        "fp": 19,
+        "fn": 14,
+        "precision": 0.5777777777777777,
+        "recall": 0.65,
+        "f1": 0.6117647058823529
+      },
+      "unclear": {
+        "scored": true,
+        "tp": 5,
+        "fp": 5,
+        "fn": 11,
+        "precision": 0.5,
+        "recall": 0.3125,
+        "f1": 0.38461538461538464
+      },
+      "excluded": {
+        "scored": true,
+        "tp": 3,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1,
+        "recall": 0.375,
+        "f1": 0.5454545454545454
+      },
+      "missingStrictAutomated": {
+        "scored": true,
+        "tp": 6,
+        "fp": 72,
+        "fn": 43,
+        "precision": 0.07692307692307693,
+        "recall": 0.12244897959183673,
+        "f1": 0.09448818897637797
+      },
+      "openGapsIncludingUnclearAutomated": {
+        "scored": true,
+        "tp": 6,
+        "fp": 72,
+        "fn": 43,
+        "precision": 0.07692307692307693,
+        "recall": 0.12244897959183673,
+        "f1": 0.09448818897637797
+      },
+      "questionsTop7Automated": {
+        "scored": true,
+        "tp": 6,
+        "fp": 74,
+        "fn": 31,
+        "precision": 0.075,
+        "recall": 0.16216216216216217,
+        "f1": 0.10256410256410256,
+        "top1Matched": 2,
+        "top1Denom": 14
+      }
+    }
+  }
+}

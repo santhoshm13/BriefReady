@@ -1,3 +1,4 @@
+import { admitted } from "@/lib/verifier/api";
 import { z } from "zod";
 import { ExtractionError, generateJson } from "@/lib/ai/extract";
 import { validateMatches } from "@/lib/workspace/reply";
@@ -42,16 +43,18 @@ function error(message: string, status: number) {
 
 export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.includes("application/json")) return error("Expected JSON.",415);
+  if (Number(request.headers.get("content-length")) > 240000) return error("Reply is too long.",413);
   const raw = await request.text();
   if (raw.length > 60000) return error("This reply and its context are too long.",413);
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return error("Invalid JSON.",400); }
   const parsed = input.safeParse(body);
   if (!parsed.success) return error("Check the reply and project questions.",400);
+  if (!admitted(request)) return error("Request limit reached. Retry in a minute.",429);
   const {reply, targets} = parsed.data;
   for (let attempt=0; attempt<2; attempt++) {
     try {
-      const result = await generateJson(JSON.stringify(parsed.data), instruction, schema);
+      const result = await generateJson(JSON.stringify(parsed.data), instruction, schema, request.signal);
       const {matches} = output.parse(JSON.parse(result));
       if (matches.length > 80) return error("Split this reply into smaller messages.",422);
       return Response.json({suggestions:validateMatches(reply, targets, matches)}, {

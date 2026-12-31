@@ -25,8 +25,8 @@ function Benchmark() {
         Recorded test run · {benchmark.date} · {benchmark.model}
       </p>
       <p className="hint">
-        Live synthetic requests, separate from this draft. Case 15 needed one retry after a service
-        error. Times cover successful calls only. Grades reflect evidence and scenario checks.
+        Live synthetic requests through the integrated API. Case 14 correctly rejected a greeting.
+        Times include all 15 responses. Grades reflect evidence and scenario checks.
       </p>
       <div className="benchScore">
         <span>
@@ -142,6 +142,16 @@ export function Audit({
           );
         })}
       </div>
+      {result.insights && <details className="decisionLog">
+        <summary>Source analysis · {result.insights.estimate}</summary>
+        <p className="hint">{result.insights.domains.join(" · ")}</p>
+        <p className="hint">{result.insights.engagements.join(" · ")}</p>
+        {result.telemetry && <p className="hint">{result.telemetry.attempts} API attempt(s)
+          {result.telemetry.usage.map((u,i)=><span key={i}> · {u.model}
+            {u.total !== undefined && " · " + u.total + " tokens"}
+            {u.costUsd !== undefined && " · estimated $" + u.costUsd.toFixed(5)}</span>)}
+        </p>}
+      </details>}
       <div className="quoteScore">
         <Quote />
         <strong>
@@ -221,6 +231,9 @@ export function Audit({
               </p>}
               <small>
                 Extracted as {item.status}
+                {item.id.startsWith("local-") && " · Local matching"}
+                {item.support && " · " + item.support}
+                {item.phase && " · " + item.phase}
                 {item.id.startsWith("source-product-") && " · Product separated by rule"}
                 {held && " · Linked to a conflict"}
                 {decision &&

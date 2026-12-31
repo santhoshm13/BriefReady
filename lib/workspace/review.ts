@@ -9,8 +9,12 @@ export function replay(result: AnalysisResult, decisions: Decision[] = result.de
   const findings = result.findings.filter((f): f is VerifiedFinding => f.status !== "missing");
   const legacyIds = new Map(result.findings.filter(f => f.status === "missing" && f.id === "missing-" + f.topic)
     .map(f => [f.id, f.topic]));
-  return buildReview({findings, blockedClaims:result.blockedClaims},
-    decisions.map(d => ({...d, findingId:legacyIds.get(d.findingId) ?? d.findingId})));
+  const review = buildReview({findings, blockedClaims:result.blockedClaims, partial:result.partial},
+    decisions.map(d => ({...d, findingId:legacyIds.get(d.findingId) ?? d.findingId})), result.insights);
+  if (result.mode) review.mode = result.mode;
+  if (result.partial) review.partial = true;
+  if (result.telemetry) review.telemetry = result.telemetry;
+  return review;
 }
 
 export function reviewRows(review: Review) {

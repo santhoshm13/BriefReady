@@ -39,6 +39,8 @@ import { Illustration } from "./illustration";
 import { Audit } from "./audit";
 import { Reply } from "./reply";
 import { auditEvidence } from "@/lib/ai/audit";
+import { localReview } from "@/lib/analysis/local";
+import { integratedReview } from "@/lib/workspace/integrated";
 
 const presets = [
   {
@@ -141,6 +143,7 @@ export default function Workspace() {
   const [ready, setReady] = useState(false);
   const [storage, setStorage] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [local, setLocal] = useState(false);
   const [error, setError] = useState("");
   const [tab, setTab] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -245,6 +248,7 @@ export default function Workspace() {
     )
       return;
     setDraft(blank);
+    setLocal(false);
     setHistory([]);
     setError("");
     setTab(0);
@@ -269,6 +273,23 @@ export default function Workspace() {
       return;
     }
     if (modified && !confirm("A new analysis will replace your manual decisions. Continue?")) return;
+    if (local) {
+      try {
+        const verified = localReview(text);
+        if (!verified.findings.length) return setError("Local matching found no supported work. Add details or try Gemini.");
+        const review = integratedReview({...verified, partial:true});
+        setDraft({text,source:text,result:replay({...review,mode:"local"})});
+        setHistory([]);
+        setError("");
+        setSelected("");
+        setEditing(false);
+        setTab(0);
+        requestAnimationFrame(()=>focusSection(right.current));
+      } catch {
+        setError("Local matching failed. Your previous draft is preserved.");
+      }
+      return;
+    }
     const request = new AbortController();
     controller.current = request;
     setBusy(true);
@@ -473,6 +494,11 @@ export default function Workspace() {
             {hasReview ? (
               <>
                 <Source text={source} selected={inspected} blocked={result.blockedClaims.some(c=>c.id===selected)} />
+                {result.mode && <p className="hint">
+                  {result.mode === "local" ? "Local review · limited coverage" :
+                    result.partial ? "Gemini · partial verification" : "Gemini · source checked"}
+                  {result.telemetry && " · " + (result.telemetry.elapsedMs/1000).toFixed(1) + " s"}
+                </p>}
                 {inspected ? <div className="sourceSelection">
                   <span role="status">Line {inspected.lineId} · {result.blockedClaims.some(c=>c.id===selected)
                     ? "Blocked claim" : topics[inspected.topic]}</span>
@@ -584,6 +610,11 @@ export default function Workspace() {
                     ))}
                   </div>
                 </div>
+                <select aria-label="Analysis mode" className="modeSelect" disabled={busy || !ready}
+                  value={local ? "local" : "ai"} onChange={e=>{setLocal(e.target.value==="local"); setError("");}}>
+                  <option value="ai">Gemini analysis</option>
+                  <option value="local">Local review · limited coverage</option>
+                </select>
                 <button className="primary" disabled={busy || !ready || oversize} onClick={analyze}>
                   {busy ? (
                     <>
@@ -615,7 +646,8 @@ export default function Workspace() {
                 )}
                 <p className="privacy">
                   <ShieldCheck />
-                  Sent to Gemini for analysis. Remove sensitive details first.
+                  {local ? "Runs on this device. Reply matching still uses Gemini." :
+                    "Sent to Gemini for analysis. Remove sensitive details first."}
                 </p>
               </>
             )}

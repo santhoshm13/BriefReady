@@ -12,7 +12,9 @@
     "demo:review": "node tests/rules/demo.mjs",
     "check": "npm run typecheck && npm run lint && npm test",
     "test:workspace": "node --import tsx scripts/test-workspace.mjs",
-    "test:ai": "node --conditions=react-server --import tsx --test tests/ai.test.mjs",
+    "test:ai": "node --conditions=react-server --import tsx --test tests/ai.test.mjs tests/api/*.test.mjs",
+    "eval:dataset": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/evaluate.ts",
+    "test:integrated": "node --import tsx scripts/test-integrated.mjs",
     "smoke:ai": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/smoke-ai.ts",
     "benchmark:ai": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/benchmark-ai.ts"
   },

@@ -112,7 +112,8 @@ function sourceFact(f: VerificationResult["findings"][number]): Fact {
 }
 
 /** Always replay against the original verification result, never a previous review. */
-export function buildReview(verified: VerificationResult, decisions: readonly Decision[] = []): Review {
+export function buildReview(verified: VerificationResult, decisions: readonly Decision[] = [],
+  insights?: AnalysisResult["insights"]): Review {
   const findings: Finding[] = verified.findings.map((f) => ({ ...f }));
   const blockedClaims = verified.blockedClaims.map((f) => ({ ...f }));
   const used = new Set([...findings, ...blockedClaims].map((f) => f.id));
@@ -274,6 +275,14 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     const id = gap(issue.key, issue.topic, issue.label, issue.reason, issue.prompt);
     if (pending.has(id)) warnings.push(issue.reason);
   }
+  for (const extra of insights?.gaps ?? []) {
+    if (extra.parentId && !current().some(f => f.id === extra.parentId && f.status === "confirmed")) continue;
+    if ([...pending.values()].some(p => p.question === extra.question)) continue;
+    const blocker = extra.priority === "critical" || extra.priority === "high";
+    gap(extra.id,extra.topic,extra.title,extra.impact,{
+      question:extra.question,rank:blocker ? 7 : 13, priority:blocker ? "blocker" : "risk",options:["Other"],
+    });
+  }
   const effective = current();
   for (const fact of effective) {
     if (fact.status === "unclear") pending.set(fact.id, clarify(fact.topic, fact.text, ctx));
@@ -326,13 +335,14 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
   const blockers = steps.map((step) => step.findingId);
   const checklist = buildChecklist(dimensions);
   const hasDeliverable = dimensions.some((d) => d.topic === "deliverables" && d.agreed.length > 0);
-  const readyToQuote = !blockers.length && hasDeliverable;
+  const readyToQuote = !verified.partial && !blockers.length && hasDeliverable;
   const topicsToResolve = [...new Set(steps.map((step) => labels[step.topic]))];
   const summary = readyToQuote
     ? ranked.length
       ? "Ready to quote. Optional questions remain."
       : "Ready to quote. No open decisions."
     : [
+        verified.partial && "Review incomplete evidence in the audit before quoting.",
         !hasDeliverable && "Confirm a deliverable before quoting.",
         steps.length > 0 && "Resolve before quoting — " + topicsToResolve.join(", ") + ".",
       ]
@@ -340,6 +350,8 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
         .join(" ");
   if (!readyToQuote && mentioned.size) warnings.push(summary);
   return {
+    ...(verified.partial && {partial:true}),
+    ...(insights && {insights}),
     quoteGuidance: { summary, steps },
     findings,
     blockedClaims,

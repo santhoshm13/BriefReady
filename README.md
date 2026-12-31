@@ -18,7 +18,11 @@ For the production build use `npm run build` followed by `npm start`. For browse
 
 Prabanjan’s review and export engine from `ab1b5b8` is integrated. The API uses `lib/rules/index.ts` and the editor replays decisions through that same function. `lib/workspace/review.ts` maps its results to visible rows. `lib/outputs/index.ts` supplies the brief, checklist and question formats. See [Prabanjan’s module notes](docs/PRABANJAN.md) for the annotated benchmark and decision API.
 
-Santhosh’s verification branch is still pending. Preserve the original verified findings, offsets, IDs and blocked claims when replacing `lib/workspace/verify.ts`. The browser and server must agree on the full Review response. Do not use hand-labelled test data in production.
+Santhosh’s backend from `e74b96e` handles request validation, per-process request limits, provider retries, source verification and domain analysis. The API uses `reconcile` and `integratedReview` to preserve evidence and send domain follow-ups through the editable review engine. The audit shows the original analysis and available usage figures. Partial and local results require further review before quoting. Local review runs in the browser. Reply matching sends the reply and scope to Gemini only when requested.
+
+With the server running, use `npm run test:integrated` to submit the 15 synthetic requests to the live API. Set `BRIEFREADY_URL` to override the default http://127.0.0.1:3210. This consumes Gemini quota. The runner records responses in an ignored JSON file and checks source spans and browser replay. Run `node --import tsx scripts/score-ai.mjs <filename>` to score the saved responses. The greeting should return HTTP 422. The evaluation reports imported from the backend branch describe earlier builds.
+
+For a demo, analyze the bakery example, inspect the payment exclusion in Audit, then open Questions and choose Review client reply. Try “Pickup only. Our budget is ₹25,000. Launch by 19 March 2027.” Approve the matches and check the brief. For a second example, compare conflicting page totals and confirm that neither reaches the checklist until resolved.
 
 Run `npm run demo:review -- 6` for the offline conflict example. `npm test` runs the rules, integration, contract and AI tests. The browser suite also checks rejection of stale edits and copy fallback.
 

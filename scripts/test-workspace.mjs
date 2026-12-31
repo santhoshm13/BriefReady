@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { bakeryCandidates, bakeryRequest } from "../tests/fixtures/bakery.ts";
-import { verifyFindings } from "../lib/workspace/verify.ts";
-import { buildReview } from "../lib/rules/index.ts";
+import { reconcile } from "../lib/analysis/local.ts";
+import { integratedReview } from "../lib/workspace/integrated.ts";
 import { validateMatches } from "../lib/workspace/reply.ts";
 
 const url = process.env.BRIEFREADY_URL || "http://localhost:3000";
@@ -19,7 +19,7 @@ try {
       if (calls === 1)
         return route.fulfill({ status: 503, json: { error: { message: "Temporary outage" } } });
       return route.fulfill({
-        json: buildReview(verifyFindings(bakeryRequest.text, bakeryCandidates), []),
+        json: integratedReview(reconcile(bakeryRequest.text, bakeryCandidates)),
       });
     });
     const click = (name) => page.getByRole("button", { name, exact: true }).first().click();
@@ -55,7 +55,7 @@ try {
     await click("View verification audit 1 blocked");
     await page.locator(".filter2").click();
     assert.equal(await page.locator(".auditRow").count(),1);
-    assert.match(await page.locator(".blockReason").innerText(), /number/i);
+    assert.match(await page.locator(".blockReason").innerText(), /page count/i);
     await page.locator(".auditRow .quote").click();
     assert.equal(await page.locator("mark").textContent(),"bakery website");
     await page.locator(".filter1").click();
@@ -146,9 +146,9 @@ try {
     await page.reload();
     await page.locator(".finding strong").filter({hasText:"₹25,000"}).waitFor();
     await click("Audit");
-    await page.locator(".decisionLog summary").click();
-    assert.match(await page.locator(".decisionLog").innerText(),/₹25,000/);
-    assert.doesNotMatch(await page.locator(".decisionLog").innerText(),/We supply photos/);
+    await page.locator(".decisionLog summary").filter({hasText:"Current decisions"}).click();
+    assert.match(await page.locator(".decisionLog").filter({hasText:"Current decisions"}).innerText(),/₹25,000/);
+    assert.doesNotMatch(await page.locator(".decisionLog").filter({hasText:"Current decisions"}).innerText(),/We supply photos/);
     await click("Questions");
     assert.match(await page.locator(".review").innerText(), /Who will supply/);
     assert.doesNotMatch(await page.locator(".review").innerText(), /What budget/);
@@ -180,6 +180,15 @@ try {
     await page.reload();
     await page.getByText(/Recovered your message/).waitFor();
     assert.equal(await input.inputValue(),"Recover this request");
+    await page.getByLabel("Analysis mode").selectOption("local");
+    await input.fill(bakeryRequest.text);
+    await click("Analyze request");
+    await page.locator(".request .hint").filter({hasText:"Local review · limited coverage"}).waitFor();
+    await page.locator(".coverage").waitFor();
+    assert.equal(calls,2);
+    await page.reload();
+    await page.locator(".coverage").waitFor();
+    assert.doesNotMatch(await page.locator(".coverage").innerText(),/Ready to quote/);
     assert.deepEqual(errors, []);
     console.log("Workspace journey passed at", width, "px");
     await page.close();

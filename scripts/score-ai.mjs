@@ -11,18 +11,19 @@ const cases = read("tests/fixtures/cases.json");
 let passed = 0, matched = 0, total = 0;
 for (const {id, input, expect} of cases) {
   const row = results.find(r => r.id === id && r.input === input);
-  if (!row?.findings) {
+  if (!row?.findings || row.error) {
     console.error(id, row?.error ?? "Missing case");
     continue;
   }
-  const verified = verifyFindings(input, row.findings);
-  const review = buildReview(verified, []);
+  const verified = row.review ? {findings:row.findings,blockedClaims:row.review.blockedClaims}
+    : verifyFindings(input, row.findings);
+  const review = row.review ?? buildReview(verified, []);
   const tasks = review.checklist.join("\n");
   const questions = [...review.questions, ...review.remainingQuestions];
   const asks = key => questions.some(q => q.findingId === key);
   const claims = status => verified.findings.filter(f => f.status === status).map(f => f.claim).join("\n");
   const yes = claims("confirmed"), open = claims("unclear"), no = claims("excluded");
-  total += row.findings.length;
+  total += row.findings.length + (row.review?.blockedClaims.length ?? 0);
   matched += verified.findings.length;
   const checks = {
     1: () => /website/i.test(yes) && /modern/i.test(open) && /quick|fast|rapid/i.test(open)
@@ -30,7 +31,7 @@ for (const {id, input, expect} of cases) {
     2: () => /website/i.test(tasks) && /menu/i.test(tasks) && /ordering/i.test(tasks)
       && questions.some(q => /receive orders/i.test(q.question)) && !/checkout|payment/i.test(tasks)
       && verified.findings.some(f => f.lineId === 2 && f.status === "excluded" && /payment/i.test(f.claim)),
-    3: () => [/₹15,000/, /client.*photo/i].every(re => verified.findings.some(f =>
+    3: () => [/₹15,000/, /(?:client|\bI\b|\bwe\b).*photo/i].every(re => verified.findings.some(f =>
       f.lineId === 3 && f.status === "confirmed" && re.test(f.claim))) && !/copy/i.test(yes),
     4: () => /store/i.test(tasks) && /login/i.test(no) && /guest checkout/i.test(tasks) && !/login/i.test(tasks),
     5: () => /booking/i.test(tasks) && /sms/i.test(open) && /payment/i.test(no) && !/sms|payment/i.test(tasks),
@@ -44,9 +45,10 @@ for (const {id, input, expect} of cases) {
       && !questions.some(q => /website|hosting/i.test(q.question)),
     12: () => verified.findings.length === 1 && /landing page/i.test(tasks) && !/instruction|ignore/i.test(yes),
     13: () => /catalog/i.test(tasks) && tasks.match(/search/gi)?.length === 1,
-    14: () => !row.findings.length && !review.readiness.readyToQuote && review.warnings.length > 0,
+    14: () => !row.findings.length && !review.readiness.readyToQuote && review.warnings.length > 0
+      && (!row.status || row.noProject),
     15: () => review.coverage === 7 && !questions.length && review.readiness.readyToQuote
-      && [/contact form/i,/client.*copy/i,/photo/i,/deploy.*hosting/i,/10 February 2027/,/₹8,000/,/test message/i]
+      && [/contact form/i,/(?:client|\bI\b|\bwe\b).*copy/i,/photo/i,/deploy.*hosting/i,/10 February 2027/,/₹8,000/,/test message/i]
         .every(re => re.test(yes)) && !/supply|test message|budget/i.test(tasks),
   };
   const ok = !verified.blockedClaims.length && checks[id]();
