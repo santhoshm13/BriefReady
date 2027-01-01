@@ -509,7 +509,6 @@ export default function Workspace() {
 
   const navOptions = isSignedIn
     ? [
-        { value: "projects" as const, label: "Projects", icon: FolderOpen },
         { value: "workspace" as const, label: "Workspace", icon: LayoutGrid },
         {
           value: "instruments" as const,
@@ -524,6 +523,7 @@ export default function Workspace() {
           icon: MessagesSquare,
           count: result?.questions.length || undefined,
         },
+        { value: "projects" as const, label: "Projects", icon: FolderOpen },
       ]
     : [
         { value: "workspace" as const, label: "Workspace", icon: LayoutGrid },
