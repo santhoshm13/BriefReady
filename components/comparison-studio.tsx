@@ -212,7 +212,7 @@ export function ComparisonStudio({
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 <div className="rounded-xl border border-[#63371f] bg-[#f8efe7] p-4 text-xs">
-                  <h4 className="font-semibold text-[#291913]">What Got Clearer</h4>
+                  <h3 className="font-semibold text-[#291913]">What Got Clearer</h3>
                   <ul className="mt-2 flex flex-col gap-1.5 text-[#503e36]">
                     {pair.scope.resolved.length ? (
                       pair.scope.resolved.map((q) => <li key={q}>• {q}</li>)
@@ -222,7 +222,7 @@ export function ComparisonStudio({
                   </ul>
                 </div>
                 <div className="rounded-xl border border-[#c29b80] bg-[#ffffff] p-4 text-xs">
-                  <h4 className="font-semibold text-[#291913]">What Was Added / Removed</h4>
+                  <h3 className="font-semibold text-[#291913]">What Was Added / Removed</h3>
                   <ul className="mt-2 flex flex-col gap-1.5 text-[#503e36]">
                     {pair.scope.changes.length ? (
                       pair.scope.changes.map((c) => (
@@ -239,7 +239,7 @@ export function ComparisonStudio({
                   </ul>
                 </div>
                 <div className="rounded-xl border border-dotted border-[#8d4a24] bg-[#ffefd3] p-4 text-xs">
-                  <h4 className="font-semibold text-[#291913]">What Still Needs Sign-Off</h4>
+                  <h3 className="font-semibold text-[#291913]">What Still Needs Sign-Off</h3>
                   <ul className="mt-2 flex flex-col gap-1.5 text-[#503e36]">
                     {pair.scope.conflicts.map((s) => (
                       <li key={s}>• Conflict: {s}</li>
@@ -303,7 +303,7 @@ export function ComparisonStudio({
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="rounded-lg border border-[#e4d8d0] bg-[#fcfaf8] p-3">
-                        <p className="br-mono mb-1 text-[10px] font-semibold text-[#695951]">
+                        <p className="br-mono mb-1 text-[11px] font-semibold text-[#695951]">
                           {labelFor(beforeKey)}
                         </p>
                         {dimA?.agreed.length ? (
@@ -313,7 +313,7 @@ export function ComparisonStudio({
                         )}
                       </div>
                       <div className="rounded-lg border border-[#e4d8d0] bg-[#ffffff] p-3">
-                        <p className="br-mono mb-1 text-[10px] font-semibold text-[#63371f]">
+                        <p className="br-mono mb-1 text-[11px] font-semibold text-[#63371f]">
                           {labelFor(afterKey)}
                         </p>
                         {dimB?.agreed.length ? (

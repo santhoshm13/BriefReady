@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { cloud } from "@/lib/workspace/projects";
 import type { ClientBrief, ClientResponse } from "@/lib/workspace/sharing";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -30,9 +31,12 @@ export default function ClientConfirmation() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-5 px-4 py-10">
-      <div className="flex items-center gap-2.5">
-        <BrandMark className="size-8" />
-        <span className="text-sm font-semibold text-[#291913]">BriefReady · Client review</span>
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5">
+          <BrandMark className="size-8" />
+          <span className="text-sm font-semibold text-[#291913]">BriefReady · Client review</span>
+        </div>
+        <ThemeToggle />
       </div>
       <div className="br-paper rounded-2xl p-6">
         {brief ? (

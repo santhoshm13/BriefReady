@@ -461,7 +461,7 @@ export function ProjectsDashboard({
                           label={draft.result!.readiness.readyToQuote ? "Quote-Ready" : "Clarification Pending"}
                         />
                         {blockers !== null && blockers > 0 && (
-                          <span className="br-mono text-[10px] font-semibold text-[#8d4a24]">
+                          <span className="br-mono text-[11px] font-semibold text-[#8d4a24]">
                             {blockers} blocker{blockers === 1 ? "" : "s"}
                           </span>
                         )}

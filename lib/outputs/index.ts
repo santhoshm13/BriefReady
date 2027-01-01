@@ -67,7 +67,9 @@ export function formatQuestions(
       "Subject: A few details for your project estimate\n\nHi,\n\nCould you confirm the following before I prepare the brief?",
   };
   const items = questions.map(({ question, options }, i) => {
-    const choices = options.filter(o => !/^other\b/i.test(o)).slice(0, 3).map((option, j) => "ABC"[j] + ") " + option);
+    const choices = options
+      .filter((o) => o.trim() && !/^other\b/i.test(o))
+      .map((option, j) => `${String.fromCharCode(65 + j)}) ${option}`);
     if (!choices.length) return (i + 1) + ". " + question;
     return (
       i +

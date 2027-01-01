@@ -165,7 +165,7 @@ export function ScopeInstruments({
                 {blocker && <AlertTriangle className="size-3.5 shrink-0 text-[#a03f2d]" aria-hidden="true" />}
               </span>
               <span className="relative mr-7 grid h-full content-center gap-1 border-x border-[#e5dad2]"
-                style={{backgroundImage:"linear-gradient(to right, #ebe5e0 1px, transparent 1px)",backgroundSize:"25% 100%"}}>
+                style={{backgroundImage:"linear-gradient(to right, var(--border-stone) 1px, transparent 1px)",backgroundSize:"25% 100%"}}>
                 {[quotes, open].map((value, i) => (
                   <span key={i} className={cn("relative h-2.5 rounded-r-sm", i ? "br-open-bar" : "br-quote-bar")}
                     style={{width: `${value / max * 100}%`}}>

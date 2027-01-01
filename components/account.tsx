@@ -13,6 +13,142 @@ import type { User } from "@supabase/supabase-js";
 import { Button } from "./ui/button";
 import { Pill } from "./ui/badge";
 
+export function AccountSidebar({
+  busy,
+  user,
+  hasSession = false,
+  activePage,
+  onHome,
+  onNew,
+  onProjects,
+  onHistory,
+  onReviews,
+  onGuide,
+  onSignIn,
+  onExit,
+}: {
+  busy: boolean;
+  user: User | null;
+  hasSession?: boolean;
+  activePage?: "projects" | "history" | "reviews" | "workspace";
+  onHome: () => void;
+  onNew: () => void;
+  onProjects: () => void;
+  onHistory: () => void;
+  onReviews: () => void;
+  onGuide: () => void;
+  onSignIn: () => void;
+  onExit: () => void;
+}) {
+  const [status, setStatus] = useState("");
+  const [waiting, setWaiting] = useState(false);
+  const name = user
+    ? String(user.user_metadata?.display_name || user.email?.split("@")[0] || "Account")
+    : "Guest workspace";
+  const links: Array<{
+    key: "home" | "new" | "projects" | "history" | "reviews" | "guide";
+    label: string;
+    icon: typeof House;
+    action: () => void;
+  }> = [
+    { key: "home", label: "Home", icon: House, action: onHome },
+    { key: "new", label: "New brief", icon: FilePlus, action: onNew },
+    ...(user
+      ? [
+          { key: "projects" as const, label: "My projects", icon: FolderOpen, action: onProjects },
+          { key: "history" as const, label: "Version history", icon: History, action: onHistory },
+          { key: "reviews" as const, label: "Client reviews", icon: ClipboardCheck, action: onReviews },
+        ]
+      : []),
+    { key: "guide", label: "How it works", icon: CircleHelp, action: onGuide },
+  ];
+
+  return (
+    <aside
+      aria-label="Account navigation"
+      data-slot="account-sidebar"
+      className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[232px] shrink-0 flex-col gap-4 overflow-y-auto border-r border-[#e4d8d0] bg-[#ffffff] p-4 lg:flex"
+    >
+      <div className="flex min-w-0 items-center gap-2.5 border-b border-[#e4d8d0] pb-3.5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#63371f] bg-[#f8efe7] text-[#63371f]">
+          <UserRound className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-[#291913]">{name}</p>
+          {user && <p className="truncate text-[11px] text-[#695951]">{user.email}</p>}
+        </div>
+      </div>
+
+      <nav aria-label={user ? "Signed-in links" : "Workspace links"} className="flex flex-col gap-1">
+        {links.map(({ key, label, icon: Icon, action }) => {
+          const isCurrent =
+            (key === "projects" && activePage === "projects") ||
+            (key === "history" && activePage === "history") ||
+            (key === "reviews" && activePage === "reviews");
+          return (
+            <button
+              key={key}
+              type="button"
+              disabled={busy || waiting}
+              onClick={action}
+              className={`br-focus flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium transition-colors disabled:opacity-50 ${
+                isCurrent
+                  ? "bg-[#f8efe7] text-[#291913]"
+                  : "text-[#503e36] hover:bg-[#f8efe7] hover:text-[#291913]"
+              }`}
+            >
+              <Icon className="size-4 shrink-0 text-[#63371f]" aria-hidden="true" />
+              <span className="truncate">{label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="mt-auto flex flex-col gap-2 border-t border-[#e4d8d0] pt-3">
+        {user ? (
+          <button
+            type="button"
+            disabled={busy || waiting}
+            onClick={async () => {
+              if (!cloud) return;
+              setWaiting(true);
+              try {
+                const { error } = await cloud.auth.signOut({ scope: "local" });
+                if (error) setStatus(error.message);
+                else onExit();
+              } catch {
+                setStatus("Sign out failed. Retry.");
+              } finally {
+                setWaiting(false);
+              }
+            }}
+            className="br-focus flex min-h-10 items-center gap-2.5 rounded-xl border border-[#8d4a24]/40 px-3 text-left text-sm font-medium text-[#63371f] transition-colors hover:bg-[#f3e9e2] disabled:opacity-50"
+          >
+            <LogOut className="size-4 shrink-0" aria-hidden="true" />
+            <span>Sign out</span>
+          </button>
+        ) : (
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={busy}
+            onClick={onSignIn}
+            className="w-full"
+          >
+            <LogIn className="size-4 shrink-0" aria-hidden="true" />
+            <span>{hasSession ? "Return to account" : "Sign in"}</span>
+          </Button>
+        )}
+        {status && (
+          <p role="status" className="text-xs text-[#63371f]">
+            {status}
+          </p>
+        )}
+      </div>
+    </aside>
+  );
+}
+
 export function Account({
   busy,
   user, onHome, onNew, onProjects, onHistory, onReviews, onGuide, onSignIn, hasSession,
@@ -59,6 +195,7 @@ export function Account({
         size="icon"
         aria-label="Freelancer menu"
         disabled={busy}
+        className="lg:hidden"
         onClick={() => {
           setStatus("");
           panel.current?.showModal();
@@ -77,9 +214,11 @@ export function Account({
                 <h2 className="text-sm font-semibold text-[#291913]">
                   {user ? name : "Guest workspace"}
                 </h2>
-                <p className="truncate text-xs text-[#695951]">
-                  {user ? user.email : "Saved in this browser"}
-                </p>
+                {user && (
+                  <p className="truncate text-xs text-[#695951]">
+                    {user.email}
+                  </p>
+                )}
               </div>
             </div>
             <button

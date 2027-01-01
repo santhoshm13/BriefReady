@@ -70,7 +70,7 @@ export function SegmentedControl<T extends string>({
             {typeof opt.count === "number" && (
               <span
                 className={cn(
-                  "br-mono rounded-full px-1.5 py-0.5 text-[10px] leading-none",
+                  "br-mono rounded-full px-1.5 py-0.5 text-[11px] leading-none",
                   active ? "bg-[#fcfaf8]/20 text-[#fcfaf8]" : "bg-[#ffffff] text-[#503e36]",
                 )}
               >
