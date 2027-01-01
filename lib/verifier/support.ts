@@ -17,6 +17,12 @@ const clean = (s: string) =>
     .replace(/(\d),(?=\d{3}\b)/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
+// A quotation may already include the sentence delimiter. Do not borrow
+// qualifiers from the next sentence just because the period was quoted.
+export function afterQuote(line: string, at: number, quote: string) {
+  return /[.!?;][”’"')]*\s*$/.test(quote) ? "" : line.slice(at + quote.length);
+}
+
 export function support(c: Candidate, line: string, at: number) {
   const q = clean(c.quote),
     claim = clean(c.claim);
@@ -28,7 +34,7 @@ export function support(c: Candidate, line: string, at: number) {
       .slice(0, at)
       .split(/[.!?;]/)
       .pop() || "";
-  const after = line.slice(at + c.quote.length);
+  const after = afterQuote(line, at, c.quote);
   if (c.status !== "confirmed") return;
   // Check the subject outside the quoted span too. A feature name alone can
   // be a perfectly literal quotation of another company's product.

@@ -22,3 +22,42 @@ test("reviewer cannot auto-confirm missing details, invent evidence or mutate or
   assert.equal(first.findings.length,1);
   assert.throws(()=>applyCheck(text,first,'{"checks":[],"missed":[]}'));
 });
+
+import {reconcile} from "../../lib/analysis/local.ts";
+import {replay} from "../../lib/workspace/review.ts";
+
+test("a quoted period isolates tentative follow-ups while later releases stay outside scope",()=>{
+  const text="Build a booking app. Maybe add SMS. Payments in phase 2.";
+  const items=["Build a booking app.","Maybe add SMS.","Payments in phase 2."].map((quote,i)=>({
+    id:String(i),lineId:1,quote,claim:quote,topic:i?"features":"deliverables",status:"confirmed",reason:"test",
+  }));
+  const first=reconcile(text,items);
+  assert.deepEqual(first.findings.map(f=>f.status),["confirmed","unclear","excluded"]);
+  const checked=applyCheck(text,first,JSON.stringify({
+    checks:items.map(f=>({id:f.id,supported:f.id!=="2",english:"",reason:"Deferred rather than excluded"})),
+    missed:[],
+  }));
+  const review=integratedReview(checked);
+  assert.deepEqual(review.checklist,["Build a booking app."]);
+  assert.equal(review.findings.find(f=>f.id==="2").status,"excluded");
+  assert.deepEqual(replay(review).checklist,review.checklist);
+  const shorter = verifyFindings(text,[{...items[2],quote:"Payments",claim:"Payments"}]);
+  const audited = applyCheck(text,shorter,JSON.stringify({
+    checks:[{id:"2",supported:false,english:"",reason:"Deferred"}],missed:[],
+  }));
+  assert.equal(audited.findings[0].status,"excluded");
+});
+
+test("qualification stays attached within a sentence, including quotes without punctuation",()=>{
+  for(const [quote,suffix,expected] of [
+    ["Create a gallery."," Maybe add search.","confirmed"],
+    ["Create a gallery"," maybe","unclear"],
+    ["Create a gallery"," if possible.","unclear"],
+    ["Create a gallery"," in phase 2.","excluded"],
+    ["Create a gallery;"," later add search.","confirmed"],
+    ["Create a gallery."," No login.","confirmed"],
+  ]){
+    const result=verifyFindings(quote+suffix,[{id:"g",lineId:1,quote,claim:quote,topic:"deliverables",status:"confirmed",reason:"test"}]);
+    assert.equal(result.findings[0].status,expected,quote+suffix);
+  }
+});

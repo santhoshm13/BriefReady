@@ -1,4 +1,4 @@
-import { support } from "./support";
+import { afterQuote, support } from "./support";
 import { canonical, ignoreInstruction } from "../analysis/intent";
 import type {
   VerifyFindings,
@@ -25,12 +25,13 @@ function classify(
   if (item.status === "excluded" || item.phase === "superseded")
     return "excluded";
   const left = line.slice(0, at).split(boundary).pop() ?? "";
-  const right = line.slice(at + item.quote.length).split(boundary)[0];
+  const after = afterQuote(line, at, item.quote);
+  const right = after.split(boundary)[0];
   const context = normalize(left + item.quote).replace(
     /\b(?:not (?:only|just)|no (?:more|less|later) than|without sacrificing|no existing)\b/g,
     "",
   );
-  const tail = normalize(line.slice(at + item.quote.length).split(/[.!?;]/)[0]);
+  const tail = normalize(after.split(/[.!?;]/)[0]);
   if (
     /\b(?:not without|not (?:unnecessary|excluded)|don't (?:not|exclude)|not opposed to)\b/.test(
       context + " " + tail,
@@ -229,7 +230,7 @@ export const verifyFindings: VerifyFindings = (text, candidates) => {
       status === "unclear" &&
       /\b(if|unless|might|maybe|could|optional)\b/i.test(
         (line.slice(0, at).split(boundary).pop() ?? "") + q +
-        line.slice(at + q.length).split(boundary)[0],
+        afterQuote(line, at, q).split(boundary)[0],
       )
     )
       entry.phase = "conditional";
