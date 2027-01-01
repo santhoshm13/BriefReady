@@ -52,7 +52,9 @@ export function support(c: Candidate, line: string, at: number) {
     )
   )
     return "Actor, action or object needs review";
-  if (c.topic === "content" && (!materials.test(q) || commercial.test(q)))
+  if (c.topic === "content" && ((!materials.test(q) &&
+      !/\b(?:we|i|client|team)(?:['’]ll| will| shall)? (?:provide|supply|send|share|prepare) .{1,60}\b(?:details|bios?|profiles?|information|data|records?|descriptions?|specifications?)\b/i.test(q)) ||
+      commercial.test(q)))
     return "No supported commitment to supply project materials";
   if (
     !["budget", "timeline"].includes(c.topic) &&

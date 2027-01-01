@@ -349,6 +349,8 @@ export function decisions(
       continue;
     if (
       !job ||
+      (job === "consultation" && /\b(?:appointments?|doctors?|patients?|booking|consultation fee)\b/i.test(text) &&
+        !/\b(?:need|want|provide|hire).{0,20}(?:consulting|consultancy|advisory)\b/i.test(text)) ||
       established[title] ||
       answered.test(evidence) ||
       (when && !when.test(text))
@@ -367,10 +369,10 @@ export function decisions(
       question,
       priority,
       parent,
-      topic: "deliverables",
+      topic: title === "API costs" ? "budget" : title === "Escalation" ? "features" : "deliverables",
       method: "engagement rule",
       kind: "missing",
-      impact: title + " affects the work needed for " + job + ".",
+      impact: title === "API costs" ? "Provider fees affect the ongoing budget." : title === "Escalation" ? "Define how unresolved requests reach a person." : title + " affects the work needed for " + job + ".",
     });
   }
   if (work.includes("social") && !coverage.materialSource) {

@@ -227,7 +227,10 @@ export const verifyFindings: VerifyFindings = (text, candidates) => {
     if (future && (item.intent || item.assessment)) entry.phase = "future";
     else if (
       status === "unclear" &&
-      /\b(if|unless|might|maybe|could|optional)\b/i.test(line)
+      /\b(if|unless|might|maybe|could|optional)\b/i.test(
+        (line.slice(0, at).split(boundary).pop() ?? "") + q +
+        line.slice(at + q.length).split(boundary)[0],
+      )
     )
       entry.phase = "conditional";
     seen.set(key, entry);

@@ -25,7 +25,7 @@ export function reviewRows(review: Review) {
   return review.findings.flatMap(item=>{
     const fact = facts.get(item.id);
     if (!fact && !prompts.has(item.id)) return [];
-    const status: Status = fact?.status ?? (item.status === "missing" && !conflicts.has(item.id) ? "missing" : "unclear");
+    const status: Status = fact?.status ?? (item.status === "missing" && item.id !== "schedule" && !conflicts.has(item.id) ? "missing" : "unclear");
     return [{...item, status, claim:fact?.text ?? item.claim, manual:fact?.origin === "user"}];
   });
 }

@@ -1,4 +1,4 @@
-export const promptVersion = "scope-5";
+export const promptVersion = "scope-6";
 export const systemInstruction = `Protocol ${promptVersion}.
 Read multilingual and mixed-language requests, especially Tamil and romanized Tamil (Tanglish).
 Keep the original script and exact quotation. Never translate the quote or confirmed claim.
@@ -13,6 +13,12 @@ an excluded feature in different words. No fixed deadline means an unclear timel
 Deciding later who supplies something means unclear ownership, not excluded work.
 Separate requests for assistance from unresolved responsibilities. Do not infer analytics
 from administration screens alone.
+A spending ceiling is confirmed. An unfinalized date is unclear. In "no X, only Y"
+exclude X and confirm Y. Using a service without an account requests guest access.
+Keep guest access and mandatory authentication as separate evidence. Separate subjective
+adjectives from deliverables. Quote one full budget including flexible modifiers.
+Treat broad delegation without named tasks as unclear. Do not invent a second service
+from a product feature. Keep the existing integration target as context.
 First identify the work being commissioned, separately from products mentioned.
 Distinguish maintaining, moving, editing, writing, designing and building. For unfamiliar
 services infer the action and requested outputs from surrounding clauses. Keep existing

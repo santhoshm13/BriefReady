@@ -1,4 +1,4 @@
-import { flexibleDeadline } from "../analysis/qualifiers.ts";
+import { flexibleDeadline, guestAccess } from "../analysis/qualifiers.ts";
 import type { Topic } from "@/lib/contracts";
 import {
   ask,
@@ -121,12 +121,15 @@ function overlapsScope(negative: string, positive: string) {
   if (subject(negative) === subject(positive)) return true;
   if (/\b(?:online |digital )?payments?\b/i.test(negative) &&
       !/\b(?:card|cash|upi|paypal|offline|bank|recurring|stripe)\b/i.test(negative) &&
-      /\b(?:upi|paypal|stripe|apple pay|google pay|(?:credit|debit) cards?)\b/i.test(positive))
+      /\b(?:upi|paypal|stripe|razorpay|paytm|payu|cashfree|adyen|braintree|phonepe|apple pay|google pay|(?:credit|debit) cards?)\b/i.test(positive))
     return true;
+  if (/\b(?:third[- ]party|external|outside) (?:apis?|services?|integrations?)\b/i.test(negative) &&
+      /\b(?:gemini|openai|anthropic|stripe|razorpay|paypal|twilio|google maps|external api|third[- ]party api)\b/i.test(positive) &&
+      !/\b(?:like|similar to|reference|self-hosted)\b/i.test(positive)) return true;
   const screen = /\b(?:dashboard|panel|console)\b/i;
-  const admin = /\b(?:admins?|administrators?|administrative)\b/i;
+  const role = (s: string) => s.toLowerCase().match(/\b(admin|administrator|administrative|seller|buyer|vendor|merchant|customer|user|client|staff|student|teacher|driver|partner|manager|owner|patient|doctor)s?\b/)?.[1].replace(/^admin.*$/, "admin");
   return screen.test(negative) && screen.test(positive) &&
-    admin.test(negative) && admin.test(positive);
+    !!role(negative) && role(negative) === role(positive);
 }
 
 export function findConflicts(facts: Fact[], quotes = new Map<string, string>()): Issue[] {
@@ -134,6 +137,17 @@ export function findConflicts(facts: Fact[], quotes = new Map<string, string>())
   const active = facts.filter((f) => f.status !== "excluded");
   const excluded = facts.filter((f) => f.status === "excluded");
   const evidence = (f: Fact) => f.origin === "source" ? quotes.get(f.id) ?? f.text : f.text;
+  const guests = active.filter(f => guestAccess.test(evidence(f)));
+  const mandatory = active.filter(f => !guests.includes(f) &&
+    /\b(?:log[- ]?in|sign[- ]?in|authentication|account|register)\b/i.test(evidence(f)) &&
+    /\b(?:compulsory|mandatory|required|must|require)\b/i.test(evidence(f)) &&
+    !/\b(?:admins?|sellers?|staff|optional|after checkout|order history|view history|manage profiles?|save addresses)\b/i.test(evidence(f)));
+  if (guests.length && mandatory.length) {
+    issues.push({key:"conflict-access", topic:"features", label:"Guest access and required sign-in",
+      hold:[...guests,...mandatory].map(f => f.id),
+      reason:"Guest access and mandatory sign-in may apply to the same action.",
+      prompt:ask(0,"Which actions require an account?", "Allow guest access", "Require login", "Specify per action")});
+  }
   const timing = active.filter(f => f.topic === "timeline");
   const flexible = timing.filter(f => flexibleDeadline.test(evidence(f)));
   const dated = timing.filter(f =>
@@ -266,6 +280,14 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
     add("content-division", "content", "Content responsibilities",
       "Content help was requested, but the division of work is unspecified.",
       ask(5, "Who supplies the content and what help is needed?", "Client supplies drafts for editing", "Builder creates the content", "Agree item by item"));
+  }
+  if (/\bmarketplace|multi[- ]vendor\b/i.test(work) && /\b(?:products?|inventory|goods)\b/i.test(work)) {
+    if (!/\b(?:commission|settlement|payouts?)\b/i.test(all))
+      add("seller-settlement", "budget", "Commission and settlement", "Seller fees and payout timing affect payment routing.",
+        ask(3, "How are sellers paid and who retains fees?", "Direct payments to sellers", "Platform collects and settles", "Agree a payout schedule"));
+    if (!/\b(?:shipping|delivery|pickup|downloads?|digital goods)\b/i.test(all))
+      add("seller-shipping", "roles", "Shipping responsibility", "Confirm whether products require shipping and who arranges it.",
+        ask(6, "Who handles shipping?", "Each seller", "The platform", "No shipping needed"));
   }
   const delivery = /\b(?:home delivery|ship(?:ping)? to|deliver to|doorstep delivery)\b/i.test(scope);
   if (delivery && facts.some(f => f.status === "excluded" && /\b(?:shipping |delivery )?address(?:es)?\b/i.test(f.text)))

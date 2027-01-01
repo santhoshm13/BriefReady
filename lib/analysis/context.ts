@@ -192,8 +192,8 @@ export function context(findings: VerifiedFinding[], source: string) {
   if (market && !has(/owner roles|permissions/))
     add(
       market,
-      "Customer and owner roles",
-      "Who can offer items, approve requests and handle disputes?",
+      match(/sellers?|vendors?/) ? "Approval and dispute permissions" : "Customer and owner roles",
+      match(/sellers?|vendors?/) ? "Who approves listings and handles disputes?" : "Who can offer items, approve requests and handle disputes?",
       "Defines permissions across both sides.",
       "critical",
       "unclear",
@@ -210,7 +210,7 @@ export function context(findings: VerifiedFinding[], source: string) {
       "critical",
       "unclear",
     );
-  if (market && !has(/listings?|enquiry only/))
+  if (market && !match(/listings?|enquiry only|upload products?|publish products?|add products?/))
     add(
       market,
       "Listing management",
@@ -295,7 +295,7 @@ export function context(findings: VerifiedFinding[], source: string) {
       "How should renewals and failed charges affect access?",
       "Connects billing and permissions.",
     );
-  if (bot && !has(/knowledge|training data/))
+  if (bot && !match(/knowledge|training (?:data|documents?|materials?)/))
     add(
       bot,
       "Knowledge sources",

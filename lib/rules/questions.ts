@@ -23,7 +23,7 @@ export function context(scope: string) {
   return {
     web,
     logo: !web && /\b(logo|wordmark|brand identity)\b/i.test(scope),
-    orders: /\b(orders?|ordering)\b/i.test(scope) && !/\b(sort order|order of)\b/i.test(scope),
+    orders: /\b(?:ordering|(?:place|take|accept|submit|create|receive|make) (?:an? |online )?orders?|online orders?|order (?:food|products|items|meals|online))\b/i.test(scope),
   };
 }
 export type Context = ReturnType<typeof context>;
@@ -119,8 +119,10 @@ export function missingPrompt(topic: Topic, { web, logo, orders }: Context): Pro
 }
 
 export function clarify(topic: Topic, claim: string, ctx: Context): Prompt {
+  if (topic === "acceptance" && /accuracy|accurate|zero errors|100\s*%/i.test(claim))
+    return ask(3, "How should accuracy be tested and accepted?", "Agree a benchmark", "Use a client test set", "Define per-task targets");
   if (topic === "features" && fulfilmentTerms.test(claim)) return fulfilment;
-  if (/\b(style|look|modern|aesthetic|design direction|clean design)\b/i.test(claim))
+  if (/\b(style|look|modern|premium|sleek|elegant|attractive|professional-looking|beautiful|stylish|aesthetic|design direction|clean design)\b/i.test(claim))
     return ask(10, "Which visual direction do you prefer?", "Minimal", "Bold", "Follow existing branding");
   if (/\b(like|reference|similar)\b/i.test(claim))
     return ask(

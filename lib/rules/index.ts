@@ -298,6 +298,8 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     if (pending.has(id)) warnings.push(issue.reason);
   }
   for (const extra of insights?.gaps ?? []) {
+    if (extra.title === "API costs" && source.some(f => f.status === "excluded" &&
+      /\b(?:external|third[- ]party) (?:apis?|services?)\b/i.test(f.text))) continue;
     if (extra.parentId && !current().some(f => f.id === extra.parentId && f.status === "confirmed")) continue;
     if ([...pending.values()].some(p => p.question === extra.question)) continue;
     const blocker = extra.priority === "critical" || extra.priority === "high";
