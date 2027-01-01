@@ -9,7 +9,13 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(process.env.BRIEFREADY_URL || "http://localhost:3000");
-  await page.getByRole("button", {name: "Continue as guest"}).click();
+  for (const width of [320,390,768,1366]) {
+    await page.setViewportSize({width,height:844});
+    await page.getByRole("button", {name:/^sign in$/i}).first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1), "Landing overflow at "+width);
+  }
+  await page.getByRole("button", {name: /^Continue as guest$/i}).first().click();
   const input = page.getByLabel("Client message");
   await input.fill("Temporary draft");
   await page.getByRole("button", {name: "Clear draft"}).click();

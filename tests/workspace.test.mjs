@@ -101,3 +101,37 @@ test("Gemini deployment wording includes builder work and excludes client work",
     assert.equal(buildReview(verifyFindings(claim,[item])).checklist.length,expected);
   }
 });
+
+import { readSnapshot, withQuestionEdits } from "../lib/workspace/projects.ts";
+import { replyTargets } from "../lib/workspace/reply.ts";
+
+test("version edits reach reply matching without changing another snapshot or stale questions", () => {
+  const result = buildReview(verifyFindings(bakeryRequest.text, bakeryCandidates));
+  const snapshot = {text:bakeryRequest.text,source:bakeryRequest.text,result};
+  const q = result.questions[0];
+  const edit = {baseQuestion:q.question,baseOptions:q.options,question:"Which option fits?",options:["One","Two"]};
+  const customCopy = {email:{base:"Original",value:"Edited"}};
+  const saved = readSnapshot({...snapshot,questionEdits:{[q.findingId]:edit},customCopy});
+  const target = draft => replyTargets(withQuestionEdits(draft.result,draft.questionEdits))[0];
+  assert.equal(target(saved).label,edit.question);
+  assert.deepEqual(target(saved).options,edit.options);
+  assert.deepEqual(saved.customCopy,customCopy);
+  assert.equal(target(readSnapshot(snapshot)).label,q.question);
+  assert.equal(target(readSnapshot({...snapshot,questionEdits:{[q.findingId]:{...edit,baseQuestion:"old"}}})).label,q.question);
+  assert.equal(target(readSnapshot({...snapshot,questionEdits:"bad"})).label,q.question);
+});
+
+import { reconcile } from "../lib/analysis/local.ts";
+import { integratedReview } from "../lib/workspace/integrated.ts";
+
+test("a quoted request verb does not turn an unresolved style into a checklist promise", () => {
+  const text = "Build a modern bakery website";
+  const item = {id:"site",claim:text,quote:text,topic:"deliverables",status:"confirmed",lineId:1,reason:"Requested"};
+  const style = {...item,id:"style",claim:"modern",quote:"modern",topic:"features",status:"unclear"};
+  for (const input of [[item],[item,style]]) {
+    const review = integratedReview(reconcile(text,input));
+    assert.deepEqual(review.checklist,["Build a bakery website"]);
+    assert.equal(review.findings.find(f=>f.id==="site").quote,text);
+    assert.equal(review.findings.filter(f=>f.quote==="modern" && f.status==="unclear").length,1);
+  }
+});

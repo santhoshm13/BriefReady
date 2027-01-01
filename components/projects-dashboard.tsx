@@ -98,6 +98,7 @@ export function ProjectsDashboard({
       confirmLabel: "Delete " + label,
       onConfirm: () => void run(async () => {
         await deleteSaved(user.id, row.project_id, whole ? undefined : row.revision);
+        if (!mounted.current) return;
         const remaining = versions.filter(v => v.revision !== row.revision);
         if (!whole) {
           setVersions(remaining);
@@ -105,7 +106,7 @@ export function ProjectsDashboard({
           else if (showCompare) onPanel({...panel, compare: false}, true);
         }
         if (activeRef?.project_id === row.project_id && (whole || activeRef.revision === row.revision)) {
-          onSave(whole || !remaining.length ? undefined : { ...remaining[0], owner: user.id });
+          onSave(undefined);
         }
         if (whole || !remaining.length) setProjects(rows => rows.filter(p => p.project_id !== row.project_id));
         setNotice(whole ? "Project deleted." : "Version deleted.");
@@ -181,12 +182,19 @@ export function ProjectsDashboard({
     if (save === "version") void loadList();
   }
 
+  const mounted = React.useRef(false);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
   function handleSave() {
-    if (!panel.save || !canSave || (creating ? !title.trim() : !target)) return;
+    if (disabled || busy || !panel.save || !canSave || (creating ? !title.trim() : !target)) return;
     void run(async () => {
       const destination = creating ? {title} : target;
       if (!destination) return;
       const ref = await saveVersion(draft, destination, user.id);
+      if (!mounted.current) return;
       onSave(ref);
       setNotice(creating ? "Project created" : "Saved");
       setSearch("");
@@ -196,10 +204,17 @@ export function ProjectsDashboard({
   }
 
   function handleOpen(row: ProjectRow) {
-    void run(async () => {
-      const latest = selectedProject ? (versions[0] ?? row) : row;
-      const next = await openVersion(row, latest, user.id);
-      onOpen(next);
+    if (disabled || busy) return;
+    const open = () => void run(async () => {
+      const next = await openVersion(row, user.id);
+      if (mounted.current) onOpen(next);
+    });
+    if (!canSave) return open();
+    setConfirmation({
+      title: "Open “" + row.title + "” v" + row.revision + "?",
+      description: "This replaces your browser draft. Save any changes you want to keep before opening this version.",
+      confirmLabel: "Open version",
+      onConfirm: open,
     });
   }
 
@@ -355,7 +370,7 @@ export function ProjectsDashboard({
                       <Button
                         variant="secondary"
                         size="xs"
-                        disabled={busy}
+                        disabled={disabled || busy}
                         onClick={() => handleOpen(row)}
                       >
                         Open
@@ -415,7 +430,7 @@ export function ProjectsDashboard({
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => {
-            const isActive = activeRef?.project_id === p.project_id && !!draft.result;
+            const isActive = activeRef?.project_id === p.project_id && activeRef.revision === p.revision && !!draft.result;
             const resolved = isActive ? draft.result!.readiness.resolved : null;
             const blockers = isActive ? draft.result!.readiness.blockers.length : null;
             return (
@@ -473,7 +488,7 @@ export function ProjectsDashboard({
                   <Button
                     variant="primary"
                     size="xs"
-                    disabled={busy}
+                    disabled={disabled || busy}
                     onClick={() => handleOpen(p)}
                   >
                     Open

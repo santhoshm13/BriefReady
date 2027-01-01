@@ -17,7 +17,7 @@ const ACCOUNT_POINTS = [
   "Everything in Guest Mode plus a structured multi-project dashboard",
   "Save named project revisions and browse version history",
   "Compare two versions across summary, project areas, and message diff",
-  "Share read-only briefs for review when Supabase is configured",
+  "Share a brief and collect client approval or requested changes",
 ] as const;
 
 export function LandingPage({
@@ -42,7 +42,7 @@ export function LandingPage({
       };
 
   return (
-    <div className="br-lp-root min-h-dvh bg-[#F5EBE0] text-[#2C221B]">
+    <div data-slot="landing-shell" className="br-lp-root min-h-dvh bg-[#F5EBE0] text-[#2C221B]">
       {/* 1. Compact Sticky Frosted Header */}
       <header className="br-lp-nav sticky top-0 z-40 border-b border-[#D6CCC2]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
@@ -241,7 +241,7 @@ export function LandingPage({
                     Signed-In Dashboard
                   </h3>
                   <span className="br-mono rounded-md border border-[#7F5539] bg-[#7F5539] px-2 py-0.5 text-[11px] font-medium text-[#F5EBE0]">
-                    Supabase Sync
+                    Cloud storage
                   </span>
                 </div>
                 <ul className="mt-4 flex flex-col gap-2.5 text-sm leading-relaxed text-[#56483E]">
@@ -293,10 +293,9 @@ export function LandingPage({
               aria-hidden="true"
             />
             <p>
-              Submitted messages are sent to the Gemini API for processing.
+              AI processes the messages you submit for analysis.
               Exclude passwords, NDAs, and sensitive personal identifiers prior
-              to submission. Guest drafts persist solely in this browser;
-              signed-in project versions persist in Supabase when configured.
+              to submission. Drafts stay in this browser. Versions you save while signed in are stored in your account.
               Review all outputs manually before sending to a client.
             </p>
           </div>

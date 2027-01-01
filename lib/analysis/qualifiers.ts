@@ -65,16 +65,18 @@ export function reviewQualifiers(source: string, findings: VerifiedFinding[]) {
         /\b(?:around|approximately|roughly|maybe more|possibly more|flexible|about)\b/i.test(clause)) {
       uncertain("Confirm the spending limit or agreed range.");
     }
-    const style = /^(?:premium(?:-looking)?|modern|sleek|elegant|attractive|professional-looking|beautiful|stylish)\b/i.exec(f.claim);
+    // A request verb and article may precede the unresolved visual style.
+    const prefix = /^(?:(?:build|create|design|develop|make)\s+)?(?:(?:a|an|the)\s+)?/i.exec(f.claim)?.[0] ?? "";
+    const style = /^(?:premium(?:-looking)?|modern|sleek|elegant|attractive|professional-looking|beautiful|stylish)\b/i.exec(f.claim.slice(prefix.length));
     if (style && f.status === "confirmed" && ["deliverables", "features"].includes(f.topic)) {
-      const rest = f.claim.slice(style[0].length).trim();
-      const index = f.quote.indexOf(style[0]);
+      const rest = f.claim.slice(prefix.length + style[0].length).trim();
+      const index = f.quote.toLowerCase().indexOf(style[0].toLowerCase());
       if (!rest) uncertain("Specify the visual style or provide a reference.");
       else if (index >= 0 && f.quote.includes(rest)) {
-        f.claim = rest;
+        f.claim = prefix.replace(/\ban?\s+$/i, /^[aeiou]/i.test(rest) ? "an " : "a ") + rest;
         const start = f.start + index;
         if (!findings.some(other => other !== f && other.start === start && other.status === "unclear")) {
-          styles.push({id: f.id + "-style", topic: f.topic, status: "unclear", quote: style[0],
+          styles.push({id: f.id + "-style", topic: f.topic, status: "unclear", quote: source.slice(start, start + style[0].length),
             claim: style[0], lineId: f.lineId, start, end: start + style[0].length,
             reason: "Specify the visual style or provide a reference."});
         }

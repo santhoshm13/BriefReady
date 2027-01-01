@@ -26,12 +26,12 @@ import { updateDecision, type Review } from "@/lib/rules";
 import { display, formatBrief, formatQuestions } from "@/lib/outputs";
 import { risks } from "@/lib/rules/guidance";
 import { alignSources, crossSource, split } from "@/lib/workspace/sources";
-import { cloud, type Draft } from "@/lib/workspace/projects";
+import { cloud, readEdits, withQuestionEdits, type Draft } from "@/lib/workspace/projects";
 import { auditEvidence } from "@/lib/ai/audit";
 import { formatLineId, formalTopicLabels, orderedTopics } from "@/lib/ui/signals";
 import { LandingPage } from "./landing-page";
 import { BrandIntro, hasSeenIntro } from "./brand-intro";
-import { SmartIntake, type IntakePreset } from "./smart-intake";
+import { SmartIntake } from "./smart-intake";
 import { ReadinessGate, ScopeInstruments } from "./scope-instruments";
 import { ProjectsDashboard, type ProjectPanel } from "./projects-dashboard";
 import { Audit } from "./audit";
@@ -52,33 +52,6 @@ import { cn } from "@/lib/ui/cn";
 const STORAGE_KEY = "briefready.draft.v1";
 const EDITS_STORAGE_KEY = "briefready.edits.v1";
 const blank: Draft = { text: "", source: "", result: null };
-
-const PRESETS: readonly IntakePreset[] = [
-  {
-    label: "Bakery site",
-    subtitle: "Vague wording & excluded payments",
-    expect:
-      "Website, menu page & online ordering confirmed. \"Modern\" and \"quickly\" marked unclear. Online payments excluded on L2 — not in checklist.",
-    icon: "bakery",
-    text: "Build a modern website for my bakery with a menu page and standard online ordering quickly.\nWe do NOT need online payments yet.",
-  },
-  {
-    label: "Online store",
-    subtitle: "3 vs 5 page conflict & exclusions",
-    expect:
-      "Flags 3 vs 5 page conflict — neither count in checklist. \"Tomorrow\" unclear. Customer login excluded (L2); order tracking deferred (L3).",
-    icon: "store",
-    text: "I need a store with 3 pages and guest checkout. We need to launch tomorrow.\nActually, we need exactly 5 pages at launch. No customer login.\nMaybe add order tracking later.",
-  },
-  {
-    label: "Portfolio",
-    subtitle: "Complete 7/7 scope with test",
-    expect:
-      "All 7 areas confirmed (budget ₹8,000, date 10 Feb 2027, copy/photos, hosting & acceptance test). Zero blockers, zero questions.",
-    icon: "portfolio",
-    text: "Build a one-page portfolio with a contact form.\nI supply copy and photos. You deploy to my hosting by 10 February 2027.\nBudget ₹8,000. Done when a test message reaches my inbox.",
-  },
-];
 
 type EntryMode = "landing" | "guest" | "auth";
 type AppView = "projects" | "workspace" | "instruments" | "brief" | "questions";
@@ -251,12 +224,9 @@ export default function Workspace() {
                   const rawEdits = localStorage.getItem(EDITS_STORAGE_KEY);
                   const parsed = rawEdits ? JSON.parse(rawEdits) : null;
                   if (parsed?.source === value.source) {
-                    if (parsed.questionEdits && typeof parsed.questionEdits === "object") {
-                      setQuestionEdits(parsed.questionEdits);
-                    }
-                    if (parsed.customCopy && typeof parsed.customCopy === "object") {
-                      setCustomCopy(parsed.customCopy);
-                    }
+                    const edits = readEdits(parsed);
+                    setQuestionEdits(edits.questionEdits ?? {});
+                    setCustomCopy(edits.customCopy ?? {});
                   }
                 } catch {
                   // Ignore malformed optional edits cache
@@ -324,7 +294,7 @@ export default function Workspace() {
   const active = React.useMemo(() => (result ? reviewRows(result) : []), [result]);
   const pending = active.filter((f) => f.status === "unclear" || f.status === "missing");
   const oversize = text.length > LIMIT;
-  const modified = !!result?.decisions.length;
+  const modified = !!result?.decisions.length || Object.keys(questionEdits).length > 0 || Object.keys(customCopy).length > 0;
   const isSignedIn = entryMode === "auth" && !!user;
 
 
@@ -431,6 +401,7 @@ export default function Workspace() {
   }
 
   function clearWorkspace() {
+    controllerRef.current?.abort("cleared");
     setDraft(blank);
     setHistory([]);
     setAnswer("");
@@ -506,7 +477,7 @@ export default function Workspace() {
       navigate("workspace");
     } catch {
       setError(
-        request.signal.reason === "cancelled"
+        request.signal.reason === "cleared" ? "" : request.signal.reason === "cancelled"
           ? "Analysis cancelled. Your message is unchanged."
           : request.signal.aborted
             ? "Analysis timed out. Try again or shorten the request."
@@ -528,8 +499,8 @@ export default function Workspace() {
     }
     if (modified) {
       setConfirmReq({
-        title: "Replace Manual Review Decisions?",
-        description: "A new analysis will replace your manual decisions. Continue?",
+        title: "Replace your review edits?",
+        description: "Analyzing again will replace your decisions, edited questions and custom messages in this draft. Saved versions will stay unchanged.",
         confirmLabel: "Analyze request",
         onConfirm: () => {
           void executeAnalyze();
@@ -631,9 +602,9 @@ export default function Workspace() {
     editorDialogRef.current?.close();
   }
 
-  const targetQuestion =
-    result &&
-    [...result.questions, ...result.remainingQuestions].find((q) => q.findingId === target?.id);
+  const editedReview = result && withQuestionEdits(result, questionEdits);
+  const targetQuestion = editedReview &&
+    [...editedReview.questions, ...editedReview.remainingQuestions].find((q) => q.findingId === target?.id);
   const briefText = result ? formatBrief(result, plain ? "plain" : "markdown") : "";
 
   const confirmedCount = active.filter((f) => f.status === "confirmed").length;
@@ -1011,10 +982,19 @@ export default function Workspace() {
                     panel={dashboard}
                     onPanel={(panel, replace) => visit("projects", "auth", panel, replace)}
                     user={user}
-                    draft={draft}
+                    draft={{ ...draft, questionEdits, customCopy }}
                     disabled={busy || !ready}
                     onSave={(project) => setDraft((d) => ({ ...d, project }))}
-                    onOpen={(next) => {
+                    onOpen={({ questionEdits, customCopy, ...next }) => {
+                      if (controllerRef.current) return;
+                      setQuestionEdits(questionEdits ?? {});
+                      setCustomCopy(customCopy ?? {});
+                      setEditingQuestionId(null);
+                      setQuestionDraft(null);
+                      setCopyHistory({});
+                      setEditingCopy(false);
+                      setTarget(undefined);
+                      setAnswer("");
                       setDraft(next);
                       setHistory([]);
                       setError("");
@@ -1063,7 +1043,6 @@ export default function Workspace() {
                           inspected={inspected}
                           pulseKey={pulseKey}
                           reviewOrigins={draft.reviewOrigins}
-                          presets={PRESETS}
                           inputRef={inputRef}
                           importSlot={
                             <ImportRequest
@@ -1088,22 +1067,6 @@ export default function Workspace() {
                           }
                           onReplaceText={replaceText}
                           onPaste={paste}
-                          onLoadPreset={(value) => {
-                            if (text.trim() && value !== text) {
-                              setConfirmReq({
-                                title: "Replace Current Request?",
-                                description: "Loading this example will replace your current message.",
-                                confirmLabel: "Load example",
-                                onConfirm: () => {
-                                  replaceText(value, []);
-                                  inputRef.current?.focus();
-                                },
-                              });
-                              return;
-                            }
-                            replaceText(value, []);
-                            inputRef.current?.focus();
-                          }}
                           onAnalyze={analyze}
                           onCancelAnalysis={() => controllerRef.current?.abort("cancelled")}
                           onCancelEdit={() => {
@@ -1116,7 +1079,7 @@ export default function Workspace() {
                           }}
                           onClearHighlight={() => setSelected("")}
                           onSelectFromSource={selectFromSource}
-                          reply={result && <Reply review={result} onApply={applyReview} />}
+                          reply={editedReview && <Reply review={editedReview} onApply={applyReview} />}
                           onClearDraft={requestClear}
                         />
                       </motion.section>
@@ -1618,17 +1581,7 @@ export default function Workspace() {
                     </div>
                   ) : (
                     (() => {
-                      const effectiveQuestions = result.questions.map((q) => {
-                        const ed = questionEdits[q.findingId];
-                        if (
-                          ed &&
-                          ed.baseQuestion === q.question &&
-                          JSON.stringify(ed.baseOptions) === JSON.stringify(q.options)
-                        ) {
-                          return { ...q, question: ed.question, options: ed.options };
-                        }
-                        return q;
-                      });
+                      const effectiveQuestions = editedReview?.questions ?? result.questions;
                       const generatedCopy = formatQuestions(effectiveQuestions, channel);
                       const savedEdit = customCopy[channel];
                       const activeCopy = savedEdit && savedEdit.base === generatedCopy ? savedEdit.value : generatedCopy;

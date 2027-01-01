@@ -57,7 +57,7 @@ export function ComparisonStudio({
         if (key === "draft") return draft;
         const item = rows.find((r) => String(r.revision) === key);
         if (!item) throw Error("Selected version is unavailable.");
-        return openVersion(item, latest, owner);
+        return openVersion(item, owner);
       };
       const [bDraft, aDraft] = await Promise.all([load(bKey), load(aKey)]);
       if (!bDraft.result || !aDraft.result) {

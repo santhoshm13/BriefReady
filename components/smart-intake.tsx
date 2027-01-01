@@ -3,14 +3,11 @@
 import * as React from "react";
 import {
   AlertTriangle,
-  BriefcaseBusiness,
   ClipboardPaste,
-  Coffee,
   LoaderCircle,
   MessagesSquare,
   Pencil,
   Send,
-  ShoppingBag,
   Trash2,
   X,
 } from "lucide-react";
@@ -24,21 +21,6 @@ import {
 import { Button } from "./ui/button";
 import { LineBadge } from "./ui/badge";
 import { cn } from "@/lib/ui/cn";
-
-export interface IntakePreset {
-  label: string;
-  subtitle: string;
-  expect: string;
-  text: string;
-  icon: "bakery" | "store" | "portfolio";
-}
-
-const presetIcons = {
-  bakery: Coffee,
-  store: ShoppingBag,
-  portfolio: BriefcaseBusiness,
-};
-
 
 export function SmartIntake({
   text,
@@ -55,12 +37,10 @@ export function SmartIntake({
   inspected,
   pulseKey,
   reviewOrigins,
-  presets,
   inputRef,
   importSlot,
   onReplaceText,
   onPaste,
-  onLoadPreset,
   onAnalyze,
   onCancelAnalysis,
   onCancelEdit,
@@ -84,12 +64,10 @@ export function SmartIntake({
   inspected?: Finding;
   pulseKey: number;
   reviewOrigins?: string[];
-  presets: readonly IntakePreset[];
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   importSlot: React.ReactNode;
   onReplaceText: (value: string, origins?: string[]) => void;
   onPaste: () => void;
-  onLoadPreset: (value: string) => void;
   onAnalyze: () => void;
   onCancelAnalysis: () => void;
   onCancelEdit: () => void;
@@ -101,10 +79,6 @@ export function SmartIntake({
 }) {
   const [dragOver, setDragOver] = React.useState(false);
 
-  const activePreset = React.useMemo(
-    () => presets.find((p) => p.text === (hasReview ? source : text)),
-    [hasReview, presets, source, text],
-  );
 
   const isBlocked = !!result?.blockedClaims.some((c) => c.id === selectedId);
   const activeStart =
@@ -311,42 +285,6 @@ export function SmartIntake({
             <p className="self-start rounded-2xl rounded-tl-sm bg-[#faf0e6] px-4 py-3 text-sm leading-relaxed text-[#512d1d]">
               {editing ? "Update the request and I’ll check it again." : "What did your client ask for? I’ll pull out the scope and flag anything that needs a follow-up."}
             </p>
-            {presets.length > 0 && !editing && (
-              <div className="flex flex-col gap-2" aria-label="Sample client requests">
-                <span className="text-xs font-medium text-[#695951]">
-                  Try an example
-                </span>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  {presets.map((p) => {
-                    const Icon = presetIcons[p.icon];
-                    const selected = activePreset?.label === p.label;
-                    return (
-                      <button
-                        key={p.label}
-                        type="button"
-                        aria-pressed={selected}
-                        disabled={busy || !ready}
-                        onClick={() => onLoadPreset(p.text)}
-                        className={cn(
-                          "br-focus flex min-w-0 flex-col gap-1 rounded-xl border p-3 text-left transition-colors disabled:opacity-50",
-                          selected
-                            ? "border-[#63371f] bg-[#f8efe7]"
-                            : "border-[#e4d8d0] bg-[#fffaf6] hover:border-[#c29b80] hover:bg-[#f8efe7]",
-                        )}
-                      >
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-[#291913]">
-                          <Icon className="size-3.5 shrink-0 text-[#954c22]" aria-hidden="true" />
-                          <span className="truncate">{p.label}</span>
-                        </span>
-                        <span className="text-xs leading-snug text-[#503e36]">
-                          {p.subtitle}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
             <div
               onDragOver={(e) => {
                 e.preventDefault();
