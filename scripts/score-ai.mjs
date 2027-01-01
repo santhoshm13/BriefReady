@@ -1,6 +1,6 @@
 // Run with node --import tsx scripts/score-ai.mjs gemini-run-<timestamp>.json
 // Evaluate saved live output as-is. Never reapply today's guards to a baseline.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { verifyFindings } from "../lib/workspace/verify.ts";
 import { buildReview } from "../lib/rules/index.ts";
 
@@ -8,6 +8,9 @@ const read = path => JSON.parse(readFileSync(path, "utf8"));
 const run = read(process.argv[2] ?? "lib/ai/benchmark.json");
 const results = run.results ?? run.cases;
 const cases = read("tests/fixtures/cases.json");
+const publish = process.argv.includes("--snapshot");
+const labels = read("lib/ai/benchmark.json").cases;
+const snapshot = {started:run.started, cases:[]};
 let passed = 0, matched = 0, total = 0;
 for (const {id, input, expect} of cases) {
   const row = results.find(r => r.id === id && r.input === input);
@@ -52,8 +55,28 @@ for (const {id, input, expect} of cases) {
         .every(re => re.test(yes)) && !/supply|test message|budget/i.test(tasks),
   };
   const ok = !verified.blockedClaims.length && checks[id]();
+  if (publish) {
+    if (!Number.isFinite(row.ms) || !(row.noProject || (row.status === 200 && row.review?.mode === "ai" && row.consistent)))
+      throw Error("Expected a completed integrated API run for case " + id);
+    const evidence = row.findings.map(({status,claim,quote,lineId,start,end})=>({
+      status,claim,quote,lineId,
+      exact: input.slice(start,end) === quote && input.split("\n")[lineId-1]?.includes(quote) === true,
+    }));
+    snapshot.cases.push({
+      id, label:labels.find(c=>c.id===id).label, input, expect, passed:ok,
+      ms:row.ms, noProject:!!row.noProject, evidence,
+      blocked:verified.blockedClaims.map(f=>f.claim),
+      checklist:row.noProject ? [] : review.checklist,
+      questions:row.noProject ? [] : questions.map(q=>q.question),
+    });
+  }
   if (ok) passed++;
   console.log(id, ok ? "PASS" : "REVIEW: " + expect);
 }
 console.log(`${passed}/${cases.length} scenario checks passed, ${matched}/${total} findings passed verification`);
+if (publish) {
+  if (!run.started || snapshot.cases.length !== cases.length || results.length !== cases.length)
+    throw Error("Refusing to publish an incomplete run");
+  writeFileSync("lib/ai/audit-benchmark.json",JSON.stringify(snapshot,null,2)+"\n");
+}
 if (passed !== cases.length) process.exitCode = 1;

@@ -34,6 +34,7 @@ import { BrandIntro, hasSeenIntro } from "./brand-intro";
 import { SmartIntake } from "./smart-intake";
 import { ReadinessGate, ScopeInstruments } from "./scope-instruments";
 import { ProjectsDashboard, type ProjectPanel } from "./projects-dashboard";
+import { Benchmark } from "./benchmark";
 import { Audit } from "./audit";
 import { Reply } from "./reply";
 import { ImportRequest } from "./import";
@@ -860,7 +861,7 @@ export default function Workspace() {
                 className="br-focus flex items-center gap-2 rounded-lg py-1 pr-2 text-left"
               >
                 <BrandMark className="size-8 shrink-0" />
-                <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#291913]" translate="no">
+                <span className="hidden text-[15px] font-semibold tracking-[-0.02em] text-[#291913] min-[360px]:inline" translate="no">
                   BriefReady
                 </span>
               </button>
@@ -1412,6 +1413,7 @@ export default function Workspace() {
                       inspect={inspect}
                       selected={selected}
                     />
+                    <Benchmark />
                   </div>
                 )}
 
