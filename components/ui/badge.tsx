@@ -68,7 +68,7 @@ export function StatusBadge({
         "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold [&_svg]:size-3 [&_svg]:shrink-0",
         status === "confirmed" && "border border-solid border-[#63371f] bg-[#f8efe7] text-[#291913] [&_svg]:text-[#63371f]",
         status === "unclear" && "border border-dotted border-[#8d4a24] bg-[#ffefd3] text-[#291913] [&_svg]:text-[#8d4a24]",
-        status === "excluded" && "border border-solid border-[#c29b80] bg-[#e8edff] text-[#291913] [&_svg]:text-[#503e36]",
+        status === "excluded" && "border border-solid border-[#c29b80] bg-[#f9e5d9] text-[#291913] [&_svg]:text-[#503e36]",
         status === "missing" && "border border-dashed border-[#c29b80] bg-[#f2effb] text-[#503e36] [&_svg]:text-[#695951]",
         status === "blocked" && "border border-solid border-[#8d4a24] border-l-2 bg-[#f3e9e2] text-[#291913] [&_svg]:text-[#63371f]",
         className,

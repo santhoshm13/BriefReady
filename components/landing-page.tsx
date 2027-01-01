@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, CircleHelp, MessageSquareText, Minus, LockKeyhole } from "lucide-react";
 import { BrandMark } from "./ui/brand-mark";
 import { LandingHowItWorks } from "./landing-how-it-works";
 
@@ -31,16 +30,6 @@ export function LandingPage({
   signedIn: boolean;
   onSignUp: () => void;
 }) {
-  const reduced = useReducedMotion();
-
-  const enterProps = reduced
-    ? {}
-    : {
-        initial: { opacity: 0, y: 14 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const },
-      };
-
   return (
     <div data-slot="landing-shell" className="br-lp-root min-h-dvh bg-[#F5EBE0] text-[#2C221B]">
       {/* 1. Compact Sticky Frosted Header */}
@@ -96,21 +85,16 @@ export function LandingPage({
         {/* 2. Clean Editorial Hero */}
         <section className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:flex lg:min-h-[calc(100dvh-4.25rem)] lg:flex-col lg:justify-center lg:py-16">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <motion.div className="max-w-3xl lg:col-span-7" {...enterProps}>
+            <div className="br-hero-copy max-w-3xl lg:col-span-7">
               <p className="br-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6158]">
-                Evidence-First Scoping · Pre-Quote Verification
+                For freelancers & small teams
               </p>
               <h1 className="mt-4 text-[clamp(2.35rem,5vw,4.05rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-[#2C221B]">
                 Turn vague client messages into{" "}
                 <span className="text-[#7F5539]">verified project briefs.</span>
               </h1>
               <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-[#56483E] sm:text-lg">
-                Every confirmed requirement is anchored to an exact client quote.
-                Unresolved details, negations, and contradictions stay marked{" "}
-                <span className="font-medium text-[#2C221B]">
-                  To be confirmed
-                </span>{" "}
-                before you quote.
+                See what your client asked for, what’s out of scope, and what to ask before you quote. Trace each confirmed detail back to their words.
               </p>
 
               {/* Side-by-side entry CTAs with accurate capability captions */}
@@ -125,8 +109,7 @@ export function LandingPage({
                     <ArrowRight className="size-4 text-[#7F5539]" aria-hidden="true" />
                   </button>
                   <p className="text-xs leading-relaxed text-[#6E6158]">
-                    Instant single-message scoping. No signup required; draft
-                    stays in this browser.
+                    Start without signing up. Your draft stays in this browser.
                   </p>
                 </div>
 
@@ -139,42 +122,33 @@ export function LandingPage({
                     {signedIn ? "Open Workspace" : "Sign In"}
                   </button>
                   <p className="text-xs leading-relaxed text-[#6E6158]">
-                    Full dashboard with saved projects, version history, and
-                    structured comparison.
+                    Save projects, compare versions and share briefs.
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
 
-            {/* Right-column Clarifying Lens logo showcase */}
-            <motion.div
-              className="flex justify-center lg:col-span-5 lg:justify-end"
-              {...(reduced
-                ? {}
-                : {
-                    initial: { opacity: 0, y: 12 },
-                    animate: { opacity: 1, y: 0 },
-                    transition: {
-                      duration: 0.48,
-                      delay: 0.08,
-                      ease: [0.22, 1, 0.36, 1] as const,
-                    },
-                  })}
-            >
-              <div className="flex w-full max-w-[340px] flex-col items-center justify-center gap-5 rounded-3xl border border-[#D6CCC2] bg-[#EDE0D4] p-8 shadow-[0_14px_34px_rgba(127,85,57,0.08)] sm:p-10">
-                <div className="flex size-44 items-center justify-center rounded-2xl border border-[#D6CCC2] bg-[#F5EBE0] p-6 sm:size-48">
-                  <BrandMark className="size-full" />
-                </div>
-                <div className="text-center">
-                  <p className="text-sm font-semibold tracking-[-0.02em] text-[#2C221B]">
-                    BriefReady
-                  </p>
-                  <p className="br-mono mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#6E6158]">
-                    Quote-First Verification
-                  </p>
-                </div>
+            <div className="br-hero-art lg:col-span-5" aria-hidden="true">
+              <div className="br-message">
+                <span><MessageSquareText size={16} />Client message</span>
+                “We need a menu page soon. No online payments yet.”
               </div>
-            </motion.div>
+              <div className="br-sheet">
+                <div className="flex items-center gap-2 border-b border-dashed border-[#ddc6b4] pb-3 text-lg font-semibold">
+                  <BrandMark />Project brief
+                </div>
+                {([
+                  [Check, "Confirmed", "Menu page"],
+                  [CircleHelp, "To clarify", "Launch date"],
+                  [Minus, "Out of scope", "Online payments"],
+                ] as const).map(([Icon, label, detail]) => (
+                  <div className="br-sheet-row" key={label}>
+                    <Icon size={19} />
+                    <div><small>{label}</small>{detail}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 

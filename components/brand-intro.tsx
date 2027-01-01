@@ -92,11 +92,11 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
         >
           <defs>
             <linearGradient id="brIntroWash" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6366F1" stopOpacity="0" />
-              <stop offset="100%" stopColor="#6366F1" stopOpacity="0.28" />
+              <stop offset="0%" stopColor="#B46936" stopOpacity="0" />
+              <stop offset="100%" stopColor="#B46936" stopOpacity="0.28" />
             </linearGradient>
             <linearGradient id="brIntroHandle" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6366F1" stopOpacity="0.1" />
+              <stop offset="0%" stopColor="#B46936" stopOpacity="0.1" />
               <stop offset="100%" stopColor="currentColor" stopOpacity="1" />
             </linearGradient>
             <linearGradient id="brIntroGlint" x1="0" y1="0" x2="1" y2="1">
@@ -137,7 +137,7 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
               cx={d.cx}
               cy={d.cy}
               r={d.r}
-              fill="#6366F1"
+              fill="#B46936"
               initial={{ opacity: 0, scale: 0.4, x: -10 }}
               animate={{
                 opacity: [0, d.op, d.op * 0.85, d.op],
@@ -150,10 +150,10 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
 
           {/* Sharp right half: double-stroke letter "B" revealed by the lens */}
           <g clipPath="url(#brIntroSharpClip)">
-            {/* Upper bowl (periwinkle #6366F1) */}
+            {/* Upper bowl (copper #B46936) */}
             <motion.path
               d="M112 36h42c24 0 38 14 38 32s-14 30-38 30h-42"
-              stroke="#6366F1"
+              stroke="#B46936"
               strokeWidth="7"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -163,7 +163,7 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
             />
             <motion.path
               d="M112 52h40c13 0 21 7 21 16s-8 15-21 15h-40"
-              stroke="#6366F1"
+              stroke="#B46936"
               strokeWidth="5"
               strokeOpacity="0.82"
               strokeLinecap="round"
@@ -172,7 +172,7 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 0.85, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
             />
-            {/* Lower bowl (deep indigo #1E1B4B in light, crisp ivory in dark) */}
+            {/* Lower bowl (espresso #472819 in light, crisp ivory in dark) */}
             <motion.path
               d="M112 98h48c27 0 42 15 42 34s-15 32-42 32h-48"
               className="br-intro-stroke-primary"
@@ -275,7 +275,7 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
             translate="no"
           >
             <span className="br-intro-word-brief">Brief</span>
-            <span className="text-[#6366F1]">Ready</span>
+            <span className="text-[#B46936]">Ready</span>
           </span>
           <motion.span
             initial={{ opacity: 0 }}

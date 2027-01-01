@@ -218,7 +218,7 @@ export function SmartIntake({
                               isBlocked
                                 ? "border border-[#8d4a24] bg-[#f3e9e2]"
                                 : exactHit.status === "excluded"
-                                  ? "border border-[#c29b80] bg-[#e8edff]"
+                                  ? "border border-[#c29b80] bg-[#f9e5d9]"
                                   : exactHit.status === "unclear"
                                     ? "border border-dotted border-[#8d4a24] bg-[#ffefd3]"
                                     : "border border-[#63371f] bg-[#f3cfaa]",
@@ -239,7 +239,7 @@ export function SmartIntake({
                               singleHit.blocked
                                 ? "border-[#8d4a24] bg-[#f3e9e2]/80"
                                 : singleHit.status === "excluded"
-                                  ? "border-[#c29b80] bg-[#e8edff]/70"
+                                  ? "border-[#c29b80] bg-[#f9e5d9]/70"
                                   : singleHit.status === "unclear"
                                     ? "border-dotted border-[#8d4a24] bg-[#ffefd3]/65"
                                     : "border-[#63371f] bg-[#f8efe7]",

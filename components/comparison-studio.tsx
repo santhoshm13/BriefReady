@@ -339,7 +339,7 @@ export function ComparisonStudio({
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="rounded bg-[#e8edff] px-2 py-0.5 text-[#291913] line-through">
+                  <span className="rounded bg-[#f9e5d9] px-2 py-0.5 text-[#291913] line-through">
                     Removed phrasing
                   </span>
                 </span>
@@ -358,7 +358,7 @@ export function ComparisonStudio({
                   ) : (
                     <span
                       key={i}
-                      className="rounded bg-[#e8edff] px-0.5 line-through"
+                      className="rounded bg-[#f9e5d9] px-0.5 line-through"
                     >
                       {seg.text}
                     </span>

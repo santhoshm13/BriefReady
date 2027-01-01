@@ -7,7 +7,7 @@ export function Illustration() {
       <rect x="78" y="53" width="52" height="4" rx="2" fill="#c29b80" />
       <rect x="50" y="72" width="22" height="10" rx="4" fill="#ffefd3" />
       <rect x="78" y="75" width="44" height="4" rx="2" fill="#8d4a24" />
-      <rect x="50" y="94" width="22" height="10" rx="4" fill="#e8edff" />
+      <rect x="50" y="94" width="22" height="10" rx="4" fill="#f9e5d9" />
       <rect x="78" y="97" width="48" height="4" rx="2" fill="#695951" />
       <rect x="158" y="34" width="104" height="112" rx="10" fill="#fcfaf8" stroke="#63371f" />
       <rect x="172" y="50" width="52" height="7" rx="3.5" fill="#63371f" />

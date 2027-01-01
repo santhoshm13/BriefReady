@@ -58,7 +58,7 @@ export function ReadinessGate({
     >
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {gates.map((gate, i) => (
-          <div key={gate.label} className="relative flex items-center gap-2.5 rounded-xl border border-[#e4d8d0] bg-[#ffffff] px-3.5 py-2.5">
+          <div key={gate.label} className="br-gate relative flex items-center gap-2.5 rounded-xl border border-[#e4d8d0] bg-[#ffffff] px-3.5 py-2.5">
             <span
               className={cn(
                 "flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold br-mono",
@@ -111,7 +111,7 @@ const statuses = [
   { key: "confirmed", label: "Confirmed", color: "#168777" },
   { key: "unclear", label: "Unclear", color: "#e39a32" },
   { key: "missing", label: "Missing", color: "#8865ca" },
-  { key: "excluded", label: "Out of scope", color: "#5178c0" },
+  { key: "excluded", label: "Out of scope", color: "#a65b39" },
   { key: "blocked", label: "Blocked", color: "#c84b32" },
 ] as const;
 

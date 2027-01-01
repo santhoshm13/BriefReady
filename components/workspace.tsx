@@ -1258,7 +1258,7 @@ export default function Workspace() {
                                     "flex flex-col gap-2 rounded-2xl p-4 transition-colors",
                                     f.status === "confirmed" && "border border-solid border-[#a4d4c7]/70 bg-[#f1fbf7]/80",
                                     f.status === "unclear" && "border border-dotted border-[#dab06c] bg-[#fff9ed]",
-                                    f.status === "excluded" && "border border-solid border-[#b9c8ed]/70 bg-[#f3f6ff]/80",
+                                    f.status === "excluded" && "border border-solid border-[#e2b79d]/70 bg-[#fff1ea]/80",
                                     f.status === "missing" && "border border-dashed border-[#c8bbe4] bg-[#f8f6ff]",
                                     isSelected && "ring-2 ring-[#63371f]",
                                   )}
@@ -1468,7 +1468,7 @@ export default function Workspace() {
                           );
                         })}
                         {active.some((f) => f.status === "excluded") && (
-                          <section className="rounded-xl border border-[#c29b80] bg-[#e8edff] p-3.5">
+                          <section className="rounded-xl border border-[#c29b80] bg-[#f9e5d9] p-3.5">
                             <h3 className="text-xs font-semibold text-[#291913]">
                               Outside current scope
                             </h3>
@@ -1631,7 +1631,7 @@ export default function Workspace() {
                                 return (
                                   <article
                                     key={q.findingId}
-                                    data-question-id={q.findingId}
+                                    data-question-id={q.findingId} data-priority={q.priority}
                                     className={cn(
                                       "flex flex-col gap-2.5 rounded-2xl p-4",
                                       q.priority === "blocker"
