@@ -108,9 +108,12 @@ export default function Workspace() {
   // Subscribe to real Supabase auth state
   React.useEffect(() => {
     if (!cloud) return;
-    const sub = cloud.auth.onAuthStateChange((_event, session) => {
+    const sub = cloud.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       setUser(nextUser);
+      if (event === "INITIAL_SESSION" && nextUser) {
+        setEntryMode(mode => mode === "landing" ? "auth" : mode);
+      }
       if (!nextUser) setEntryMode(mode => mode === "auth" ? "landing" : mode);
     });
     return () => sub.data.subscription.unsubscribe();
@@ -251,7 +254,8 @@ export default function Workspace() {
     setAuthNotice("");
     if (user) {
       setEntryMode("auth");
-      showProjects();
+      setView("workspace");
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
     authDialogRef.current?.showModal();
@@ -601,7 +605,8 @@ export default function Workspace() {
                   authDialogRef.current?.close();
                   setUser(res.data.session.user);
                   setEntryMode("auth");
-                  showProjects();
+                  setView("workspace");
+                  window.scrollTo({ top: 0, behavior: "instant" });
                 }
               } catch (err) {
                 setAuthError(err instanceof Error ? err.message : "Authentication failed.");

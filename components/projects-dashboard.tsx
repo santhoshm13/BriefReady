@@ -62,6 +62,13 @@ export function ProjectsDashboard({
   const [notice, setNotice] = React.useState("");
   const [error, setError] = React.useState("");
   const drawerRef = React.useRef<HTMLDialogElement>(null);
+  const [saveCopy, setSaveCopy] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 1000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const [confirmation, setConfirmation] = React.useState<ConfirmRequest | null>(null);
 
@@ -151,12 +158,26 @@ export function ProjectsDashboard({
     }
   }
 
-  function handleSave(copy: boolean) {
+  function openSave(copy: boolean) {
+    setSaveCopy(copy);
+    setTitle(copy ? "" : activeRef?.title ?? "");
+    setError("");
+    drawerRef.current?.showModal();
+  }
+
+  function handleSave() {
     void run(async () => {
-      const ref = await saveVersion(draft, title, user.id, copy);
+      const ref = await saveVersion(draft, title, user.id, saveCopy);
       onSave(ref);
-      setNotice(`Saved ${ref.title} · v${ref.revision} to your account.`);
+      setNotice(saveCopy ? "Project created" : "Saved");
       drawerRef.current?.close();
+      if (saveCopy) {
+        setSelectedProject(null);
+        setShowReviews(false);
+        setPickHistory(false);
+        setShowCompare(false);
+        setSearch("");
+      }
       await loadList();
       if (selectedProject?.project_id === ref.project_id) {
         await loadList(ref.project_id);
@@ -223,15 +244,12 @@ export function ProjectsDashboard({
           >
             <span>{showReviews ? "Back to Projects" : "Client reviews"}</span>
           </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={disabled || busy}
-            onClick={() => {
-              setTitle(activeRef?.title ?? "");
-              drawerRef.current?.showModal();
-            }}
-          >
+          {activeRef && (
+            <Button variant="secondary" size="sm" disabled={disabled || busy || !canSave} onClick={() => openSave(true)}>
+              Save as new project
+            </Button>
+          )}
+          <Button variant="primary" size="sm" disabled={disabled || busy} onClick={() => openSave(false)}>
             <Plus aria-hidden="true" />
             <span>{activeRef ? "Save new version" : "Save project"}</span>
           </Button>
@@ -239,7 +257,7 @@ export function ProjectsDashboard({
       </div>
 
       {notice && (
-        <p role="status" className="rounded-xl border border-[#7F5539] bg-[#EDE0D4] px-4 py-2.5 text-xs font-medium text-[#2C221B]">
+        <p role="status" className="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#20594d] px-4 py-2 text-sm font-medium text-white md:bottom-6">
           {notice}
         </p>
       )}
@@ -497,10 +515,10 @@ export function ProjectsDashboard({
           <div className="flex items-start justify-between gap-3 border-b border-[#D6CCC2] pb-4">
             <div>
               <h2 id="br-save-proj-title" className="text-base font-semibold text-[#2C221B]">
-                {activeRef ? "Save New Revision" : "Save Project to Account"}
+                {saveCopy ? "Create a new project" : activeRef ? "Save new version" : "Save project"}
               </h2>
               <p className="mt-0.5 text-xs text-[#56483E]">
-                Each save keeps a separate version you can revisit.
+                {saveCopy ? "Start a separate project with this draft. The original project and its versions will stay unchanged." : "Each save keeps a separate version you can revisit."}
               </p>
             </div>
             <button
@@ -519,7 +537,7 @@ export function ProjectsDashboard({
           ) : (
             <div className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#2C221B]">
-                Project / Revision Title
+                {saveCopy ? "New project name" : "Project name"}
                 <input
                   value={title}
                   maxLength={90}
@@ -531,26 +549,17 @@ export function ProjectsDashboard({
               <p className="text-[11px] leading-relaxed text-[#56483E]">
                 Later local edits remain saved in this browser until you explicitly save a new revision.
               </p>
+              {error && <p role="alert" className="text-sm text-[#982f27]">{error}</p>}
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="primary"
                   size="md"
                   disabled={busy || !title.trim()}
-                  onClick={() => handleSave(false)}
+                  onClick={handleSave}
                 >
                   <CloudUpload aria-hidden="true" />
-                  <span>{activeRef ? "Save version" : "Save project"}</span>
+                  <span>{saveCopy ? "Create project" : activeRef ? "Save version" : "Save project"}</span>
                 </Button>
-                {activeRef && (
-                  <Button
-                    variant="secondary"
-                    size="md"
-                    disabled={busy || !title.trim()}
-                    onClick={() => handleSave(true)}
-                  >
-                    Save as new project
-                  </Button>
-                )}
               </div>
             </div>
           )}

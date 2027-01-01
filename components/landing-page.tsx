@@ -40,7 +40,7 @@ export function LandingPage({ onContinueGuest, onSignIn, signedIn, onSignUp }: {
                 <p className="text-sm leading-relaxed text-[#655449]">Start without an account. Your draft stays in this browser.</p>
               </div>
               <div className="flex flex-col gap-2">
-                <Button variant="secondary" size="lg" onClick={onSignIn}>{signedIn ? "Open my projects" : "Sign in"}</Button>
+                <Button variant="secondary" size="lg" onClick={onSignIn}>{signedIn ? "Open workspace" : "Sign in"}</Button>
                 <p className="text-sm leading-relaxed text-[#655449]">Save projects, compare versions and share briefs for review.</p>
               </div>
             </div>
