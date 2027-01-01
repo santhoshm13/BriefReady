@@ -21,8 +21,6 @@ import { criteria, risks } from "@/lib/rules/guidance";
 import { alignSources, crossSource, split } from "@/lib/workspace/sources";
 import type { Draft } from "@/lib/workspace/projects";
 import { auditEvidence } from "@/lib/ai/audit";
-import { localReview } from "@/lib/analysis/local";
-import { integratedReview } from "@/lib/workspace/integrated";
 import {
   computeInsightsMetrics,
   formatLineId,
@@ -89,8 +87,6 @@ export default function Workspace() {
   const [storageOk, setStorageOk] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const [elapsed, setElapsed] = React.useState(0);
-  const [deep, setDeep] = React.useState(false);
-  const [local, setLocal] = React.useState(false);
   const [error, setError] = React.useState("");
   const [view, setView] = React.useState<ViewId>("workspace");
   const [filter, setFilter] = React.useState<WorkspaceFilter>("all");
@@ -272,8 +268,6 @@ export default function Workspace() {
 
   function clearWorkspace() {
     setDraft(blank);
-    setDeep(false);
-    setLocal(false);
     setHistory([]);
     setAnswer("");
     setTarget(undefined);
@@ -300,38 +294,6 @@ export default function Workspace() {
 
   async function executeAnalyze() {
     if (controllerRef.current) return;
-    if (local) {
-      try {
-        const verified = localReview(text);
-        if (!verified.findings.length) {
-          setError(
-            "Local matching identified no supported requirements. Provide additional project details or select Gemini Extraction.",
-          );
-          return;
-        }
-        const review = integratedReview({ ...verified, partial: true });
-        setDraft((d) => ({
-          ...d,
-          reviewOrigins: d.origins,
-          text,
-          source: text,
-          result: replay({ ...review, mode: "local" }),
-        }));
-        setHistory([]);
-        setError("");
-        setSelected("");
-        setFilter("all");
-        setEditing(false);
-        setView("workspace");
-        requestAnimationFrame(() => {
-          if (window.innerWidth < 1024) rightRef.current?.scrollIntoView({ block: "start" });
-        });
-      } catch {
-        setError("Local deterministic matching failed. Your previous draft remains preserved.");
-      }
-      return;
-    }
-
     const request = new AbortController();
     controllerRef.current = request;
     setElapsed(0);
@@ -342,7 +304,7 @@ export default function Workspace() {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, deep }),
+        body: JSON.stringify({ text }),
         signal: request.signal,
       });
       const data = await response.json();
@@ -544,8 +506,6 @@ export default function Workspace() {
                 setFilter("all");
                 setView("workspace");
                 setEditing(!!next.result && next.text !== next.source);
-                setLocal(next.result?.mode === "local");
-                setDeep(Boolean(next.result?.secondPass));
               }}
             />
           }
@@ -624,8 +584,6 @@ export default function Workspace() {
                       ready={ready}
                       oversize={oversize}
                       error={error}
-                      deep={deep}
-                      local={local}
                       elapsed={elapsed}
                       selectedId={selected}
                       inspected={inspected}
@@ -664,11 +622,6 @@ export default function Workspace() {
                       onStartEdit={() => {
                         setEditing(true);
                         setSelected("");
-                      }}
-                      onModeChange={(mode) => {
-                        setDeep(mode === "deep");
-                        setLocal(mode === "local");
-                        setError("");
                       }}
                       onClearHighlight={() => setSelected("")}
                       onSelectFromSource={selectFromSource}

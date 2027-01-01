@@ -1,5 +1,7 @@
 import {chromium} from "playwright-core";
 import {zipSync,strToU8} from "fflate";
+import { localReview } from "../lib/analysis/local.ts";
+import { integratedReview } from "../lib/workspace/integrated.ts";
 import assert from "node:assert/strict";
 const browser=await chromium.launch({channel:"chrome",args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
 try {
@@ -39,7 +41,11 @@ try {
   await click("Transcribe with Gemini");await page.locator("#transcript").waitFor();
   await click("Close import");
   assert.equal(calls,3);
-  await page.getByLabel("Analysis mode").selectOption("local");
+  assert.equal(await page.getByLabel("Analysis mode").count(), 0);
+  await page.route("**/api/analyze", (route) => {
+    const { text } = route.request().postDataJSON();
+    return route.fulfill({ json: integratedReview(localReview(text)) });
+  });
   await click("Analyze Message");await click("Brief");
   await click("Add Item");await page.locator("#answer").fill("Search filters");await click("Confirm Detail");
   await page.getByRole("button",{name:/Edit task Search filters/}).click();

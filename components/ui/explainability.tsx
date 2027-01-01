@@ -17,10 +17,8 @@ import { formatLineId, getDeterministicCode, preScanSignal } from "@/lib/ui/pres
 import type { Status } from "@/lib/contracts";
 
 export function ConfidentialityAdvisory({
-  mode,
   className,
 }: {
-  mode: "ai" | "deep" | "local";
   className?: string;
 }) {
   return (
@@ -33,9 +31,7 @@ export function ConfidentialityAdvisory({
     >
       <LockKeyhole className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
       <div className="flex min-w-0 flex-col gap-0.5">
-        {mode === "local"
-          ? "Text stays on this device during analysis. Processing replies, PDFs, images and audio uses Gemini."
-          : "Gemini will process this request. Remove passwords and sensitive details first."}
+        Gemini will process this request. Remove passwords and sensitive details first.
       </div>
     </div>
   );

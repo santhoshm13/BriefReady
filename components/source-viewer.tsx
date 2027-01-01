@@ -47,8 +47,6 @@ export function SourceViewer({
   ready,
   oversize,
   error,
-  deep,
-  local,
   elapsed,
   selectedId,
   inspected,
@@ -62,7 +60,6 @@ export function SourceViewer({
   onCancelAnalysis,
   onCancelEdit,
   onStartEdit,
-  onModeChange,
   onClearHighlight,
   onSelectFromSource,
   onOpenEditor,
@@ -77,8 +74,6 @@ export function SourceViewer({
   ready: boolean;
   oversize: boolean;
   error: string;
-  deep: boolean;
-  local: boolean;
   elapsed: number;
   selectedId: string;
   inspected?: Finding;
@@ -92,13 +87,11 @@ export function SourceViewer({
   onCancelAnalysis: () => void;
   onCancelEdit: () => void;
   onStartEdit: () => void;
-  onModeChange: (mode: "ai" | "deep" | "local") => void;
   onClearHighlight: () => void;
   onSelectFromSource: (findingId: string) => void;
   onOpenEditor: (findingId: string) => void;
   onFocusResults: () => void;
 }) {
-  const modeValue = local ? "local" : deep ? "deep" : "ai";
   const isBlocked = !!result?.blockedClaims.some((c) => c.id === selectedId);
   const vagueCount = hasReview ? countVagueTerms(source) : countVagueTerms(text);
   const pct = Math.min(100, Math.round((text.length / LIMIT) * 100));
@@ -502,29 +495,7 @@ export function SourceViewer({
               </div>
             )}
 
-            {/* Analysis Mode Selector */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="br-analysis-mode"
-                className="text-[11px] font-medium text-[#bbb9b1]"
-              >
-                Analysis mode
-              </label>
-              <select
-                id="br-analysis-mode"
-                aria-label="Analysis mode"
-                disabled={busy || !ready}
-                value={modeValue}
-                onChange={(e) => onModeChange(e.target.value as "ai" | "deep" | "local")}
-                className="br-field-input"
-              >
-                <option value="ai">Gemini · Standard review</option>
-                <option value="deep">Gemini · Detailed review (two passes)</option>
-                <option value="local">On this device · Basic review</option>
-              </select>
-            </div>
-
-            <ConfidentialityAdvisory mode={modeValue} />
+            <ConfidentialityAdvisory />
             <div className="flex flex-col gap-2">
               <Button
                 variant="primary"

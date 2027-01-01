@@ -1,3 +1,5 @@
+import { localReview } from "../lib/analysis/local.ts";
+import { integratedReview } from "../lib/workspace/integrated.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
@@ -10,7 +12,11 @@ try {
   await page.getByLabel("Client message").fill(
     "I need a website with a home page, contact form and photo gallery. No payments. Budget is $800.",
   );
-  await page.getByLabel("Analysis mode").selectOption("local");
+  assert.equal(await page.getByLabel("Analysis mode").count(), 0);
+  await page.route("**/api/analyze", (route) => {
+    const { text } = route.request().postDataJSON();
+    return route.fulfill({ json: integratedReview(localReview(text)) });
+  });
   await page.getByText("Analyze Message", { exact: true }).click();
   for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 844 });
