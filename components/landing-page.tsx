@@ -1,28 +1,45 @@
 "use client";
 
-import { FileText, MessageSquareText, ScanLine } from "lucide-react";
-import { BrandMark } from "./ui/brand-mark";
-import { Button } from "./ui/button";
-import { StatusBadge } from "./ui/badge";
-import { ThemeToggle } from "./ui/theme-toggle";
+import * as React from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Check, LockKeyhole } from "lucide-react";
+import { LandingHowItWorks } from "./landing-how-it-works";
 
-const steps = [
-  {
-    icon: MessageSquareText,
-    title: "Add a request",
-    body: "Paste any client email, chat, or voice note.",
-  },
-  {
-    icon: ScanLine,
-    title: "Check the scope",
-    body: "Spot confirmed deliverables, gaps, and exclusions.",
-  },
-  {
-    icon: FileText,
-    title: "Prepare your brief",
-    body: "Export clear follow-up questions and scope summary.",
-  },
-];
+function LandingMark({ className = "size-8" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 36 36"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect width="36" height="36" rx="9" fill="#7F5539" />
+      <path d="M9 8h13l5 5v15H9V8Z" fill="#F5EBE0" />
+      <path d="M21 8v6h6" fill="#DDB892" />
+      <path
+        d="M13 20.5l3.5 3.5 7-8"
+        stroke="#7F5539"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+const GUEST_POINTS = [
+  "Paste a single message and inspect indexed source lines (S1, S2…)",
+  "Quote-backed findings, Blocked for Review flags, and conflict checks",
+  "Editable “To be confirmed” brief, checklist, and client questions",
+  "Draft stored solely in this browser — no account required",
+] as const;
+
+const ACCOUNT_POINTS = [
+  "Everything in Guest Mode plus a structured multi-project dashboard",
+  "Save named project revisions and browse version history",
+  "Compare two versions across summary, project areas, and message diff",
+  "Share read-only briefs for review when Supabase is configured",
+] as const;
 
 export function LandingPage({
   onContinueGuest,
@@ -35,99 +52,244 @@ export function LandingPage({
   signedIn: boolean;
   onSignUp: () => void;
 }) {
+  const reduced = useReducedMotion();
+
+  const enterProps = reduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 14 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const },
+      };
+
   return (
-    <div data-slot="landing-shell" className="mx-auto max-w-6xl px-5 sm:px-10">
-      <header className="flex items-center justify-between gap-3 border-b border-[#e9dcd2] py-5">
-        <div className="flex items-center gap-2 text-lg font-bold tracking-tight">
-          <BrandMark />
-          <span translate="no">BriefReady</span>
-        </div>
-        <nav className="flex items-center gap-3 text-sm sm:gap-4">
-          <a href="#how-it-works" className="br-focus hidden rounded-md px-1 py-1 hover:text-[#63371f] sm:block">
-            How it works
+    <div className="br-lp-root min-h-dvh bg-[#F5EBE0] text-[#2C221B]">
+      {/* 1. Compact Sticky Frosted Header */}
+      <header className="br-lp-nav sticky top-0 z-40 border-b border-[#D6CCC2]">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+          <a
+            href="#main-content"
+            className="br-focus inline-flex shrink-0 items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-[-0.02em] text-[#2C221B]"
+          >
+            <LandingMark className="size-7" />
+            <span>BriefReady</span>
           </a>
-          <ThemeToggle />
-          {!signedIn && (
-            <Button size="sm" onClick={onSignUp}>
-              Create account
-            </Button>
-          )}
-        </nav>
+
+          <nav
+            aria-label="Landing navigation"
+            className="hidden items-center gap-6 text-xs font-medium text-[#56483E] md:flex"
+          >
+            <a
+              href="#how-it-works"
+              className="br-focus rounded-md px-1 py-1 transition-colors duration-150 hover:text-[#2C221B]"
+            >
+              How It Works
+            </a>
+            <a
+              href="#modes"
+              className="br-focus rounded-md px-1 py-1 transition-colors duration-150 hover:text-[#2C221B]"
+            >
+              Modes
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onContinueGuest}
+              className="br-focus inline-flex min-h-9 items-center justify-center rounded-xl border border-[#D6CCC2] bg-[#F5EBE0] px-3 text-xs font-semibold text-[#2C221B] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#B08968] hover:bg-[#EDE0D4] active:scale-[0.98] sm:px-3.5"
+            >
+              <span className="hidden sm:inline">Continue as Guest</span>
+              <span className="sm:hidden">Guest</span>
+            </button>
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="br-focus inline-flex min-h-9 items-center justify-center rounded-xl border border-[#7F5539] bg-[#7F5539] px-3.5 text-xs font-semibold text-[#F5EBE0] shadow-[0_2px_10px_rgba(127,85,57,0.18)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#9C6644] hover:bg-[#9C6644] active:scale-[0.98]"
+            >
+              {signedIn ? "Open Workspace" : "Sign In"}
+            </button>
+          </div>
+        </div>
       </header>
+
       <main id="main-content">
-        <section className="grid items-center gap-10 py-12 sm:py-20 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
-          <div>
-            <h1 className="max-w-[16ch] text-[clamp(2.35rem,4.8vw,4.1rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-[#291913]">
-              Turn client messages into a clear project brief.
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-[#574335] sm:text-lg">
-              See what’s included, what’s out of scope, and what to ask before you quote.
+        {/* 2. Clean Editorial Hero */}
+        <section className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:flex lg:min-h-[calc(100dvh-4.25rem)] lg:flex-col lg:justify-center lg:py-16">
+          <motion.div className="max-w-3xl" {...enterProps}>
+            <p className="br-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6158]">
+              Evidence-First Scoping · Pre-Quote Verification
             </p>
-            <div id="compare-modes" className="mt-8 grid max-w-md gap-4 sm:grid-cols-2">
+            <h1 className="mt-4 text-[clamp(2.35rem,5.2vw,4.15rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-[#2C221B]">
+              Turn vague client messages into{" "}
+              <span className="text-[#7F5539]">verified project briefs.</span>
+            </h1>
+            <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-[#56483E] sm:text-lg">
+              Every confirmed requirement is anchored to an exact client quote.
+              Unresolved details, negations, and contradictions stay marked{" "}
+              <span className="font-medium text-[#2C221B]">
+                To be confirmed
+              </span>{" "}
+              before you quote.
+            </p>
+
+            {/* Side-by-side entry CTAs with accurate capability captions */}
+            <div className="mt-9 grid max-w-2xl grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="flex flex-col gap-2">
-                <Button variant="primary" size="lg" onClick={onContinueGuest}>
-                  Continue as guest
-                </Button>
-                <p className="text-xs leading-relaxed text-[#655449]">
-                  Start immediately, no sign-up required.
+                <button
+                  type="button"
+                  onClick={onContinueGuest}
+                  className="br-focus inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#B08968] bg-[#EDE0D4] px-5 text-sm font-semibold text-[#2C221B] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#7F5539] hover:bg-[#E6CCB2] active:scale-[0.98]"
+                >
+                  Continue as Guest
+                  <ArrowRight className="size-4 text-[#7F5539]" aria-hidden="true" />
+                </button>
+                <p className="text-xs leading-relaxed text-[#6E6158]">
+                  Instant single-message scoping. No signup required; draft
+                  stays in this browser.
                 </p>
               </div>
+
               <div className="flex flex-col gap-2">
-                <Button variant="secondary" size="lg" onClick={onSignIn}>
-                  {signedIn ? "Open workspace" : "Sign in"}
-                </Button>
-                <p className="text-xs leading-relaxed text-[#655449]">
-                  Access saved projects and version history.
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="br-focus inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#7F5539] bg-[#7F5539] px-5 text-sm font-semibold text-[#F5EBE0] shadow-[0_6px_18px_rgba(127,85,57,0.18)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#9C6644] hover:bg-[#9C6644] active:scale-[0.98]"
+                >
+                  {signedIn ? "Open Workspace" : "Sign In"}
+                </button>
+                <p className="text-xs leading-relaxed text-[#6E6158]">
+                  Full dashboard with saved projects, version history, and
+                  structured comparison.
                 </p>
               </div>
             </div>
+          </motion.div>
+        </section>
+
+        {/* 3. Centerpiece — Animated "HOW IT WORKS" Pipeline */}
+        <LandingHowItWorks onSkipToGuest={onContinueGuest} />
+
+        {/* 4. Compact Modes Comparison + Formal Privacy Footer */}
+        <section
+          id="modes"
+          aria-labelledby="modes-heading"
+          className="scroll-mt-16 mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20"
+        >
+          <div className="flex flex-col gap-2 pb-8">
+            <p className="br-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6158]">
+              Modes
+            </p>
+            <h2
+              id="modes-heading"
+              className="text-2xl font-semibold tracking-[-0.03em] text-[#2C221B] sm:text-3xl"
+            >
+              Choose the workspace that fits your session.
+            </h2>
           </div>
 
-          {/* Live-style product preview replacing decorative SVG */}
-          <figure
-            aria-label="Example brief analysis"
-            className="br-paper rounded-2xl p-5 sm:p-6"
-          >
-            <div className="rounded-xl border border-[#e4d8d0] bg-[#f8efe7] p-4">
-              <p className="text-xs font-medium text-[#695951]">Client message</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#291913]">
-                “Build a bakery website with online ordering quickly. No online payments yet.”
-              </p>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {/* Guest Mode Card */}
+            <div className="flex flex-col justify-between gap-6 rounded-2xl border border-[#D6CCC2] bg-[#EDE0D4] p-6 sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-2 border-b border-[#D6CCC2] pb-3.5">
+                  <h3 className="text-base font-semibold text-[#2C221B]">
+                    Guest Mode
+                  </h3>
+                  <span className="br-mono rounded-md border border-[#B08968]/60 bg-[#F5EBE0] px-2 py-0.5 text-[11px] font-medium text-[#56483E]">
+                    Browser Storage
+                  </span>
+                </div>
+                <ul className="mt-4 flex flex-col gap-2.5 text-sm leading-relaxed text-[#56483E]">
+                  {GUEST_POINTS.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check
+                        className="mt-0.5 size-4 shrink-0 text-[#7F5539]"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={onContinueGuest}
+                className="br-focus inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#B08968] bg-[#F5EBE0] px-5 text-sm font-semibold text-[#2C221B] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#7F5539] hover:bg-[#E6CCB2] active:scale-[0.98]"
+              >
+                Continue as Guest
+                <ArrowRight className="size-4 text-[#7F5539]" aria-hidden="true" />
+              </button>
             </div>
-            <ul className="mt-4 flex flex-col gap-2.5 text-sm">
-              <li className="flex flex-wrap items-center gap-2 rounded-xl border border-[#a4d4c7]/70 bg-[#f1fbf7] px-3.5 py-2.5">
-                <StatusBadge status="confirmed" />
-                <span className="text-[#291913]">Bakery website &amp; ordering</span>
-              </li>
-              <li className="flex flex-wrap items-center gap-2 rounded-xl border border-[#dab06c] bg-[#fff9ed] px-3.5 py-2.5">
-                <StatusBadge status="unclear" />
-                <span className="text-[#291913]">Launch timeline (“quickly”)</span>
-              </li>
-              <li className="flex flex-wrap items-center gap-2 rounded-xl border border-[#b9c8ed]/70 bg-[#f3f6ff] px-3.5 py-2.5">
-                <StatusBadge status="excluded" label="Out of scope" />
-                <span className="text-[#291913]">Online payments</span>
-              </li>
-            </ul>
-          </figure>
-        </section>
 
-        <section id="how-it-works" className="border-t border-[#e9dcd2] py-9">
-          <h2 className="text-2xl font-semibold tracking-tight text-[#291913]">How it works</h2>
-          <ol className="mt-5 grid gap-4 md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, body }) => (
-              <li className="br-paper rounded-2xl p-5" key={title}>
-                <h3 className="flex items-center gap-3 font-semibold text-[#291913]">
-                  <Icon className="size-5 text-[#206050]" aria-hidden="true" />
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#574335]">{body}</p>
-              </li>
-            ))}
-          </ol>
+            {/* Signed-In Dashboard Card */}
+            <div className="flex flex-col justify-between gap-6 rounded-2xl border border-[#7F5539] bg-[#F5EBE0] p-6 shadow-[0_8px_24px_rgba(127,85,57,0.08)] sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-2 border-b border-[#D6CCC2] pb-3.5">
+                  <h3 className="text-base font-semibold text-[#2C221B]">
+                    Signed-In Dashboard
+                  </h3>
+                  <span className="br-mono rounded-md border border-[#7F5539] bg-[#7F5539] px-2 py-0.5 text-[11px] font-medium text-[#F5EBE0]">
+                    Supabase Sync
+                  </span>
+                </div>
+                <ul className="mt-4 flex flex-col gap-2.5 text-sm leading-relaxed text-[#56483E]">
+                  {ACCOUNT_POINTS.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check
+                        className="mt-0.5 size-4 shrink-0 text-[#7F5539]"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={onSignIn}
+                className="br-focus inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#7F5539] bg-[#7F5539] px-5 text-sm font-semibold text-[#F5EBE0] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#9C6644] hover:bg-[#9C6644] active:scale-[0.98]"
+              >
+                {signedIn ? "Open Workspace" : "Sign In"}
+              </button>
+            </div>
+          </div>
+          {!signedIn && (
+            <p className="mt-5 text-center text-xs text-[#6E6158]">
+              New to BriefReady?{" "}
+              <button
+                type="button"
+                onClick={onSignUp}
+                className="br-focus rounded-md px-1 py-0.5 font-semibold text-[#7F5539] underline decoration-[#B08968] underline-offset-4 transition-colors duration-150 hover:text-[#9C6644]"
+              >
+                Create an account
+              </button>
+            </p>
+          )}
         </section>
       </main>
-      <footer className="pb-8 text-xs leading-relaxed text-[#655449]">
-        Remove sensitive information before submitting messages to AI.
+
+      {/* Formal Privacy & Data Handling Footer */}
+      <footer className="border-t border-[#D6CCC2] bg-[#EDEDE9]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-8">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#2C221B]">
+            <LandingMark className="size-6" />
+            <span>BriefReady</span>
+          </div>
+          <div className="flex max-w-2xl items-start gap-2.5 rounded-xl border border-[#D6CCC2] bg-[#F5EBE0] px-4 py-3 text-xs leading-relaxed text-[#56483E]">
+            <LockKeyhole
+              className="mt-0.5 size-4 shrink-0 text-[#7F5539]"
+              aria-hidden="true"
+            />
+            <p>
+              Submitted messages are sent to the Gemini API for processing.
+              Exclude passwords, NDAs, and sensitive personal identifiers prior
+              to submission. Guest drafts persist solely in this browser;
+              signed-in project versions persist in Supabase when configured.
+              Review all outputs manually before sending to a client.
+            </p>
+          </div>
+        </div>
       </footer>
     </div>
   );
