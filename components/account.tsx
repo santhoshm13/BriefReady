@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
+  FilePlus, FolderOpen, History, ClipboardCheck, CircleHelp, House, LogIn,
   LogOut,
   Menu,
   UserRound,
@@ -14,20 +15,35 @@ import { Pill } from "./ui/badge";
 
 export function Account({
   busy,
+  user, onHome, onNew, onProjects, onHistory, onReviews, onGuide, onSignIn, hasSession,
   onExit,
 }: {
   busy: boolean;
+  user: User | null;
+  hasSession: boolean;
+  onHome: () => void;
+  onNew: () => void;
+  onProjects: () => void;
+  onHistory: () => void;
+  onReviews: () => void;
+  onGuide: () => void;
+  onSignIn: () => void;
   onExit: () => void;
 }) {
   const panel = useRef<HTMLDialogElement>(null);
-  const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState("");
   const [waiting, setWaiting] = useState(false);
 
-  useEffect(() => {
-    const sub = cloud?.auth.onAuthStateChange((_, session) => setUser(session?.user ?? null));
-    return () => sub?.data.subscription.unsubscribe();
-  }, []);
+  const links = [
+    { label: "Home", icon: House, action: onHome },
+    { label: "New brief", icon: FilePlus, action: onNew },
+    ...(user ? [
+      { label: "My projects", icon: FolderOpen, action: onProjects },
+      { label: "Version history", icon: History, action: onHistory },
+      { label: "Client reviews", icon: ClipboardCheck, action: onReviews },
+    ] : [{ label: hasSession ? "Return to account" : "Sign in", icon: LogIn, action: onSignIn }]),
+    { label: "How it works", icon: CircleHelp, action: onGuide },
+  ];
 
   function go(action: () => void) {
     panel.current?.close();
@@ -51,9 +67,9 @@ export function Account({
         <Menu aria-hidden="true" />
       </Button>
       <dialog className="br-drawer-left" ref={panel} aria-label="Freelancer account">
-        <div className="flex h-full flex-col gap-5 p-6">
+        <div className="flex h-full flex-col gap-5 overflow-y-auto p-5">
           <div className="flex items-start justify-between gap-3 border-b border-[#D6CCC2] pb-4">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#7F5539] bg-[#EDE0D4] text-[#7F5539]">
                 <UserRound className="size-5" aria-hidden="true" />
               </span>
@@ -79,7 +95,7 @@ export function Account({
           {user && (
             <div className="flex flex-col gap-2">
               <Pill tone="chestnut" className="self-start">
-                Saved to your account
+                Signed in
               </Pill>
               <details className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3 text-xs">
                 <summary className="cursor-pointer font-semibold text-[#7F5539]">
@@ -129,6 +145,13 @@ export function Account({
           )}
 
           <nav aria-label="Account links" className="flex flex-col gap-1">
+            {links.map(({ label, icon: Icon, action }) => (
+              <button key={label} type="button" onClick={() => go(action)} disabled={waiting}
+                className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-[#EDE0D4]">
+                <Icon className="size-4 text-[#7F5539]" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
             {user && (
               <button
                 type="button"

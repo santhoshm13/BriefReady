@@ -226,6 +226,10 @@
     background-color 160ms var(--ease-ui);
 }
 
+input.br-field[type="search"] {
+  padding-inline-start: 2.5rem;
+}
+
 select.br-field {
   padding-right: 2.25rem;
 }

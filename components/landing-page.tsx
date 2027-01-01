@@ -10,10 +10,11 @@ const steps = [
   { icon: FileText, title: "Prepare your brief", body: "Ask follow-up questions, add answers and download the agreed scope." },
 ];
 
-export function LandingPage({ onContinueGuest, onSignIn, cloudAvailable }: {
+export function LandingPage({ onContinueGuest, onSignIn, signedIn, onSignUp }: {
   onContinueGuest: () => void;
   onSignIn: () => void;
-  cloudAvailable: boolean;
+  signedIn: boolean;
+  onSignUp: () => void;
 }) {
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-10">
@@ -21,7 +22,7 @@ export function LandingPage({ onContinueGuest, onSignIn, cloudAvailable }: {
         <div className="flex items-center gap-2 text-lg font-bold tracking-tight"><BrandMark /> BriefReady</div>
         <nav className="flex items-center gap-5 text-sm">
           <a href="#how-it-works" className="br-focus hidden sm:block">How it works</a>
-          {cloudAvailable && <Button onClick={onSignIn}>Sign in</Button>}
+          {!signedIn && <Button size="sm" onClick={onSignUp}>Create account</Button>}
         </nav>
       </header>
       <main id="main-content">
@@ -33,9 +34,15 @@ export function LandingPage({ onContinueGuest, onSignIn, cloudAvailable }: {
             <p className="mt-5 max-w-lg text-base leading-relaxed text-[#574335] sm:text-lg">
               See what’s included, what’s out of scope and what to ask before you quote.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Button variant="primary" size="lg" onClick={onContinueGuest}>Continue as guest</Button>
-              <span className="text-sm text-[#655449]">Your draft stays in this browser.</span>
+            <div id="compare-modes" className="mt-7 grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Button variant="primary" size="lg" onClick={onContinueGuest}>Continue as guest</Button>
+                <p className="text-sm leading-relaxed text-[#655449]">Start without an account. Your draft stays in this browser.</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Button variant="secondary" size="lg" onClick={onSignIn}>{signedIn ? "Open my projects" : "Sign in"}</Button>
+                <p className="text-sm leading-relaxed text-[#655449]">Save projects, compare versions and share briefs for review.</p>
+              </div>
             </div>
           </div>
           <svg aria-hidden="true" viewBox="0 0 360 310" className="hidden w-full lg:block">
@@ -66,8 +73,7 @@ export function LandingPage({ onContinueGuest, onSignIn, cloudAvailable }: {
           </ol>
         </section>
       </main>
-      <footer id="compare-modes" className="pb-8 text-sm leading-relaxed text-[#574335]">
-        {cloudAvailable && "Sign in to save projects, compare versions and share briefs for review. "}
+      <footer className="pb-8 text-sm leading-relaxed text-[#574335]">
         Remove sensitive information before submitting messages to AI.
       </footer>
     </div>

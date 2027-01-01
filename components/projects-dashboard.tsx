@@ -33,12 +33,14 @@ import { relativeTimeLabel } from "@/lib/ui/signals";
 import { cn } from "@/lib/ui/cn";
 
 export function ProjectsDashboard({
+  initialPanel,
   user,
   draft,
   disabled,
   onOpen,
   onSave,
 }: {
+  initialPanel: "projects" | "reviews" | "history";
   user: User;
   draft: Draft;
   disabled: boolean;
@@ -48,7 +50,8 @@ export function ProjectsDashboard({
   const [projects, setProjects] = React.useState<ProjectRow[]>([]);
   const [versions, setVersions] = React.useState<ProjectRow[]>([]);
   const [selectedProject, setSelectedProject] = React.useState<ProjectRow | null>(null);
-  const [showReviews, setShowReviews] = React.useState(false);
+  const [showReviews, setShowReviews] = React.useState(initialPanel === "reviews");
+  const [pickHistory, setPickHistory] = React.useState(initialPanel === "history");
   const [showCompare, setShowCompare] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [sort, setSort] = React.useState<"recent" | "alpha">("recent");
@@ -183,7 +186,7 @@ export function ProjectsDashboard({
       {/* Top Control Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[#D6CCC2] bg-[#FAF5EF] p-4 sm:flex-row sm:items-center sm:justify-between">
         {!selectedProject && !showReviews && <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <div className="relative min-w-40 flex-1">
+          <div className="relative min-w-[min(100%,14rem)] flex-1">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6E6158]"
               aria-hidden="true"
@@ -194,7 +197,7 @@ export function ProjectsDashboard({
               placeholder="Search saved projects…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="br-field pl-9 text-xs"
+              className="br-field text-xs"
             />
           </div>
           <select
@@ -213,6 +216,7 @@ export function ProjectsDashboard({
             size="sm"
             onClick={() => {
               setShowReviews((v) => !v);
+              setPickHistory(false);
               setSelectedProject(null);
               setShowCompare(false);
             }}
@@ -357,6 +361,19 @@ export function ProjectsDashboard({
             </ol>
           </div>
         </div>
+      ) : pickHistory ? (
+        <section className="br-paper rounded-2xl p-5">
+          <h2 className="font-semibold">Version history</h2>
+          <p className="my-2 text-sm">{filtered.length ? "Select a project to see its saved versions." : search ? "No matching projects." : "No saved projects yet."}</p>
+          {filtered.map(project => (
+            <button key={project.project_id} type="button" className="br-focus flex w-full items-center justify-between gap-3 border-t border-[#D6CCC2] py-3 text-left text-sm hover:text-[#7F5539]"
+              onClick={() => { setPickHistory(false); setVersions([]); setSelectedProject(project); }}>
+              <span className="break-all">{project.title}</span>
+              <Pill>v{project.revision}</Pill>
+            </button>
+          ))}
+          <Button size="sm" onClick={() => setPickHistory(false)}>All projects</Button>
+        </section>
       ) : filtered.length === 0 ? (
         <div className="br-paper br-paper-grid flex flex-col items-center gap-4 rounded-2xl p-10 text-center">
           <span className="flex size-12 items-center justify-center rounded-2xl border border-[#D6CCC2] bg-[#EDE0D4] text-[#7F5539]">

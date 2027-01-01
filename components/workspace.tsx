@@ -67,6 +67,7 @@ function useIsClient() {
 export default function Workspace() {
   const isClient = useIsClient();
   const [entryMode, setEntryMode] = React.useState<EntryMode>("landing");
+  const [dashboard, setDashboard] = React.useState<{panel: "projects" | "history" | "reviews"; key: number}>({panel: "projects", key: 0});
   const [user, setUser] = React.useState<User | null>(null);
   const [draft, setDraft] = React.useState<Draft>(blank);
   const [history, setHistory] = React.useState<Decision[][]>([]);
@@ -110,9 +111,7 @@ export default function Workspace() {
     const sub = cloud.auth.onAuthStateChange((_event, session) => {
       const nextUser = session?.user ?? null;
       setUser(nextUser);
-      if (nextUser) {
-        setEntryMode("auth");
-      }
+      if (!nextUser) setEntryMode(mode => mode === "auth" ? "landing" : mode);
     });
     return () => sub.data.subscription.unsubscribe();
   }, []);
@@ -130,7 +129,11 @@ export default function Workspace() {
     const id = setTimeout(() => {
       try {
         const params = new URLSearchParams(window.location.search);
-        if (params.get("mode") === "guest") setEntryMode("guest");
+        if (params.get("mode") === "guest") {
+          setEntryMode("guest");
+          params.delete("mode");
+          window.history.replaceState({}, "", location.pathname + (params.size ? "?" + params : ""));
+        }
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           let value;
@@ -222,11 +225,24 @@ export default function Workspace() {
   function enterGuest() {
     setEntryMode("guest");
     setView("workspace");
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set("mode", "guest");
-      window.history.replaceState({}, "", url.toString());
-    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function showHome() {
+    setEntryMode("landing");
+    window.history.replaceState({}, "", location.pathname);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function showProjects(panel: "projects" | "history" | "reviews" = "projects") {
+    setDashboard(previous => ({panel, key: previous.key + 1}));
+    setView("projects");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function navigate(next: AppView) {
+    if (next === "projects") showProjects();
+    else setView(next);
   }
 
   function openSignIn(signup = false) {
@@ -235,7 +251,7 @@ export default function Workspace() {
     setAuthNotice("");
     if (user) {
       setEntryMode("auth");
-      setView("projects");
+      showProjects();
       return;
     }
     authDialogRef.current?.showModal();
@@ -583,8 +599,9 @@ export default function Workspace() {
                   setAuthNotice("Check your email to confirm your account, then sign in.");
                 } else {
                   authDialogRef.current?.close();
+                  setUser(res.data.session.user);
                   setEntryMode("auth");
-                  setView("projects");
+                  showProjects();
                 }
               } catch (err) {
                 setAuthError(err instanceof Error ? err.message : "Authentication failed.");
@@ -680,7 +697,8 @@ export default function Workspace() {
     return (
       <MotionConfig reducedMotion="user">
         <LandingPage
-          cloudAvailable={isClient && Boolean(cloud)}
+          signedIn={!!user}
+          onSignUp={() => openSignIn(true)}
           onContinueGuest={enterGuest}
           onSignIn={() => openSignIn(false)}
         />
@@ -696,25 +714,26 @@ export default function Workspace() {
         <header className="br-nav-glass sticky top-0 z-40 border-b">
           <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-2">
-              {isSignedIn && (
-                <Account
+              <Account
+                  user={isSignedIn ? user : null}
+                  hasSession={!!user}
+                  onHome={showHome}
+                  onNew={() => text || result ? requestClear() : clearWorkspace()}
+                  onProjects={() => showProjects()}
+                  onHistory={() => showProjects("history")}
+                  onReviews={() => showProjects("reviews")}
+                  onGuide={() => helpDialogRef.current?.showModal()}
+                  onSignIn={() => openSignIn()}
                   busy={!ready || busy}
                   onExit={() => {
                     clearWorkspace();
-                    setEntryMode("landing");
+                    showHome();
                   }}
                 />
-              )}
               <button
                 type="button"
-                onClick={() => {
-                  setEntryMode("landing");
-                  if (typeof window !== "undefined") {
-                    const url = new URL(window.location.href);
-                    url.searchParams.delete("mode");
-                    window.history.replaceState({}, "", url.toString());
-                  }
-                }}
+                aria-label="BriefReady home"
+                onClick={showHome}
                 className="br-focus flex items-center gap-2 rounded-lg py-1 pr-2 text-left"
               >
                 <BrandMark className="size-8 shrink-0" />
@@ -730,7 +749,7 @@ export default function Workspace() {
                 ariaLabel="Workspace navigation"
                 options={navOptions}
                 value={view}
-                onChange={setView}
+                onChange={navigate}
               />
             </div>
 
@@ -741,7 +760,7 @@ export default function Workspace() {
                   onClick={() => openSignIn(false)}
                   className="br-focus rounded-lg px-2 py-2 text-sm font-semibold text-[#704027]"
                 >
-                  Sign in
+                  {user ? "Account" : "Sign in"}
                 </button>
               )}
               <Button aria-label="How it works" variant="ghost" size="sm" onClick={() => helpDialogRef.current?.showModal()}>
@@ -758,7 +777,7 @@ export default function Workspace() {
               ariaLabel="Workspace navigation"
               options={navOptions}
               value={view}
-              onChange={setView}
+              onChange={navigate}
               size="sm"
             />
           </div>
@@ -811,6 +830,8 @@ export default function Workspace() {
               {/* Signed-In Projects Dashboard (Never rendered in Guest Mode) */}
               {view === "projects" && isSignedIn && user && (
                 <ProjectsDashboard
+                  key={dashboard.key}
+                  initialPanel={dashboard.panel}
                   user={user}
                   draft={draft}
                   disabled={busy || !ready}
@@ -1491,7 +1512,7 @@ export default function Workspace() {
                   key={opt.value}
                   type="button"
                   aria-current={activeTab ? "page" : undefined}
-                  onClick={() => setView(opt.value)}
+                  onClick={() => navigate(opt.value)}
                   className={cn(
                     "br-focus flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-medium transition-colors",
                     activeTab ? "bg-[#7F5539] text-[#F5EBE0]" : "text-[#56483E]",
