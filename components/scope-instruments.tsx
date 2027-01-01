@@ -4,19 +4,14 @@ import * as React from "react";
 import {
   AlertTriangle,
   ArrowRight,
-  CircleDashed,
-  HelpCircle,
-  MinusCircle,
   ShieldCheck,
 } from "lucide-react";
 import type { Topic } from "@/lib/contracts";
 import type { Review } from "@/lib/rules";
 import {
   computeScopeMetrics,
-  formatLineId,
   formalTopicLabels,
 } from "@/lib/ui/signals";
-import { LineBadge } from "./ui/badge";
 import { cn } from "@/lib/ui/cn";
 
 /* ===== 5. Milestone Scope Readiness Gate (Top Horizontal Bar) ===== */
@@ -112,224 +107,115 @@ export function ReadinessGate({
   );
 }
 
-/* ===== Main 4-Instrument Suite ===== */
+const statuses = [
+  { key: "confirmed", label: "Confirmed", color: "#21695b" },
+  { key: "unclear", label: "Unclear", color: "#d48a30" },
+  { key: "missing", label: "Missing", color: "#657d9d" },
+  { key: "excluded", label: "Out of scope", color: "#8b6555" },
+  { key: "blocked", label: "Blocked", color: "#b33f36" },
+] as const;
+
+type ChartStatus = typeof statuses[number]["key"];
+
 export function ScopeInstruments({
-  source,
-  result,
-  onInspectLine,
-  onFilterTopic,
+  result, counts, onReview,
 }: {
-  source: string;
   result: Review | null;
-  onInspectLine: (findingId: string) => void;
-  onFilterTopic: (topic: Topic) => void;
+  counts: Record<ChartStatus, number>;
+  onReview: (topic: Topic | "", status: ChartStatus | "all") => void;
 }) {
-  const [activeQuadrantItem, setActiveQuadrantItem] = React.useState<string>("");
-
+  const [highlight, setHighlight] = React.useState<ChartStatus | null>(null);
   if (!result) return null;
-  const { blockerIds, dealBreakerTopics } = computeScopeMetrics(source, result);
 
-  // Compute risk matrix coordinates purely from real properties
-  const matrixItems = [
-    ...result.blockedClaims.map((b, i) => ({
-      id: b.id,
-      claim: b.claim,
-      quote: b.quote,
-      lineId: b.lineId,
-      reason: b.blockedReason,
-      x: 78 + ((i * 11) % 16), // High ambiguity
-      y: 78 + ((i * 9) % 15), // High risk
-      tone: "blocked" as const,
-      inspectable: true,
-    })),
-    ...result.findings
-      .filter((f) => f.status !== "missing")
-      .map((f, i) => {
-        const isBlocker = blockerIds.has(f.id) || dealBreakerTopics.has(f.topic);
-        const isConfirmed = f.status === "confirmed";
-        const isUnclear = f.status === "unclear";
-        const isExcluded = f.status === "excluded";
-        const x = isConfirmed
-          ? 14 + ((i * 17) % 28)
-          : isExcluded
-            ? 24 + ((i * 19) % 22)
-            : 60 + ((i * 13) % 30);
-        const y = isBlocker
-          ? isUnclear
-            ? 66 + ((i * 11) % 24)
-            : 54 + ((i * 9) % 20)
-          : isExcluded
-            ? 18 + ((i * 15) % 22)
-            : 22 + ((i * 17) % 26);
-        return {
-          id: f.id,
-          claim: f.claim,
-          quote: f.quote ?? "",
-          lineId: f.lineId,
-          reason: f.reason,
-          x,
-          y,
-          tone: f.status,
-          inspectable: !!f.quote,
-        };
-      }),
-  ];
-
-  const activePoint = matrixItems.find((m) => m.id === activeQuadrantItem) ?? null;
+  const areas = result.dimensions.map(area => ({
+    topic: area.topic,
+    quotes: result.findings.filter(f => f.topic === area.topic && f.status !== "missing" && f.quote).length,
+    open: area.pending.length,
+    blocker: !area.resolved && result.quoteGuidance.steps.some(step => step.topic === area.topic),
+  }));
+  const peak = Math.max(1, ...areas.flatMap(area => [area.quotes, area.open]));
+  const max = Math.ceil(peak / 4) * 4;
+  const total = statuses.reduce((sum, s) => sum + counts[s.key], 0);
+  const focused = statuses.find(s => s.key === highlight);
+  const segments = statuses.map((s, i) => ({
+    ...s, count: counts[s.key],
+    start: statuses.slice(0, i).reduce((sum, item) => sum + counts[item.key], 0),
+  }));
 
   return (
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* 2. 7-Dimension Architectural Scope Blueprint */}
-        <section className="br-paper flex flex-col gap-4 rounded-2xl p-5 lg:col-span-7">
-          <div>
-            <h2 className="text-sm font-semibold text-[#2C221B]">
-              Scope by area
-            </h2>
-            <p className="mt-0.5 text-xs text-[#56483E]">
-              Select an area to review its findings.
-            </p>
+    <div className="grid min-w-0 gap-5 lg:grid-cols-[1.35fr_1fr]">
+      <section aria-label="Scope by area" className="br-paper min-w-0 rounded-2xl p-4 sm:p-6">
+        <h2 className="text-lg font-semibold tracking-tight">Scope by area</h2>
+        <p className="mt-1 text-sm text-[#655348]">Select an area to review its findings.</p>
+        <div className="my-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium">
+          <span className="flex items-center gap-2"><i className="h-2.5 w-4 rounded-sm bg-[#21695b]" />Cited quotes</span>
+          <span className="flex items-center gap-2"><i className="h-2.5 w-4 rounded-sm bg-[#d48a30]" />Open items</span>
+          <span className="flex items-center gap-1.5"><AlertTriangle className="size-3.5 text-[#a03f2d]" />Quote blocker</span>
+        </div>
+        <div className="grid grid-cols-[39%_1fr] gap-x-3 sm:grid-cols-[35%_1fr]">
+          <div aria-hidden="true" className="col-start-2 mr-7 flex justify-between text-[11px] text-[#67564c] tabular-nums">
+            {[0,1,2,3,4].map(i => <span key={i}>{max * i / 4}</span>)}
           </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {result.dimensions.map((d) => {
-              const quoteCount = result.findings.filter(
-                (f) => f.topic === d.topic && f.status !== "missing" && f.quote,
-              ).length;
-              const openCount = d.pending.length;
-              const isDealBreaker = dealBreakerTopics.has(d.topic) && !d.resolved;
-              const roomState = d.dismissed
-                ? "excluded"
-                : d.resolved
-                  ? "confirmed"
-                  : d.status === "ambiguous" || d.status === "partial"
-                    ? "unclear"
-                    : "missing";
-              const Icon =
-                roomState === "confirmed"
-                  ? ShieldCheck
-                  : roomState === "unclear"
-                    ? HelpCircle
-                    : roomState === "excluded"
-                      ? MinusCircle
-                      : CircleDashed;
+          {areas.map(({topic, quotes, open, blocker}) => (
+            <button type="button" key={topic} onClick={() => onReview(topic, "all")}
+              aria-label={`${formalTopicLabels[topic]}, ${quotes} cited quotes, ${open} open items${blocker ? ", quote blocker" : ""}`}
+              className="br-focus col-span-2 grid min-h-12 grid-cols-subgrid items-center rounded-md text-left hover:bg-[#f6efe6]">
+              <span className="flex items-center justify-between gap-1 py-2 text-xs font-medium sm:text-[13px]">
+                {formalTopicLabels[topic]}
+                {blocker && <AlertTriangle className="size-3.5 shrink-0 text-[#a03f2d]" aria-hidden="true" />}
+              </span>
+              <span className="relative mr-7 grid h-full content-center gap-1 border-x border-[#e4dace]"
+                style={{backgroundImage:"linear-gradient(to right, #eae1d7 1px, transparent 1px)",backgroundSize:"25% 100%"}}>
+                {[quotes, open].map((value, i) => (
+                  <span key={i} className={cn("relative h-2.5 rounded-r-sm", i ? "bg-[#d48a30]" : "bg-[#21695b]")}
+                    style={{width: `${value / max * 100}%`}}>
+                    <span className="absolute top-1/2 left-full ml-1.5 -translate-y-1/2 text-[11px] font-semibold tabular-nums">{value}</span>
+                  </span>
+                ))}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Finding status" className="br-paper flex min-w-0 flex-col rounded-2xl p-4 sm:p-6">
+        <h2 className="text-lg font-semibold tracking-tight">Finding status</h2>
+        <p className="mt-1 text-sm text-[#655348]">Select a status to see the matching findings.</p>
+        <div className="relative mx-auto my-4 size-48">
+          <svg viewBox="0 0 120 120" aria-hidden="true" className="size-full -rotate-90">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#eee6dc" strokeWidth="15" />
+            {segments.filter(s => s.count).map(s => {
+              const length = 100 * s.count / total;
+              const gap = s.count === total ? 0 : Math.min(0.7, length / 4);
               return (
-                <button
-                  key={d.topic}
-                  type="button"
-                  onClick={() => onFilterTopic(d.topic)}
-                  className={cn(
-                    "br-focus flex min-h-28 flex-col justify-between gap-2 rounded-xl p-3.5 text-left transition-transform duration-150 active:scale-[0.98]",
-                    roomState === "confirmed" && "border border-solid border-[#7F5539] bg-[#EDE0D4]",
-                    roomState === "unclear" && "border border-dotted border-[#9C6644] bg-[#E6CCB2]",
-                    roomState === "excluded" && "border border-solid border-[#B08968] bg-[#D5BDAF]",
-                    roomState === "missing" && "border border-dashed border-[#B08968] bg-[#EDEDE9]",
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <Icon
-                      className={cn(
-                        "size-4 shrink-0",
-                        roomState === "confirmed" ? "text-[#7F5539]" : roomState === "unclear" ? "text-[#9C6644]" : "text-[#56483E]",
-                      )}
-                      aria-hidden="true"
-                    />
-                    {isDealBreaker && (
-                      <span
-                        title="Contains unresolved blocker"
-                        className="inline-flex items-center gap-0.5 rounded bg-[#E3D5CA] px-1.5 py-0.5 text-[9px] font-semibold text-[#7F5539]"
-                      >
-                        <AlertTriangle className="size-2.5" aria-hidden="true" />
-                        Blocker
-                      </span>
-                    )}
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-[#2C221B]">
-                      {formalTopicLabels[d.topic]}
-                    </p>
-                    <p className="br-mono mt-1 text-[10px] text-[#56483E]">
-                      {d.dismissed
-                        ? "Not applicable"
-                        : `${quoteCount} quote${quoteCount === 1 ? "" : "s"} · ${openCount} open`}
-                    </p>
-                  </div>
-                </button>
+                <circle key={s.key} cx="60" cy="60" r="48" fill="none" pathLength="100"
+                  stroke={s.color} strokeWidth={highlight === s.key ? 18 : 15}
+                  strokeDasharray={`${length - gap} ${100 - length + gap}`} strokeDashoffset={-100 * s.start / total}
+                  className="cursor-pointer transition-opacity" opacity={!highlight || highlight === s.key ? 1 : 0.4}
+                  onMouseEnter={() => setHighlight(s.key)} onMouseLeave={() => setHighlight(null)}
+                  onClick={() => onReview("", s.key)} />
               );
             })}
+          </svg>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <strong className="text-4xl font-semibold tracking-tight tabular-nums">{focused ? counts[focused.key] : total}</strong>
+            <span className="mt-1 text-xs text-[#655348]">{focused?.label ?? "Total findings"}</span>
           </div>
-        </section>
-
-        {/* 3. Impact × Ambiguity Risk Matrix (2x2 Interactive Quadrant) */}
-        <section className="br-paper flex flex-col gap-3 rounded-2xl p-5 lg:col-span-5">
-          <div>
-            <h2 className="text-sm font-semibold text-[#2C221B]">
-              Risk and uncertainty
-            </h2>
-            <p className="mt-0.5 text-xs text-[#56483E]">
-              Start with the items at the top right. Select a point to see the original message.
-            </p>
-          </div>
-          <div className="relative h-64 w-full overflow-hidden rounded-xl border border-[#D6CCC2] bg-[#F5EBE0]">
-            {/* Quadrant fills */}
-            <div className="grid size-full grid-cols-2 grid-rows-2">
-              <div className="border-r border-b border-[#D6CCC2] bg-[#EDEDE9]/60 p-2 text-[10px] font-medium text-[#6E6158]">
-                Verify Details
-              </div>
-              <div className="border-b border-[#D6CCC2] bg-[#E6CCB2]/65 p-2 text-right text-[10px] font-semibold text-[#7F5539]">
-                Confirm Before Quoting
-              </div>
-              <div className="border-r border-[#D6CCC2] bg-[#FAF5EF] p-2 flex items-end text-[10px] font-medium text-[#6E6158]">
-                Verified Baseline
-              </div>
-              <div className="bg-[#EDE0D4]/60 p-2 flex items-end justify-end text-[10px] font-medium text-[#56483E]">
-                Clarify Later
-              </div>
-            </div>
-
-            {/* Data pins */}
-            {matrixItems.map((pt) => {
-              const active = activeQuadrantItem === pt.id;
-              return (
-                <button
-                  key={pt.id}
-                  type="button"
-                  onMouseEnter={() => setActiveQuadrantItem(pt.id)}
-                  onFocus={() => setActiveQuadrantItem(pt.id)}
-                  onClick={() => pt.inspectable && onInspectLine(pt.id)}
-                  aria-label={`${pt.claim} (${formatLineId(pt.lineId)})`}
-                  style={{ left: `${pt.x}%`, bottom: `${pt.y}%` }}
-                  className={cn(
-                    "br-focus absolute -translate-x-1/2 translate-y-1/2 rounded-full border transition-transform duration-150 hover:scale-125",
-                    pt.tone === "blocked" || pt.tone === "unclear"
-                      ? "size-3.5 border-[#F5EBE0] bg-[#7F5539]"
-                      : pt.tone === "excluded"
-                        ? "size-3 border-[#F5EBE0] bg-[#B08968]"
-                        : "size-3 border-[#7F5539] bg-[#DDB892]",
-                    active && "scale-125 ring-2 ring-[#9C6644]/50",
-                  )}
-                />
-              );
-            })}
-          </div>
-          <div className="flex items-center justify-between text-[10px] text-[#6E6158]">
-            <span>← Exact Quote Verified</span>
-            <span>Vague / Unresolved →</span>
-          </div>
-          {activePoint ? (
-            <div className="rounded-xl border border-[#D6CCC2] bg-[#EDE0D4] px-3 py-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <strong className="truncate text-[#2C221B]">{activePoint.claim}</strong>
-                <LineBadge lineId={activePoint.lineId} />
-              </div>
-              <p className="mt-0.5 line-clamp-2 text-[11px] text-[#56483E]">
-                {activePoint.reason}
-              </p>
-            </div>
-          ) : (
-            <p className="text-[11px] text-[#6E6158]">
-              Select a point to inspect the source.
-            </p>
-          )}
-        </section>
-      </div>
+        </div>
+        <div className="mt-auto divide-y divide-[#eee4d9]">
+          {segments.map(s => (
+            <button type="button" key={s.key} disabled={!s.count} onClick={() => onReview("", s.key)}
+              onMouseEnter={() => setHighlight(s.key)} onMouseLeave={() => setHighlight(null)}
+              onFocus={() => setHighlight(s.key)} onBlur={() => setHighlight(null)}
+              className="br-focus flex min-h-9 w-full items-center gap-3 rounded-sm px-1 text-sm tabular-nums enabled:hover:bg-[#f6efe6]">
+              <span className="size-2.5 rounded-full" style={{backgroundColor:s.color}} />
+              {s.label}
+              <strong className="ml-auto font-semibold">{s.count}</strong>
+              <span className="w-12 text-right text-xs text-[#655348]">{total ? Math.round(100 * s.count / total) : 0}%</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

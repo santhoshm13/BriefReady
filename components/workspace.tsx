@@ -103,18 +103,26 @@ export default function Workspace() {
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const leftRef = React.useRef<HTMLElement>(null);
   const rightRef = React.useRef<HTMLElement>(null);
+  const focusFindings = React.useRef(false);
   const controllerRef = React.useRef<AbortController | null>(null);
   const manualSeqRef = React.useRef(0);
 
-  // Subscribe to real Supabase auth state
+  // Only resume the current history entry on reload. A new visit starts at Home.
   React.useEffect(() => {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const saved: Screen | undefined = navigation?.type === "reload" || navigation?.type === "back_forward"
+      ? window.history.state?.briefReady : undefined;
+    function resume(screen: Screen) {
+      setEntryMode(screen.mode);
+      setView(screen.view);
+      setDashboard(screen.panel);
+    }
+    if (saved?.mode === "guest") queueMicrotask(() => resume(saved));
     if (!cloud) return;
     const sub = cloud.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       setUser(nextUser);
-      if (event === "INITIAL_SESSION" && nextUser) {
-        setEntryMode(mode => mode === "landing" ? "auth" : mode);
-      }
+      if (event === "INITIAL_SESSION" && nextUser && saved?.mode === "auth") resume(saved);
       if (!nextUser) setEntryMode(mode => mode === "auth" ? "landing" : mode);
     });
     return () => sub.data.subscription.unsubscribe();
@@ -128,16 +136,10 @@ export default function Workspace() {
     return () => clearInterval(timer);
   }, [busy]);
 
-  // Restore saved localStorage draft & URL mode hint after hydration
+  // Restore the draft independently from navigation.
   React.useEffect(() => {
     const id = setTimeout(() => {
       try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("mode") === "guest") {
-          setEntryMode("guest");
-          params.delete("mode");
-          window.history.replaceState({}, "", location.pathname + (params.size ? "?" + params : ""));
-        }
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           let value;
@@ -1058,7 +1060,13 @@ export default function Workspace() {
                           ))}
 
                           {/* Filter bar */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 overflow-x-auto pb-1">
+                          <div className="flex scroll-mt-36 flex-wrap items-center justify-between gap-2 overflow-x-auto pb-1"
+                            ref={element => {
+                              if (element && focusFindings.current) {
+                                focusFindings.current = false;
+                                element.scrollIntoView({block: "start", behavior: "instant"});
+                              }
+                            }}>
                             <SegmentedControl<FindingFilter>
                               id="sandal-finding-filter"
                               ariaLabel="Filter findings"
@@ -1234,12 +1242,13 @@ export default function Workspace() {
               {view === "instruments" && (
                 <div className="flex flex-col gap-5" data-slot="insights-view">
                   <ScopeInstruments
-                    source={source}
                     result={result}
-                    onInspectLine={inspect}
-                    onFilterTopic={(topic) => {
+                    counts={{confirmed: confirmedCount, unclear: unclearCount, missing: missingCount, excluded: excludedCount, blocked: blockedCount}}
+                    onReview={(topic, status) => {
+                      focusFindings.current = true;
                       setTopicFilter(topic);
-                      setFilter("all");
+                      setFilter(status);
+                      setEditing(false);
                       navigate("workspace");
                     }}
                   />
