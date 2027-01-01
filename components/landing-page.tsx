@@ -3,29 +3,8 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, LockKeyhole } from "lucide-react";
+import { BrandMark } from "./ui/brand-mark";
 import { LandingHowItWorks } from "./landing-how-it-works";
-
-function LandingMark({ className = "size-8" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 36 36"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect width="36" height="36" rx="9" fill="#7F5539" />
-      <path d="M9 8h13l5 5v15H9V8Z" fill="#F5EBE0" />
-      <path d="M21 8v6h6" fill="#DDB892" />
-      <path
-        d="M13 20.5l3.5 3.5 7-8"
-        stroke="#7F5539"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 const GUEST_POINTS = [
   "Paste a single message and inspect indexed source lines (S1, S2…)",
@@ -71,23 +50,23 @@ export function LandingPage({
             href="#main-content"
             className="br-focus inline-flex shrink-0 items-center gap-2.5 rounded-lg text-[15px] font-semibold tracking-[-0.02em] text-[#2C221B]"
           >
-            <LandingMark className="size-7" />
+            <BrandMark className="size-8" />
             <span>BriefReady</span>
           </a>
 
           <nav
             aria-label="Landing navigation"
-            className="hidden items-center gap-6 text-xs font-medium text-[#56483E] md:flex"
+            className="hidden items-center gap-2.5 text-xs font-medium text-[#56483E] md:flex"
           >
             <a
               href="#how-it-works"
-              className="br-focus rounded-md px-1 py-1 transition-colors duration-150 hover:text-[#2C221B]"
+              className="br-focus inline-flex min-h-9 items-center rounded-xl border border-[#D6CCC2] bg-[#EDE0D4]/65 px-3.5 text-xs font-medium text-[#56483E] transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-[#B08968] hover:bg-[#EDE0D4] hover:text-[#2C221B] active:scale-[0.98]"
             >
               How It Works
             </a>
             <a
               href="#modes"
-              className="br-focus rounded-md px-1 py-1 transition-colors duration-150 hover:text-[#2C221B]"
+              className="br-focus inline-flex min-h-9 items-center rounded-xl border border-[#D6CCC2] bg-[#EDE0D4]/65 px-3.5 text-xs font-medium text-[#56483E] transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-[#B08968] hover:bg-[#EDE0D4] hover:text-[#2C221B] active:scale-[0.98]"
             >
               Modes
             </a>
@@ -116,55 +95,87 @@ export function LandingPage({
       <main id="main-content">
         {/* 2. Clean Editorial Hero */}
         <section className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:flex lg:min-h-[calc(100dvh-4.25rem)] lg:flex-col lg:justify-center lg:py-16">
-          <motion.div className="max-w-3xl" {...enterProps}>
-            <p className="br-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6158]">
-              Evidence-First Scoping · Pre-Quote Verification
-            </p>
-            <h1 className="mt-4 text-[clamp(2.35rem,5.2vw,4.15rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-[#2C221B]">
-              Turn vague client messages into{" "}
-              <span className="text-[#7F5539]">verified project briefs.</span>
-            </h1>
-            <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-[#56483E] sm:text-lg">
-              Every confirmed requirement is anchored to an exact client quote.
-              Unresolved details, negations, and contradictions stay marked{" "}
-              <span className="font-medium text-[#2C221B]">
-                To be confirmed
-              </span>{" "}
-              before you quote.
-            </p>
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <motion.div className="max-w-3xl lg:col-span-7" {...enterProps}>
+              <p className="br-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E6158]">
+                Evidence-First Scoping · Pre-Quote Verification
+              </p>
+              <h1 className="mt-4 text-[clamp(2.35rem,5vw,4.05rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-[#2C221B]">
+                Turn vague client messages into{" "}
+                <span className="text-[#7F5539]">verified project briefs.</span>
+              </h1>
+              <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-[#56483E] sm:text-lg">
+                Every confirmed requirement is anchored to an exact client quote.
+                Unresolved details, negations, and contradictions stay marked{" "}
+                <span className="font-medium text-[#2C221B]">
+                  To be confirmed
+                </span>{" "}
+                before you quote.
+              </p>
 
-            {/* Side-by-side entry CTAs with accurate capability captions */}
-            <div className="mt-9 grid max-w-2xl grid-cols-1 gap-5 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={onContinueGuest}
-                  className="br-focus inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#B08968] bg-[#EDE0D4] px-5 text-sm font-semibold text-[#2C221B] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#7F5539] hover:bg-[#E6CCB2] active:scale-[0.98]"
-                >
-                  Continue as Guest
-                  <ArrowRight className="size-4 text-[#7F5539]" aria-hidden="true" />
-                </button>
-                <p className="text-xs leading-relaxed text-[#6E6158]">
-                  Instant single-message scoping. No signup required; draft
-                  stays in this browser.
-                </p>
-              </div>
+              {/* Side-by-side entry CTAs with accurate capability captions */}
+              <div className="mt-9 grid max-w-2xl grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={onContinueGuest}
+                    className="br-focus inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#B08968] bg-[#EDE0D4] px-5 text-sm font-semibold text-[#2C221B] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#7F5539] hover:bg-[#E6CCB2] active:scale-[0.98]"
+                  >
+                    Continue as Guest
+                    <ArrowRight className="size-4 text-[#7F5539]" aria-hidden="true" />
+                  </button>
+                  <p className="text-xs leading-relaxed text-[#6E6158]">
+                    Instant single-message scoping. No signup required; draft
+                    stays in this browser.
+                  </p>
+                </div>
 
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={onSignIn}
-                  className="br-focus inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#7F5539] bg-[#7F5539] px-5 text-sm font-semibold text-[#F5EBE0] shadow-[0_6px_18px_rgba(127,85,57,0.18)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#9C6644] hover:bg-[#9C6644] active:scale-[0.98]"
-                >
-                  {signedIn ? "Open Workspace" : "Sign In"}
-                </button>
-                <p className="text-xs leading-relaxed text-[#6E6158]">
-                  Full dashboard with saved projects, version history, and
-                  structured comparison.
-                </p>
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    className="br-focus inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#7F5539] bg-[#7F5539] px-5 text-sm font-semibold text-[#F5EBE0] shadow-[0_6px_18px_rgba(127,85,57,0.18)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#9C6644] hover:bg-[#9C6644] active:scale-[0.98]"
+                  >
+                    {signedIn ? "Open Workspace" : "Sign In"}
+                  </button>
+                  <p className="text-xs leading-relaxed text-[#6E6158]">
+                    Full dashboard with saved projects, version history, and
+                    structured comparison.
+                  </p>
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+
+            {/* Right-column Clarifying Lens logo showcase */}
+            <motion.div
+              className="flex justify-center lg:col-span-5 lg:justify-end"
+              {...(reduced
+                ? {}
+                : {
+                    initial: { opacity: 0, y: 12 },
+                    animate: { opacity: 1, y: 0 },
+                    transition: {
+                      duration: 0.48,
+                      delay: 0.08,
+                      ease: [0.22, 1, 0.36, 1] as const,
+                    },
+                  })}
+            >
+              <div className="flex w-full max-w-[340px] flex-col items-center justify-center gap-5 rounded-3xl border border-[#D6CCC2] bg-[#EDE0D4] p-8 shadow-[0_14px_34px_rgba(127,85,57,0.08)] sm:p-10">
+                <div className="flex size-44 items-center justify-center rounded-2xl border border-[#D6CCC2] bg-[#F5EBE0] p-6 sm:size-48">
+                  <BrandMark className="size-full" />
+                </div>
+                <div className="text-center">
+                  <p className="text-sm font-semibold tracking-[-0.02em] text-[#2C221B]">
+                    BriefReady
+                  </p>
+                  <p className="br-mono mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[#6E6158]">
+                    Quote-First Verification
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </section>
 
         {/* 3. Centerpiece — Animated "HOW IT WORKS" Pipeline */}
@@ -273,7 +284,7 @@ export function LandingPage({
       <footer className="border-t border-[#D6CCC2] bg-[#EDEDE9]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-8">
           <div className="flex items-center gap-2.5 text-sm font-semibold text-[#2C221B]">
-            <LandingMark className="size-6" />
+            <BrandMark className="size-7" />
             <span>BriefReady</span>
           </div>
           <div className="flex max-w-2xl items-start gap-2.5 rounded-xl border border-[#D6CCC2] bg-[#F5EBE0] px-4 py-3 text-xs leading-relaxed text-[#56483E]">
