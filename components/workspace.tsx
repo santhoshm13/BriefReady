@@ -1140,14 +1140,11 @@ export default function Workspace() {
                             className="flex flex-col gap-4"
                           >
                             <ReadinessGate source={source} result={result} onOpenEditor={openEditor} />
-                            {result.secondPass && (
-                              <p
-                                role="status"
-                                className="rounded-xl border border-[#c29b80] bg-[#f8efe7] px-4 py-2.5 text-xs text-[#291913]"
-                              >
-                                {result.secondPass === "complete"
-                                  ? `Second review completed · ${result.findings.filter((f) => f.status !== "missing" && f.check === "missed").length} possible omissions · ${result.findings.filter((f) => f.status !== "missing" && f.check === "questioned").length} flagged interpretations`
-                                  : "Second review unavailable. First-pass findings are preserved. Retry before quoting."}
+                            {(result.mode === "local" || result.secondPass === "unavailable") && (
+                              <p role="status" className="rounded-xl border border-[#c29b80] bg-[#f8efe7] px-4 py-2.5 text-xs text-[#291913]">
+                                {result.mode === "local"
+                                  ? "AI is unavailable. This draft uses basic rules. Check the details against the original message before sharing."
+                                  : "Some checks could not finish. Your draft is saved. Review it before sharing."}
                               </p>
                             )}
 

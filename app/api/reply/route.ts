@@ -1,6 +1,6 @@
 import { admitted } from "@/lib/verifier/api";
 import { z } from "zod";
-import { ExtractionError, generateJson } from "@/lib/ai/extract";
+import { ExtractionError, generateJson, primaryModel, fallbackModel } from "@/lib/ai/extract";
 import { validateMatches } from "@/lib/workspace/reply";
 import { LIMIT } from "@/lib/workspace/review";
 
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   const {reply, targets} = parsed.data;
   for (let attempt=0; attempt<2; attempt++) {
     try {
-      const result = await generateJson(JSON.stringify(parsed.data), instruction, schema, request.signal);
+      const result = await generateJson(JSON.stringify(parsed.data), instruction, schema, request.signal, undefined, attempt ? fallbackModel : primaryModel());
       const {matches} = output.parse(JSON.parse(result));
       if (matches.length > 80) return error("Split this reply into smaller messages.",422);
       return Response.json({suggestions:validateMatches(reply, targets, matches)}, {
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     } catch (e) {
       if (request.signal.aborted) return error("Request cancelled.",408);
       if (e instanceof ExtractionError) {
-        if (e.retryable && e.code !== "RATE_LIMIT" && !attempt) continue;
+        if (e.retryable && !attempt && primaryModel() !== fallbackModel) continue;
         return error(e.message, e.code === "RATE_LIMIT" ? 429 : 502);
       }
       if (attempt) return error("Could not verify the reply. Try a shorter message.",502);

@@ -1,4 +1,4 @@
-import {generateJson} from "./extract";
+import {generateJson, primaryModel, fallbackModel, ExtractionError} from "./extract";
 import {admitted} from "../verifier/api";
 import {fileLimit,formats,matchesMedia} from "../imports";
 
@@ -6,7 +6,17 @@ const instruction = "Transcribe only the readable text or spoken words in the at
 const schema = {type:"object",properties:{segments:{type:"array",items:{type:"object",properties:{
   text:{type:"string"},location:{type:"string"}},required:["text","location"]}}},required:["segments"]};
 
-export function importHandler(generate=generateJson) {
+async function transcribe(...args: Parameters<typeof generateJson>) {
+  try {
+    return await generateJson(...args);
+  } catch (error) {
+    if (args[3]?.aborted || !(error instanceof ExtractionError) || !error.retryable || primaryModel() === fallbackModel)
+      throw error;
+    return generateJson(args[0],args[1],args[2],args[3],args[4],fallbackModel);
+  }
+}
+
+export function importHandler(generate=transcribe) {
   return async (request:Request)=>{
     const respond = (status:number, text:string)=>Response.json(status===200?{text}:{error:text},
       {status,headers:{"Cache-Control":"no-store"}});

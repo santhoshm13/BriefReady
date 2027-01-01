@@ -128,6 +128,7 @@ export type ExtractRequirements = (
   text: string,
   signal?: AbortSignal,
   onUsage?: (u: Usage) => void,
+  model?: string,
 ) => Promise<Candidate[]>;
 export type VerifyFindings = (
   text: string,

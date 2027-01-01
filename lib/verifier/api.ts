@@ -63,13 +63,36 @@ export function admitted(request: Request) {
   quotas.set(id, bucket);
   return ++bucket.used <= (id === "shared" ? 60 : 12);
 }
+type Verified = ReturnType<VerifyFindings>;
+type Recovery = {
+  primary: () => string;
+  fallback: string;
+  local: (text: string) => Verified;
+};
+
+export function needsReview(text: string, result: Verified) {
+  if (result.partial || result.blockedClaims.length || result.findings.length >= 6) return true;
+  if (text.length >= 600 || text.split(/\r?\n/).filter(line => line.trim()).length >= 5) return true;
+  if (/[\u0B80-\u0BFF]|\b(?:venum|vendam|venam|pannanum|koodathu)\b/i.test(text)) return true;
+  if (/\b(?:unless|except|instead|actually|provided that|only if|but|however|phase \d+|competitor)\b/i.test(text)) return true;
+  const counts = text.match(/\b(?:\d+|one|two|three|four|five)[ -](?:pages?|screens?)\b/gi);
+  if (counts && counts.length > 1) return true;
+  const topics = new Set(result.findings.map(f => f.topic));
+  const uncertain = result.findings.filter(f => f.status === "unclear").length;
+  return topics.size >= 4 || (result.findings.length >= 4 &&
+    (uncertain >= 2 || result.findings.some(f => f.status === "excluded" || f.topic === "timeline")));
+}
+
+const recoverable = new Set(["RATE_LIMIT","TIMEOUT","UNAVAILABLE","INVALID_RESPONSE","PROVIDER_REJECTED","MISSING_KEY"]);
+
 export function createHandler(
   extract: ExtractRequirements,
   verify: VerifyFindings,
   review: BuildReview,
   timeout = 26000,
   pause = 700,
-  check?: (text:string,verified:ReturnType<VerifyFindings>,signal:AbortSignal,onUsage:(u:Usage)=>void)=>Promise<ReturnType<VerifyFindings>>,
+  check?: (text:string,verified:ReturnType<VerifyFindings>,signal:AbortSignal,onUsage:(u:Usage)=>void,model?:string)=>Promise<Verified>,
+  recovery?: Recovery,
 ) {
   return async (request: Request) => {
     if (
@@ -121,6 +144,17 @@ export function createHandler(
       );
     const usage: Usage[] = [];
     const started = Date.now();
+    const primary = recovery?.primary();
+    const backup = primary !== recovery?.fallback ? recovery?.fallback : undefined;
+    const track = (u: Usage) => usage.push(u);
+    function respond(verified: Verified, attempts: number, local = false, secondPass?: "complete"|"unavailable") {
+      return Response.json({
+        ...review(verified, []),
+        ...(secondPass && {secondPass}),
+        mode: local ? "local" : verified.partial ? "partial" : "ai",
+        telemetry: {usage, attempts, elapsedMs: Date.now() - started},
+      }, {headers: {"Cache-Control":"no-store"}});
+    }
     for (let attempt = 0; ; attempt++) {
       if (request.signal.aborted)
         return fail("CANCELLED", 499, "Request cancelled.");
@@ -136,7 +170,7 @@ export function createHandler(
           }, timeout);
         });
         const candidates = await Promise.race([
-          extract(text, controller.signal, (u) => usage.push(u)),
+          extract(text, controller.signal, track, attempt ? backup : primary),
           deadline,
         ]);
         if (!Array.isArray(candidates)) throw { code: "INVALID_RESPONSE" };
@@ -148,35 +182,30 @@ export function createHandler(
           );
         let verified = verify(text, candidates);
         let secondPass: "complete"|"unavailable"|undefined;
-        if(deep && check){
+        if (check && (deep || needsReview(text, verified))) {
           clearTimeout(timer);
-          const budget=54500-(Date.now()-started);
-          try{
-            if(budget<1500) throw Error("Time budget exhausted");
-            const deadline=AbortSignal.timeout(Math.min(25000,budget));
-            verified=await check(text,verified,AbortSignal.any([controller.signal,deadline]),u=>usage.push(u));
-            secondPass="complete";
-          }catch{
-            if(request.signal.aborted)return fail("CANCELLED",499,"Request cancelled.");
-            verified={...verified,partial:true};
-            secondPass="unavailable";
+          // A failed primary extraction must not send the audit back to that model.
+          const models = attempt && backup ? [backup] : backup ? [primary, backup] : [primary];
+          for (const model of models) {
+            const budget = 54500 - (Date.now() - started);
+            if (budget < 1500 || request.signal.aborted) break;
+            const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(Math.min(25000, budget))]);
+            try {
+              verified = await check(text, verified, signal, track, model);
+              secondPass = "complete";
+              break;
+            } catch (error) {
+              const code = (error as {code?:string})?.code;
+              if (!signal.aborted && (!code || !recoverable.has(code))) break;
+            }
+          }
+          if (!secondPass) {
+            verified = {...verified,partial:true};
+            secondPass = "unavailable";
           }
         }
-        return Response.json(
-          {
-            ...review(verified, []),
-            ...(secondPass && {secondPass}),
-            mode: verified.partial ? "partial" : "ai",
-            telemetry: {
-              usage,
-              attempts: attempt + 1,
-              elapsedMs: Date.now() - started,
-            },
-          },
-          {
-            headers: { "Cache-Control": "no-store" },
-          },
-        );
+        if (request.signal.aborted) return fail("CANCELLED",499,"Request cancelled.");
+        return respond(verified, attempt + 1, false, secondPass);
       } catch (error) {
         const key = (error as { code?: string })?.code;
         const code =
@@ -190,8 +219,17 @@ export function createHandler(
             attempt: attempt + 1,
             elapsedMs: Date.now() - started,
           });
-        if (attempt || !retryable || request.signal.aborted)
+        if (request.signal.aborted) return fail("CANCELLED",499,"Request cancelled.");
+        if (recovery && recoverable.has(code)) {
+          if (attempt || !backup || code === "MISSING_KEY") {
+            const local = recovery.local(text);
+            if (!local.findings.length)
+              return fail("NO_PROJECT",422,"AI is unavailable and the rules could not identify a project. Add specific requirements or try again later.",true);
+            return respond({...local,partial:true}, attempt + 1, true);
+          }
+        } else if (attempt || !retryable) {
           return fail(code, status, message, retryable);
+        }
       } finally {
         clearTimeout(timer);
         request.signal.removeEventListener("abort", cancel);

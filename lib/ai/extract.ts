@@ -50,14 +50,18 @@ function providerError(error: unknown) {
   );
 }
 
+export const fallbackModel = "gemini-3.5-flash-lite";
+export const primaryModel = () => process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+
 export const extractRequirements: ExtractRequirements = async (
   text,
   signal,
   onUsage,
+  model,
 ) => {
   if (!text.trim())
     throw new ExtractionError("EMPTY_INPUT", "Paste a project request first.");
-  const raw = await generateJson(encodeRequest(text), systemInstruction, responseJsonSchema, signal, onUsage);
+  const raw = await generateJson(encodeRequest(text), systemInstruction, responseJsonSchema, signal, onUsage, model);
   try {
     return guardCandidates(parseCandidates(raw), text);
   } catch {
@@ -66,7 +70,7 @@ export const extractRequirements: ExtractRequirements = async (
 };
 
 export async function generateJson(contents: string | {inlineData:{mimeType:string;data:string}}[], instruction: string, schema: object,
-  signal?: AbortSignal, onUsage?: Parameters<ExtractRequirements>[2]) {
+  signal?: AbortSignal, onUsage?: Parameters<ExtractRequirements>[2], model = primaryModel()) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey)
     throw new ExtractionError(
@@ -81,7 +85,7 @@ export async function generateJson(contents: string | {inlineData:{mimeType:stri
   });
   const result = await client.models
     .generateContent({
-      model: process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
+      model,
       contents,
       config: {
         abortSignal: signal,
@@ -107,6 +111,7 @@ export async function generateJson(contents: string | {inlineData:{mimeType:stri
     const costUsd =
       input !== undefined &&
       output !== undefined &&
+      model === primaryModel() &&
       Number.isFinite(inRate) &&
       Number.isFinite(outRate) &&
       inRate >= 0 &&
@@ -114,10 +119,7 @@ export async function generateJson(contents: string | {inlineData:{mimeType:stri
         ? (input * inRate + output * outRate) / 1e6
         : undefined;
     onUsage?.({
-      model:
-        result.modelVersion ||
-        process.env.GEMINI_MODEL ||
-        "gemini-3.1-flash-lite",
+      model: result.modelVersion || model,
       input,
       output,
       total,

@@ -38,9 +38,9 @@ export function applyCheck(text:string,first:VerificationResult,raw:string):Veri
     partial:!!first.partial || !!additions.blockedClaims.length};
 }
 
-export async function secondPass(text:string,first:VerificationResult,signal:AbortSignal,onUsage:(usage:Usage)=>void){
+export async function secondPass(text:string,first:VerificationResult,signal:AbortSignal,onUsage:(usage:Usage)=>void,model?:string){
   const lines=text.split(/\r\n?|\n/).map((text,i)=>({lineId:i+1,text}));
   const findings=first.findings.map(({id,topic,status,lineId,quote,claim})=>({id,topic,status,lineId,quote,claim}));
-  const raw=await generateJson(JSON.stringify({lines,findings}),instruction,shape,signal,onUsage);
+  const raw=await generateJson(JSON.stringify({lines,findings}),instruction,shape,signal,onUsage,model);
   return applyCheck(text,first,raw);
 }
