@@ -1,16 +1,15 @@
-import Image from "next/image";
-
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
-    <span className={`relative inline-block overflow-hidden ${className}`} aria-hidden="true">
-      <Image
-        src="/briefready.png"
-        alt=""
-        width={256}
-        height={256}
-        className="absolute top-[-31%] left-[-44%] w-[188%] max-w-none"
-        style={{ filter: "grayscale(1) sepia(1) saturate(4) hue-rotate(348deg) brightness(1.5)" }}
+    <svg className={className} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <rect width="40" height="40" rx="10" fill="#7F5539" />
+      <path d="M11 11h10v18H11z" fill="#F5EBE0" fillOpacity="0.94" />
+      <path
+        d="M18.5 21.5l3.2 3.2 7.3-8.4"
+        stroke="#E6CCB2"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-    </span>
+    </svg>
   );
 }

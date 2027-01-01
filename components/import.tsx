@@ -5,7 +5,6 @@ import { LoaderCircle, Mic, Paperclip, Square, X } from "lucide-react";
 import { fileLimit, formats } from "@/lib/imports";
 import { LIMIT } from "@/lib/workspace/review";
 import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
 
 export function ImportRequest({
   disabled,
@@ -49,9 +48,9 @@ export function ImportRequest({
     setState("idle");
     setFile(undefined);
     if (!f) return;
-    if (!f.size || f.size > fileLimit) return setError("Select a non-empty file up to 4 MB.");
+    if (!f.size || f.size > fileLimit) return setError("Choose a nonempty file up to 4 MB.");
     if (!/\.(txt|md|docx|pdf|png|jpe?g|webp|mp3|wav|ogg|flac|m4a|webm)$/i.test(f.name)) {
-      return setError("Unsupported file format. Select one of the listed extensions.");
+      return setError("Unsupported file format.");
     }
     setFile(f);
   }
@@ -78,7 +77,7 @@ export function ImportRequest({
       rec.onerror = () => {
         stop();
         setState("idle");
-        setError("Audio capture failed. Upload a supported audio file instead.");
+        setError("Recording failed. Try uploading an audio file.");
       };
       const timer = setTimeout(() => {
         if (rec.state === "recording") rec.stop();
@@ -96,7 +95,7 @@ export function ImportRequest({
     } catch {
       stop();
       setState("idle");
-      setError("Microphone access unavailable. Grant permission on HTTPS/localhost or upload an audio file.");
+      setError("Microphone unavailable. Allow access on HTTPS/localhost or upload audio.");
     }
   }
 
@@ -128,9 +127,7 @@ export function ImportRequest({
         text = result.text;
         locations = result.locations ?? [];
       }
-      if (!text?.trim() || text.includes("\0")) {
-        throw Error("No readable text detected. Try an alternate format.");
-      }
+      if (!text?.trim() || text.includes("\0")) throw Error("No readable text.");
       if (active.current !== token) return;
       original.current = { text: text.trim(), locations };
       setPreview(text.trim());
@@ -138,13 +135,7 @@ export function ImportRequest({
     } catch (e) {
       if (active.current !== token) return;
       setState("idle");
-      setError(
-        token.signal.aborted
-          ? "Transcription timed out. Submit a shorter file."
-          : e instanceof Error
-            ? e.message
-            : "Unable to read this file. Retry shortly.",
-      );
+      setError(token.signal.aborted ? "Timed out." : e instanceof Error ? e.message : "Cannot read file.");
     } finally {
       clearTimeout(timer);
     }
@@ -152,8 +143,7 @@ export function ImportRequest({
 
   function acceptText(text: string) {
     const origins = preview.split(/\r\n?|\n/).map((_, i) => {
-      const place =
-        preview === original.current.text ? original.current.locations[i] : "edited transcript";
+      const place = preview === original.current.text ? original.current.locations[i] : "edited transcript";
       return [file?.name, place].filter(Boolean).join(" · ");
     });
     onUse(text, origins, text !== preview);
@@ -162,18 +152,13 @@ export function ImportRequest({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="secondary"
-          size="xs"
-          disabled={disabled}
-          onClick={() => dialog.current?.showModal()}
-        >
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button variant="ghost" size="xs" disabled={disabled} onClick={() => dialog.current?.showModal()}>
           <Paperclip aria-hidden="true" />
           <span>Upload file</span>
         </Button>
         <Button
-          variant="secondary"
+          variant="ghost"
           size="xs"
           disabled={disabled}
           onClick={() => {
@@ -185,11 +170,10 @@ export function ImportRequest({
           <span>Record voice</span>
         </Button>
       </div>
-
       <dialog
         ref={dialog}
         aria-labelledby="importTitle"
-        className="w-[min(94vw,560px)]"
+        className="w-[min(94vw,540px)]"
         onClose={() => {
           stop();
           select();
@@ -197,28 +181,21 @@ export function ImportRequest({
       >
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <Badge tone="sapphire" className="self-start">
-                Max 4 MB
-              </Badge>
-              <h2 id="importTitle" className="text-base font-semibold text-[#faf9f5]">
-                Import a request
-              </h2>
-            </div>
+            <h2 id="importTitle" className="text-base font-semibold text-[#2C221B]">
+              Import requirements
+            </h2>
             <button
               type="button"
               aria-label="Close import"
               onClick={() => dialog.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#98968e] hover:bg-white/[0.06] hover:text-white"
+              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
-
-          <p className="text-xs leading-relaxed text-[#bbb9b1]">
-            Supported formats: TXT, MD, DOCX, PDF, PNG, JPG, WebP, MP3, WAV, OGG, FLAC, M4A, or WebM.
+          <p className="text-xs text-[#56483E]">
+            Up to 4 MB · TXT, MD, DOCX, PDF, PNG, JPG, WebP, MP3, WAV, OGG, FLAC, M4A, or WebM.
           </p>
-
           <input
             hidden
             type="file"
@@ -229,77 +206,60 @@ export function ImportRequest({
               e.target.value = "";
             }}
           />
-
           {!busy && (
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => input.current?.click()}>
                 <Paperclip aria-hidden="true" />
                 <span>Choose file</span>
               </Button>
+              <Button variant="outline" size="sm" onClick={record}>
+                <Mic aria-hidden="true" />
+                <span>Record voice note</span>
+              </Button>
             </div>
           )}
-
           {file && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.10] bg-[#121212] px-3.5 py-2.5 text-xs text-[#eae7e0]">
-              <span className="truncate font-medium">{file.name}</span>
-              <span className="br-mono shrink-0 text-[#bbb9b1]">
-                {Math.ceil(file.size / 1024)} KB
-              </span>
-            </div>
+            <p className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] px-3 py-2 text-xs text-[#2C221B]">
+              {file.name} · <span className="br-mono">{Math.ceil(file.size / 1024)} KB</span>
+            </p>
           )}
-
-          <p className="rounded-xl border border-accent/20 bg-accent/[0.08] px-3 py-2 text-[11px] leading-relaxed text-[#d9d7cf]">
-            Text and DOCX files are read on this device. Gemini transcribes PDFs, images and audio. Remove sensitive details first.
-          </p>
-
-          <div role="status" className="text-xs text-accent">
-            {state === "asking" && "Awaiting microphone permission…"}
+          <div role="status" className="text-xs text-[#7F5539]">
+            {state === "asking" && "Waiting for microphone permission…"}
             {state === "recording" && (
-              <Button variant="destructiveSolid" size="sm" onClick={() => recorder.current?.stop()}>
+              <Button variant="destructive" size="sm" onClick={() => recorder.current?.stop()}>
                 <Square aria-hidden="true" />
-                <span>Stop Recording · 90s Limit</span>
+                <span>Stop recording · 90s limit</span>
               </Button>
             )}
             {state === "reading" && (
               <span className="inline-flex items-center gap-2">
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                {local ? "Parsing document locally…" : "Transcribing via Gemini API…"}
+                {local ? "Reading file…" : "Transcribing with Gemini…"}
               </span>
             )}
           </div>
-
           {error && (
-            <p role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3 py-2 text-xs text-[#fda4af]">
+            <p role="alert" className="text-xs text-[#7F5539]">
               {error}
             </p>
           )}
-
           {file && state === "idle" && (
-            <div className="flex justify-end">
-              <Button variant="primary" onClick={read}>
-                {local ? "Read Document" : "Transcribe with Gemini"}
-              </Button>
-            </div>
+            <Button variant="primary" onClick={read}>
+              {local ? "Read document" : "Transcribe with Gemini"}
+            </Button>
           )}
-
           {state === "preview" && (
             <div className="flex flex-col gap-3">
-              <label htmlFor="transcript" className="text-xs font-semibold text-[#eae7e0]">
-                Check the text, dates and amounts before importing
-              </label>
               <textarea
-                id="transcript"
+                aria-label="Imported text preview"
                 value={preview}
                 onChange={(e) => setPreview(e.target.value)}
-                className="br-field-input min-h-40 resize-y"
+                className="br-field min-h-36 resize-y"
               />
-              <p className={preview.length > LIMIT ? "text-xs text-[#fda4af]" : "text-[11px] text-[#98968e]"}>
-                <span className="br-mono">
-                  {preview.length} / {LIMIT}
-                </span>{" "}
-                characters · Your review will use this text.
+              <p className="br-mono text-[11px] text-[#6E6158]">
+                {preview.length} / {LIMIT} characters
               </p>
-              <div className="flex flex-wrap justify-end gap-2 border-t border-white/[0.08] pt-3">
+              <div className="flex justify-end gap-2">
                 {current.trim() && (
                   <Button
                     variant="secondary"
@@ -307,7 +267,7 @@ export function ImportRequest({
                     disabled={!preview.trim() || combined.length > LIMIT}
                     onClick={() => acceptText(combined)}
                   >
-                    Append to Source
+                    Append
                   </Button>
                 )}
                 <Button
@@ -316,7 +276,7 @@ export function ImportRequest({
                   disabled={!preview.trim() || preview.length > LIMIT}
                   onClick={() => acceptText(preview)}
                 >
-                  {current.trim() ? "Replace Source Text" : "Use Imported Text"}
+                  {current.trim() ? "Replace request" : "Use text"}
                 </Button>
               </div>
             </div>

@@ -30,11 +30,11 @@ export function DownloadBrief({ review, title }: { review: Review; title: string
         ) : (
           <Download aria-hidden="true" />
         )}
-        <span>{pending ? "Exporting PDF…" : "Export PDF"}</span>
+        <span>{pending ? "Preparing PDF…" : "Download PDF"}</span>
       </Button>
       {failed && (
-        <p role="alert" className="text-[11px] text-[#fda4af]">
-          PDF generation failed. Retry or copy the brief text.
+        <p role="alert" className="text-[11px] text-[#7F5539]">
+          PDF export failed. Retry or copy the brief.
         </p>
       )}
     </div>

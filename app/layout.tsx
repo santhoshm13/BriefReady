@@ -2,14 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BriefReady — Project briefs for freelancers",
+  title: "BriefReady — Evidence-First Client Scope Verification",
   description:
-    "Turn client messages, documents, images and voice notes into clear project briefs and follow-up questions.",
+    "Convert unstructured client messages into line-indexed scope baselines, deterministic verification audits, editable briefs, and structured client inquiries.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060606",
-  colorScheme: "dark",
+  themeColor: "#F5EBE0",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -17,10 +17,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-dvh bg-[#060606] font-sans text-[#faf9f5] antialiased">
-        <a href="#main-workspace" className="br-skip-link">
-          Skip to workspace
+    <html lang="en">
+      <body className="min-h-dvh bg-[#F5EBE0] font-sans text-[#2C221B] antialiased">
+        <a href="#main-content" className="br-skip-link">
+          Skip to content
         </a>
         {children}
       </body>

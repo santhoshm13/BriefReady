@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ShieldAlert, X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { Button } from "./button";
 
 export interface ConfirmRequest {
@@ -9,7 +9,6 @@ export interface ConfirmRequest {
   description: string;
   confirmLabel: string;
   cancelLabel?: string;
-  tone?: "primary" | "destructive";
   onConfirm: () => void;
 }
 
@@ -38,31 +37,25 @@ export function ConfirmDialog({
       role="alertdialog"
       aria-labelledby="br-confirm-title"
       aria-describedby="br-confirm-desc"
+      className="w-[min(92vw,440px)]"
       onCancel={(e) => {
         e.preventDefault();
         onClose();
       }}
       onClose={onClose}
-      className="w-[min(92vw,440px)]"
     >
       {request && (
         <div className="flex flex-col gap-5 p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div
-                className={
-                  request.tone === "destructive"
-                    ? "flex size-10 shrink-0 items-center justify-center rounded-xl border border-rose-400/35 bg-rose-500/16 text-rose-300"
-                    : "flex size-10 shrink-0 items-center justify-center rounded-xl border border-accent/35 bg-accent/16 text-accent"
-                }
-              >
-                <ShieldAlert className="size-5" aria-hidden="true" />
-              </div>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#9C6644] bg-[#E3D5CA] text-[#7F5539]">
+                <AlertTriangle className="size-5" aria-hidden="true" />
+              </span>
               <div className="flex flex-col gap-1">
-                <h2 id="br-confirm-title" className="text-base font-semibold text-[#faf9f5]">
+                <h2 id="br-confirm-title" className="text-base font-semibold text-[#2C221B]">
                   {request.title}
                 </h2>
-                <p id="br-confirm-desc" className="text-sm leading-relaxed text-[#bbb9b1]">
+                <p id="br-confirm-desc" className="text-sm leading-relaxed text-[#56483E]">
                   {request.description}
                 </p>
               </div>
@@ -71,17 +64,17 @@ export function ConfirmDialog({
               type="button"
               aria-label="Close confirmation dialog"
               onClick={onClose}
-              className="br-focus rounded-lg p-1.5 text-[#98968e] transition-colors hover:bg-white/[0.06] hover:text-[#faf9f5]"
+              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4] hover:text-[#2C221B]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.08] pt-4">
+          <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#D6CCC2] pt-4">
             <Button variant="secondary" size="md" onClick={onClose}>
               {request.cancelLabel ?? "Cancel"}
             </Button>
             <Button
-              variant={request.tone === "destructive" ? "destructiveSolid" : "primary"}
+              variant="primary"
               size="md"
               onClick={() => {
                 const action = request.onConfirm;

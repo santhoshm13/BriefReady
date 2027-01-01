@@ -3,29 +3,28 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/ui/cn";
 
 export const buttonVariants = cva(
-  "br-focus inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "br-focus inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "br-cta font-semibold text-black",
+        primary:
+          "border border-[#7F5539] bg-[#7F5539] font-semibold text-[#F5EBE0] shadow-[0_4px_14px_rgba(127,85,57,0.18)] hover:border-[#9C6644] hover:bg-[#9C6644]",
         secondary:
-          "border border-white/[0.12] bg-[#171717] text-[#faf9f5] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/[0.22] hover:bg-[#1e1e1e]",
-        sapphire:
-          "border border-accent/35 bg-accent/20 text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-accent/55 hover:bg-accent/30",
+          "border border-[#D6CCC2] bg-[#FAF5EF] text-[#2C221B] hover:border-[#B08968] hover:bg-[#EDE0D4]",
+        warm:
+          "border border-[#B08968]/55 bg-[#DDB892] font-semibold text-[#2C221B] hover:bg-[#E6CCB2]",
         ghost:
-          "border border-transparent bg-transparent text-[#bbb9b1] hover:bg-white/[0.06] hover:text-[#faf9f5]",
-        destructive:
-          "border border-transparent bg-transparent text-rose-300 hover:border-rose-400/30 hover:bg-rose-500/15 hover:text-rose-200",
-        destructiveSolid:
-          "border border-rose-400/40 bg-rose-600/90 font-semibold text-white shadow-[0_8px_20px_rgba(225,29,72,0.28)] hover:bg-rose-500",
+          "border border-transparent bg-transparent text-[#56483E] hover:bg-[#EDE0D4] hover:text-[#2C221B]",
         outline:
-          "border border-white/[0.12] bg-[#101010]/80 text-[#eae7e0] hover:border-accent/40 hover:bg-accent/10 hover:text-white",
+          "border border-[#B08968]/60 bg-transparent text-[#7F5539] hover:bg-[#EDE0D4]",
+        destructive:
+          "border border-[#9C6644] bg-[#E3D5CA] font-semibold text-[#7F5539] hover:bg-[#9C6644] hover:text-[#F5EBE0]",
       },
       size: {
         xs: "min-h-8 rounded-lg px-2.5 text-xs [&_svg]:size-3.5",
-        sm: "min-h-9 rounded-lg px-3 text-xs [&_svg]:size-3.5",
+        sm: "min-h-9 rounded-lg px-3.5 text-xs [&_svg]:size-3.5",
         md: "min-h-10 rounded-xl px-4 text-sm [&_svg]:size-4",
-        lg: "min-h-12 rounded-xl px-5 text-sm font-semibold [&_svg]:size-4",
+        lg: "min-h-12 rounded-xl px-6 text-sm font-semibold [&_svg]:size-4",
         icon: "size-9 rounded-lg [&_svg]:size-4",
       },
     },
@@ -41,17 +40,14 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, type = "button", ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        type={type}
-        data-slot="button"
-        data-variant={variant ?? "secondary"}
-        className={cn(buttonVariants({ variant, size }), className)}
-        {...props}
-      />
-    );
-  },
+  ({ className, variant, size, type = "button", ...props }, ref) => (
+    <button
+      ref={ref}
+      type={type}
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
+  ),
 );
 Button.displayName = "Button";
