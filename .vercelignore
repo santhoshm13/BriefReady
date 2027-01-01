@@ -10,5 +10,8 @@ evaluation_independent
 evaluation_results.json
 scripts
 supabase
-tests
+tests/api
+tests/eval
+tests/rules
+tests/*.mjs
 gemini-run-*.json
