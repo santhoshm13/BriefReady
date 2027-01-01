@@ -5,33 +5,33 @@
 :root {
   color-scheme: light;
 
-  /* Light Sandal-to-Brown Palette */
-  --bg-canvas: #f4ede4;
-  --bg-alabaster: #edede9;
-  --bg-card: #ede0d4;
-  --bg-recessed: #e3d5ca;
-  --bg-paper: #fffefa;
+  /* Espresso and white */
+  --bg-canvas: #fffcfa;
+  --bg-alabaster: #f2effb;
+  --bg-card: #f8efe7;
+  --bg-recessed: #f3e9e2;
+  --bg-paper: #ffffff;
 
   /* Borders & Hairlines */
-  --border-stone: #cebdab;
+  --border-stone: #e8dcd3;
   --border-active: rgba(176, 137, 104, 0.45);
-  --border-camel: #b08968;
+  --border-camel: #c29b80;
 
   /* Warm Accents */
-  --sandal: #e6ccb2;
-  --tan: #ddb892;
-  --dusty: #d5bdaf;
-  --camel: #b08968;
+  --sandal: #ffefd3;
+  --tan: #f3cfaa;
+  --dusty: #e8edff;
+  --camel: #c29b80;
 
   /* Strategic Dark Brown Anchors */
-  --chestnut: #7f5539;
-  --cinnamon: #9c6644;
+  --chestnut: #63371f;
+  --cinnamon: #8d4a24;
 
   /* Typography (No pure #000000) */
-  --ink-primary: #2c221b;
-  --ink-secondary: #56483e;
-  --ink-muted: #6e6158;
-  --ink-inverse: #f5ebe0;
+  --ink-primary: #291913;
+  --ink-secondary: #503e36;
+  --ink-muted: #695951;
+  --ink-inverse: #fcfaf8;
 
   /* Motion */
   --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
@@ -41,7 +41,7 @@
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Subtle warm shadow */
-  --shadow-warm: 0 6px 20px rgba(127, 85, 57, 0.08);
+  --shadow-warm: 0 2px 4px #542e1a05, 0 14px 34px #58290f0c;
   --shadow-warm-lg: 0 18px 42px rgba(127, 85, 57, 0.14);
 }
 
@@ -78,8 +78,8 @@
   }
 
   ::selection {
-    background-color: #ddb892;
-    color: #2c221b;
+    background-color: #f3cfaa;
+    color: #291913;
   }
 
   button,
@@ -106,7 +106,7 @@
   }
 
   select {
-    background-color: #faf5ef;
+    background-color: #ffffff;
     color: var(--ink-primary);
   }
 
@@ -121,14 +121,14 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #edede9;
+    background: #f2effb;
   }
   ::-webkit-scrollbar-thumb {
-    background: #d5bdaf;
+    background: #e8edff;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #b08968;
+    background: #c29b80;
   }
 
   /* Native modal dialogs in warm stationery style */
@@ -140,7 +140,7 @@
     overscroll-behavior: contain;
     border-radius: 1.25rem;
     border: 1px solid var(--border-stone);
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-paper);
     color: var(--ink-primary);
     box-shadow: var(--shadow-warm-lg);
     padding: 0;
@@ -176,7 +176,8 @@
 }
 
 .br-nav-glass {
-  background-color: rgba(255, 253, 249, 0.97);
+  box-shadow: 0 3px 20px rgba(74, 35, 15, 0.045);
+  background-color: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-color: var(--border-stone);
@@ -247,21 +248,21 @@ select.br-field {
 /* Proofreader inline signal underlines */
 .br-sig-vague {
   background-color: rgba(230, 204, 178, 0.72);
-  border-bottom: 1.5px dotted #9c6644;
+  border-bottom: 1.5px dotted #8d4a24;
   border-radius: 3px;
   padding: 0 2px;
 }
 
 .br-sig-neg {
   background-color: rgba(213, 189, 175, 0.78);
-  border-bottom: 1.5px solid #7f5539;
+  border-bottom: 1.5px solid #63371f;
   border-radius: 3px;
   padding: 0 2px;
 }
 
 .br-sig-fact {
   background-color: rgba(221, 184, 146, 0.58);
-  border-bottom: 1.5px solid #b08968;
+  border-bottom: 1.5px solid #c29b80;
   border-radius: 3px;
   padding: 0 2px;
 }
@@ -357,7 +358,7 @@ select.br-field {
 }
 
 .br-skeleton {
-  background: linear-gradient(90deg, #ede0d4 25%, #e6ccb2 50%, #ede0d4 75%);
+  background: linear-gradient(90deg, #f8efe7 25%, #ffefd3 50%, #f8efe7 75%);
   background-size: 200% 100%;
   animation: br-sand-shimmer 1.7s linear infinite;
 }
@@ -365,7 +366,7 @@ select.br-field {
 @media (prefers-reduced-motion: reduce) {
   .br-skeleton {
     animation: none;
-    background: #ede0d4;
+    background: #f8efe7;
   }
 }
 
@@ -377,5 +378,43 @@ select { appearance: none; }
 
 [data-slot="status-badge"][data-status="confirmed"] { background: #def2e9; color: #134f41; border-color: #91c2af; }
 [data-slot="status-badge"][data-status="unclear"] { background: #fff0cc; color: #6c4305; border-color: #e2bc68; }
-[data-slot="status-badge"][data-status="excluded"] { background: #e8edf5; color: #314866; border-color: #aabbd0; }
+[data-slot="status-badge"][data-status="excluded"] { background: #e8efff; color: #284f90; border-color: #aabfe8; }
+[data-slot="status-badge"][data-status="missing"] { background: #efeaff; color: #593d94; border-color: #c4b5ed; }
+[data-slot="status-badge"] svg { color: inherit; }
 [data-slot="status-badge"][data-status="blocked"] { background: #fce4df; color: #842b22; border-color: #db998e; }
+
+/* Static washes keep the white surfaces distinct without moving any content. */
+.br-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 44rem 32rem at 85% 9rem, #b56b3129, transparent 75%),
+    radial-gradient(ellipse 33rem 29rem at 4% 28rem, #edb17724, transparent 76%),
+    linear-gradient(180deg, #fffaf6, #fff 48rem);
+  background-repeat: no-repeat;
+}
+
+.br-title-accent {
+  color: #8c451e;
+  background: linear-gradient(110deg, #713815, #a85624 65%, #874222);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.br-art { filter: drop-shadow(0 16px 18px #76391614); }
+#how-it-works li:nth-child(1) svg { color: #9a4a20; }
+#how-it-works li:nth-child(2) svg { color: #7251ac; }
+#how-it-works li:nth-child(3) svg { color: #127969; }
+
+.br-quote-bar { background: linear-gradient(90deg, #71391f, #b46b39); }
+.br-open-bar { background: linear-gradient(90deg, #7251ac, #a287db); }
+[data-slot="insights-view"] .br-paper {
+  background-image: linear-gradient(150deg, #fffaf5, white 38%);
+}
+[data-slot="insights-view"] section[aria-label="Finding status"] {
+  background-image: linear-gradient(215deg, #f6f2ff, white 48%);
+}
+
+@media (forced-colors: active) {
+  .br-title-accent { -webkit-text-fill-color: currentColor; }
+  .br-quote-bar, .br-open-bar { background: CanvasText; }
+}

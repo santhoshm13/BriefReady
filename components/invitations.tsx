@@ -36,14 +36,14 @@ export function Invitations() {
   return (
     <div className="flex flex-col gap-3 text-xs">
       <div className="flex items-center justify-between gap-2">
-        <strong className="text-sm text-[#2C221B]">Client reviews</strong>
+        <strong className="text-sm text-[#291913]">Client reviews</strong>
         <Button variant="ghost" size="xs" onClick={refresh}>
           <RefreshCw aria-hidden="true" />
           <span>Refresh</span>
         </Button>
       </div>
       {status && (
-        <p role="status" className="text-[#56483E]">
+        <p role="status" className="text-[#503e36]">
           {status}
         </p>
       )}
@@ -53,10 +53,10 @@ export function Invitations() {
         return (
           <section
             key={r.id}
-            className="flex flex-col gap-2 rounded-xl border border-[#D6CCC2] bg-[#F5EBE0] p-4"
+            className="flex flex-col gap-2 rounded-xl border border-[#e4d8d0] bg-[#fcfaf8] p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <strong className="text-sm text-[#2C221B]">
+              <strong className="text-sm text-[#291913]">
                 {r.brief.title} · v{r.brief.revision}
               </strong>
               <Pill tone={r.response ? "chestnut" : closed ? "neutral" : "sandal"}>
@@ -72,7 +72,7 @@ export function Invitations() {
               </Pill>
             </div>
             {r.response ? (
-              <div className="flex flex-col gap-1 text-[#56483E]">
+              <div className="flex flex-col gap-1 text-[#503e36]">
                 <p className="br-mono text-[11px]">{new Date(r.answered_at!).toLocaleString()}</p>
                 {r.brief.tasks.map((task, i) => (
                   <p key={i}>
@@ -84,11 +84,11 @@ export function Invitations() {
                     {q} · {r.response?.answers[i] || "No answer"}
                   </p>
                 ))}
-                {r.response.note && <p className="text-[#2C221B]">{r.response.note}</p>}
+                {r.response.note && <p className="text-[#291913]">{r.response.note}</p>}
               </div>
             ) : !closed ? (
               <div className="flex flex-col gap-2">
-                <p className="text-[11px] text-[#56483E]">
+                <p className="text-[11px] text-[#503e36]">
                   Valid until {new Date(r.expires_at).toLocaleString()}. Single-use link.
                 </p>
                 <input

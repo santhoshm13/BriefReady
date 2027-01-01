@@ -8,17 +8,17 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "border border-[#7F5539] bg-[#7F5539] font-semibold text-[#F5EBE0] shadow-[0_4px_14px_rgba(127,85,57,0.18)] hover:border-[#9C6644] hover:bg-[#9C6644]",
+          "border border-[#63371f] bg-[#63371f] font-semibold text-[#fcfaf8] shadow-[0_4px_14px_rgba(127,85,57,0.18)] hover:border-[#8d4a24] hover:bg-[#8d4a24]",
         secondary:
-          "border border-[#D6CCC2] bg-[#FAF5EF] text-[#2C221B] hover:border-[#B08968] hover:bg-[#EDE0D4]",
+          "border border-[#e4d8d0] bg-[#ffffff] text-[#291913] hover:border-[#c29b80] hover:bg-[#f8efe7]",
         warm:
-          "border border-[#B08968]/55 bg-[#DDB892] font-semibold text-[#2C221B] hover:bg-[#E6CCB2]",
+          "border border-[#c29b80]/55 bg-[#f3cfaa] font-semibold text-[#291913] hover:bg-[#ffefd3]",
         ghost:
-          "border border-transparent bg-transparent text-[#56483E] hover:bg-[#EDE0D4] hover:text-[#2C221B]",
+          "border border-transparent bg-transparent text-[#503e36] hover:bg-[#f8efe7] hover:text-[#291913]",
         outline:
-          "border border-[#B08968]/60 bg-transparent text-[#7F5539] hover:bg-[#EDE0D4]",
+          "border border-[#c29b80]/60 bg-transparent text-[#63371f] hover:bg-[#f8efe7]",
         destructive:
-          "border border-[#9C6644] bg-[#E3D5CA] font-semibold text-[#7F5539] hover:bg-[#9C6644] hover:text-[#F5EBE0]",
+          "border border-[#8d4a24] bg-[#f3e9e2] font-semibold text-[#63371f] hover:bg-[#8d4a24] hover:text-[#fcfaf8]",
       },
       size: {
         xs: "min-h-8 rounded-lg px-2.5 text-xs [&_svg]:size-3.5",

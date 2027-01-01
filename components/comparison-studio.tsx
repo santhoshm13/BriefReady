@@ -99,7 +99,7 @@ export function ComparisonStudio({
       {/* Top Picker Row */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="grid flex-1 grid-cols-1 items-end gap-2.5 sm:grid-cols-[1fr_auto_1fr]">
-          <label className="flex flex-col gap-1 text-xs font-medium text-[#56483E]">
+          <label className="flex flex-col gap-1 text-xs font-medium text-[#503e36]">
             Version A (Baseline)
             <select
               value={beforeKey}
@@ -127,7 +127,7 @@ export function ComparisonStudio({
           >
             <ArrowLeftRight aria-hidden="true" />
           </Button>
-          <label className="flex flex-col gap-1 text-xs font-medium text-[#56483E]">
+          <label className="flex flex-col gap-1 text-xs font-medium text-[#503e36]">
             Version B (Compare With)
             <select
               value={afterKey}
@@ -153,14 +153,14 @@ export function ComparisonStudio({
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-[#9C6644] bg-[#E3D5CA] px-3.5 py-2.5 text-xs text-[#2C221B]">
+        <p role="alert" className="rounded-xl border border-[#8d4a24] bg-[#f3e9e2] px-3.5 py-2.5 text-xs text-[#291913]">
           {error}
         </p>
       )}
 
       {pair && pair.before.result && pair.after.result && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D6CCC2] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e4d8d0] pt-3">
             <SegmentedControl<CompareTab>
               id="compare-studio-tab"
               ariaLabel="Comparison view"
@@ -174,12 +174,12 @@ export function ComparisonStudio({
               ]}
             />
             {tab === "areas" && (
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#56483E]">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#503e36]">
                 <input
                   type="checkbox"
                   checked={changesOnly}
                   onChange={(e) => setChangesOnly(e.target.checked)}
-                  className="size-4 accent-[#7F5539]"
+                  className="size-4 accent-[#63371f]"
                 />
                 <span>Show Changes Only</span>
               </label>
@@ -202,18 +202,18 @@ export function ComparisonStudio({
                 ].map(([label, val]) => (
                   <div
                     key={String(label)}
-                    className="rounded-xl border border-[#D6CCC2] bg-[#EDE0D4] p-3"
+                    className="rounded-xl border border-[#e4d8d0] bg-[#f8efe7] p-3"
                   >
-                    <p className="text-[11px] font-medium text-[#56483E]">{label}</p>
-                    <p className="br-mono mt-1 text-lg font-semibold text-[#2C221B]">{val}</p>
+                    <p className="text-[11px] font-medium text-[#503e36]">{label}</p>
+                    <p className="br-mono mt-1 text-lg font-semibold text-[#291913]">{val}</p>
                   </div>
                 ))}
               </div>
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div className="rounded-xl border border-[#7F5539] bg-[#EDE0D4] p-4 text-xs">
-                  <h4 className="font-semibold text-[#2C221B]">What Got Clearer</h4>
-                  <ul className="mt-2 flex flex-col gap-1.5 text-[#56483E]">
+                <div className="rounded-xl border border-[#63371f] bg-[#f8efe7] p-4 text-xs">
+                  <h4 className="font-semibold text-[#291913]">What Got Clearer</h4>
+                  <ul className="mt-2 flex flex-col gap-1.5 text-[#503e36]">
                     {pair.scope.resolved.length ? (
                       pair.scope.resolved.map((q) => <li key={q}>• {q}</li>)
                     ) : (
@@ -221,13 +221,13 @@ export function ComparisonStudio({
                     )}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-[#B08968] bg-[#FAF5EF] p-4 text-xs">
-                  <h4 className="font-semibold text-[#2C221B]">What Was Added / Removed</h4>
-                  <ul className="mt-2 flex flex-col gap-1.5 text-[#56483E]">
+                <div className="rounded-xl border border-[#c29b80] bg-[#ffffff] p-4 text-xs">
+                  <h4 className="font-semibold text-[#291913]">What Was Added / Removed</h4>
+                  <ul className="mt-2 flex flex-col gap-1.5 text-[#503e36]">
                     {pair.scope.changes.length ? (
                       pair.scope.changes.map((c) => (
                         <li key={c.label}>
-                          <strong className="text-[#2C221B]">{c.label}:</strong>{" "}
+                          <strong className="text-[#291913]">{c.label}:</strong>{" "}
                           {c.added.length ? `Added ${c.added.join("; ")}` : ""}
                           {c.added.length && c.removed.length ? " · " : ""}
                           {c.removed.length ? `Removed ${c.removed.join("; ")}` : ""}
@@ -238,9 +238,9 @@ export function ComparisonStudio({
                     )}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-dotted border-[#9C6644] bg-[#E6CCB2] p-4 text-xs">
-                  <h4 className="font-semibold text-[#2C221B]">What Still Needs Sign-Off</h4>
-                  <ul className="mt-2 flex flex-col gap-1.5 text-[#56483E]">
+                <div className="rounded-xl border border-dotted border-[#8d4a24] bg-[#ffefd3] p-4 text-xs">
+                  <h4 className="font-semibold text-[#291913]">What Still Needs Sign-Off</h4>
+                  <ul className="mt-2 flex flex-col gap-1.5 text-[#503e36]">
                     {pair.scope.conflicts.map((s) => (
                       <li key={s}>• Conflict: {s}</li>
                     ))}
@@ -255,9 +255,9 @@ export function ComparisonStudio({
               </div>
 
               {pair.scope.message && (
-                <div className="rounded-xl border border-[#9C6644] bg-[#E3D5CA] p-4 text-xs">
-                  <p className="font-semibold text-[#2C221B]">Draft scope-change follow-up</p>
-                  <p className="mt-1 text-[#56483E]">Verify wording before sending manually.</p>
+                <div className="rounded-xl border border-[#8d4a24] bg-[#f3e9e2] p-4 text-xs">
+                  <p className="font-semibold text-[#291913]">Draft scope-change follow-up</p>
+                  <p className="mt-1 text-[#503e36]">Verify wording before sending manually.</p>
                   <textarea
                     aria-label="Scope change message"
                     readOnly
@@ -288,38 +288,38 @@ export function ComparisonStudio({
                     key={topic}
                     className={cn(
                       "rounded-xl border p-4 text-xs",
-                      changed ? "border-[#7F5539] bg-[#EDE0D4]" : "border-[#D6CCC2] bg-[#FAF5EF]",
+                      changed ? "border-[#63371f] bg-[#f8efe7]" : "border-[#e4d8d0] bg-[#ffffff]",
                     )}
                   >
                     <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                      <strong className="text-sm text-[#2C221B]">
+                      <strong className="text-sm text-[#291913]">
                         {formalTopicLabels[topic]}
                       </strong>
-                      <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#56483E]">
+                      <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#503e36]">
                         <Pill tone="neutral">{dimA?.status ?? "missing"}</Pill>
-                        <ArrowRight className="size-3 text-[#7F5539]" aria-hidden="true" />
+                        <ArrowRight className="size-3 text-[#63371f]" aria-hidden="true" />
                         <Pill tone={changed ? "chestnut" : "sandal"}>{dimB?.status ?? "missing"}</Pill>
                       </span>
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="rounded-lg border border-[#D6CCC2] bg-[#F5EBE0] p-3">
-                        <p className="br-mono mb-1 text-[10px] font-semibold text-[#6E6158]">
+                      <div className="rounded-lg border border-[#e4d8d0] bg-[#fcfaf8] p-3">
+                        <p className="br-mono mb-1 text-[10px] font-semibold text-[#695951]">
                           {labelFor(beforeKey)}
                         </p>
                         {dimA?.agreed.length ? (
                           dimA.agreed.map((f) => <p key={f.id}>• {f.text}</p>)
                         ) : (
-                          <p className="text-[#6E6158]">No confirmed statement</p>
+                          <p className="text-[#695951]">No confirmed statement</p>
                         )}
                       </div>
-                      <div className="rounded-lg border border-[#D6CCC2] bg-[#FAF5EF] p-3">
-                        <p className="br-mono mb-1 text-[10px] font-semibold text-[#7F5539]">
+                      <div className="rounded-lg border border-[#e4d8d0] bg-[#ffffff] p-3">
+                        <p className="br-mono mb-1 text-[10px] font-semibold text-[#63371f]">
                           {labelFor(afterKey)}
                         </p>
                         {dimB?.agreed.length ? (
                           dimB.agreed.map((f) => <p key={f.id}>• {f.text}</p>)
                         ) : (
-                          <p className="text-[#6E6158]">No confirmed statement</p>
+                          <p className="text-[#695951]">No confirmed statement</p>
                         )}
                       </div>
                     </div>
@@ -332,33 +332,33 @@ export function ComparisonStudio({
           {/* Tab 3: Word-Level Message Text Diff (Warm Sandal Palette Only) */}
           {tab === "diff" && (
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#56483E]">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#503e36]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="rounded bg-[#E6CCB2] px-2 py-0.5 text-[#2C221B] underline decoration-[#7F5539] decoration-2 underline-offset-2">
+                  <span className="rounded bg-[#ffefd3] px-2 py-0.5 text-[#291913] underline decoration-[#63371f] decoration-2 underline-offset-2">
                     Added phrasing
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="rounded bg-[#D5BDAF] px-2 py-0.5 text-[#2C221B] line-through">
+                  <span className="rounded bg-[#e8edff] px-2 py-0.5 text-[#291913] line-through">
                     Removed phrasing
                   </span>
                 </span>
               </div>
-              <div className="br-mono max-h-96 overflow-auto rounded-xl border border-[#D6CCC2] bg-[#F5EBE0] p-4 text-xs leading-loose whitespace-pre-wrap text-[#2C221B]">
+              <div className="br-mono max-h-96 overflow-auto rounded-xl border border-[#e4d8d0] bg-[#fcfaf8] p-4 text-xs leading-loose whitespace-pre-wrap text-[#291913]">
                 {diffWords(pair.before.source, pair.after.source).map((seg, i) =>
                   seg.kind === "same" ? (
                     <React.Fragment key={i}>{seg.text}</React.Fragment>
                   ) : seg.kind === "add" ? (
                     <span
                       key={i}
-                      className="rounded bg-[#E6CCB2] px-0.5 underline decoration-[#7F5539] decoration-2 underline-offset-2"
+                      className="rounded bg-[#ffefd3] px-0.5 underline decoration-[#63371f] decoration-2 underline-offset-2"
                     >
                       {seg.text}
                     </span>
                   ) : (
                     <span
                       key={i}
-                      className="rounded bg-[#D5BDAF] px-0.5 line-through"
+                      className="rounded bg-[#e8edff] px-0.5 line-through"
                     >
                       {seg.text}
                     </span>

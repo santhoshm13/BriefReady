@@ -85,24 +85,24 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
       >
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-start justify-between gap-3">
-            <h2 id="reply-title" className="text-base font-semibold text-[#2C221B]">
+            <h2 id="reply-title" className="text-base font-semibold text-[#291913]">
               Client reply
             </h2>
             <button
               type="button"
               aria-label="Close reply"
               onClick={() => dialog.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4]"
+              className="br-focus rounded-lg p-1.5 text-[#695951] hover:bg-[#f8efe7]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
           {!rows ? (
             <>
-              <p className="text-xs leading-relaxed text-[#56483E]">
+              <p className="text-xs leading-relaxed text-[#503e36]">
                 Paste the client’s response. AI receives the reply, questions, and current scope. Remove sensitive details first.
               </p>
-              <label htmlFor="reply" className="text-xs font-semibold text-[#2C221B]">
+              <label htmlFor="reply" className="text-xs font-semibold text-[#291913]">
                 Client’s message
               </label>
               <textarea
@@ -113,11 +113,11 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                 placeholder="Pickup only. Our budget is ₹25,000. We’ll supply the photos…"
                 className="br-field min-h-32 resize-y"
               />
-              <p className="br-mono text-[11px] text-[#6E6158]">
+              <p className="br-mono text-[11px] text-[#695951]">
                 {text.length} / {LIMIT} characters
               </p>
               {error && (
-                <p role="alert" className="text-xs text-[#7F5539]">
+                <p role="alert" className="text-xs text-[#63371f]">
                   {error}
                 </p>
               )}
@@ -148,7 +148,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
             </>
           ) : (
             <>
-              <p role="status" className="text-xs text-[#56483E]">
+              <p role="status" className="text-xs text-[#503e36]">
                 {rows.length
                   ? `${approved} approved · Each approval updates the draft immediately.`
                   : "No project answers found."}
@@ -161,13 +161,13 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                 return (
                   <section
                     key={i}
-                    className="flex flex-col gap-2 rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3.5 text-xs"
+                    className="flex flex-col gap-2 rounded-xl border border-[#e4d8d0] bg-[#ffffff] p-3.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <strong className="text-[#2C221B]">{row.label}</strong>
+                      <strong className="text-[#291913]">{row.label}</strong>
                       {row.decision && <Pill tone="sandal">{row.decision}</Pill>}
                     </div>
-                    <blockquote className="rounded-lg bg-[#EDE0D4] px-3 py-2 text-[#2C221B]">
+                    <blockquote className="rounded-lg bg-[#f8efe7] px-3 py-2 text-[#291913]">
                       “{row.quote}”
                     </blockquote>
                     {!row.decision && (
@@ -186,7 +186,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
                   </section>
                 );
               })}
-              <div className="flex justify-between gap-2 border-t border-[#D6CCC2] pt-3">
+              <div className="flex justify-between gap-2 border-t border-[#e4d8d0] pt-3">
                 <Button variant="ghost" size="sm" onClick={() => { setText(""); setRows(undefined); }}>
                   Another reply
                 </Button>

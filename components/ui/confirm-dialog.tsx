@@ -48,14 +48,14 @@ export function ConfirmDialog({
         <div className="flex flex-col gap-5 p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#9C6644] bg-[#E3D5CA] text-[#7F5539]">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#8d4a24] bg-[#f3e9e2] text-[#63371f]">
                 <AlertTriangle className="size-5" aria-hidden="true" />
               </span>
               <div className="flex flex-col gap-1">
-                <h2 id="br-confirm-title" className="text-base font-semibold text-[#2C221B]">
+                <h2 id="br-confirm-title" className="text-base font-semibold text-[#291913]">
                   {request.title}
                 </h2>
-                <p id="br-confirm-desc" className="text-sm leading-relaxed text-[#56483E]">
+                <p id="br-confirm-desc" className="text-sm leading-relaxed text-[#503e36]">
                   {request.description}
                 </p>
               </div>
@@ -64,12 +64,12 @@ export function ConfirmDialog({
               type="button"
               aria-label="Close confirmation dialog"
               onClick={onClose}
-              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4] hover:text-[#2C221B]"
+              className="br-focus rounded-lg p-1.5 text-[#695951] hover:bg-[#f8efe7] hover:text-[#291913]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#D6CCC2] pt-4">
+          <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#e4d8d0] pt-4">
             <Button variant="secondary" size="md" onClick={onClose}>
               {request.cancelLabel ?? "Cancel"}
             </Button>

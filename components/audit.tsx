@@ -30,11 +30,11 @@ export function Audit({
     return (
       <div className="flex flex-col gap-4">
         <div className="br-paper rounded-2xl p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#2C221B]">
-            <ShieldCheck className="size-4 text-[#7F5539]" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-base font-semibold text-[#291913]">
+            <ShieldCheck className="size-4 text-[#63371f]" aria-hidden="true" />
             Verification audit
           </h2>
-          <p className="mt-1 text-xs text-[#56483E]">
+          <p className="mt-1 text-xs text-[#503e36]">
             Analyze a request to inspect each verbatim citation and see which claims were blocked.
           </p>
         </div>
@@ -58,11 +58,11 @@ export function Audit({
       <section className="br-paper flex flex-col gap-4 rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[#2C221B]">
-              <ShieldCheck className="size-4 text-[#7F5539]" aria-hidden="true" />
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[#291913]">
+              <ShieldCheck className="size-4 text-[#63371f]" aria-hidden="true" />
               Verification audit log
             </h2>
-            <p className="mt-0.5 text-xs text-[#56483E]">
+            <p className="mt-0.5 text-xs text-[#503e36]">
               Counts source-cited claims only. Missing topics and manual answers do not alter totals.
             </p>
           </div>
@@ -88,7 +88,7 @@ export function Audit({
           />
           <div className="relative min-w-44 flex-1">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#6E6158]"
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#695951]"
               aria-hidden="true"
             />
             <input
@@ -133,7 +133,7 @@ export function Audit({
 
         <div className="flex flex-col gap-2.5">
           {!rows.length ? (
-            <p className="rounded-xl border border-dashed border-[#B08968] bg-[#EDEDE9] p-4 text-center text-xs text-[#56483E]">
+            <p className="rounded-xl border border-dashed border-[#c29b80] bg-[#f2effb] p-4 text-center text-xs text-[#503e36]">
               No findings match these filters.
             </p>
           ) : (
@@ -142,10 +142,10 @@ export function Audit({
                 key={item.id}
                 className={
                   blockedReason
-                    ? "rounded-xl border border-[#9C6644] border-l-2 bg-[#E3D5CA] p-4 text-xs"
+                    ? "rounded-xl border border-[#8d4a24] border-l-2 bg-[#f3e9e2] p-4 text-xs"
                     : selected === item.id
-                      ? "rounded-xl border border-[#7F5539] bg-[#EDE0D4] p-4 text-xs"
-                      : "rounded-xl border border-[#D6CCC2] bg-[#F5EBE0] p-4 text-xs"
+                      ? "rounded-xl border border-[#63371f] bg-[#f8efe7] p-4 text-xs"
+                      : "rounded-xl border border-[#e4d8d0] bg-[#fcfaf8] p-4 text-xs"
                 }
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -160,24 +160,24 @@ export function Audit({
                     <button
                       type="button"
                       onClick={() => inspect(item.id)}
-                      className="br-focus inline-flex items-center gap-1.5 rounded-lg border border-[#B08968] bg-[#FAF5EF] px-2 py-1 text-[11px] text-[#2C221B]"
+                      className="br-focus inline-flex items-center gap-1.5 rounded-lg border border-[#c29b80] bg-[#ffffff] px-2 py-1 text-[11px] text-[#291913]"
                     >
                       <LineBadge lineId={item.lineId} />
                       <span>“{item.quote}”</span>
                     </button>
                   ) : (
-                    <span className="br-mono text-[11px] text-[#7F5539]">
+                    <span className="br-mono text-[11px] text-[#63371f]">
                       {formatLineId(item.lineId)} · {match ? "Multiple matches" : "No match"}
                     </span>
                   )}
                 </div>
-                <h3 className="mt-2 text-sm font-semibold text-[#2C221B]">{item.claim}</h3>
+                <h3 className="mt-2 text-sm font-semibold text-[#291913]">{item.claim}</h3>
                 {origins?.[item.lineId - 1] && (
-                  <p className="mt-0.5 text-[11px] text-[#6E6158]">
+                  <p className="mt-0.5 text-[11px] text-[#695951]">
                     {origins[item.lineId - 1]} · {formatLineId(item.lineId)}
                   </p>
                 )}
-                <p className="mt-1 text-[#56483E]">{blockedReason || item.reason}</p>
+                <p className="mt-1 text-[#503e36]">{blockedReason || item.reason}</p>
               </article>
             ))
           )}

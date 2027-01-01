@@ -181,19 +181,19 @@ export function ImportRequest({
       >
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-start justify-between gap-3">
-            <h2 id="importTitle" className="text-base font-semibold text-[#2C221B]">
+            <h2 id="importTitle" className="text-base font-semibold text-[#291913]">
               Import requirements
             </h2>
             <button
               type="button"
               aria-label="Close import"
               onClick={() => dialog.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4]"
+              className="br-focus rounded-lg p-1.5 text-[#695951] hover:bg-[#f8efe7]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>
-          <p className="text-xs text-[#56483E]">
+          <p className="text-xs text-[#503e36]">
             Up to 4 MB · TXT, MD, DOCX, PDF, PNG, JPG, WebP, MP3, WAV, OGG, FLAC, M4A, or WebM.
           </p>
           <input
@@ -219,11 +219,11 @@ export function ImportRequest({
             </div>
           )}
           {file && (
-            <p className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] px-3 py-2 text-xs text-[#2C221B]">
+            <p className="rounded-xl border border-[#e4d8d0] bg-[#ffffff] px-3 py-2 text-xs text-[#291913]">
               {file.name} · <span className="br-mono">{Math.ceil(file.size / 1024)} KB</span>
             </p>
           )}
-          <div role="status" className="text-xs text-[#7F5539]">
+          <div role="status" className="text-xs text-[#63371f]">
             {state === "asking" && "Waiting for microphone permission…"}
             {state === "recording" && (
               <Button variant="destructive" size="sm" onClick={() => recorder.current?.stop()}>
@@ -239,7 +239,7 @@ export function ImportRequest({
             )}
           </div>
           {error && (
-            <p role="alert" className="text-xs text-[#7F5539]">
+            <p role="alert" className="text-xs text-[#63371f]">
               {error}
             </p>
           )}
@@ -256,7 +256,7 @@ export function ImportRequest({
                 onChange={(e) => setPreview(e.target.value)}
                 className="br-field min-h-36 resize-y"
               />
-              <p className="br-mono text-[11px] text-[#6E6158]">
+              <p className="br-mono text-[11px] text-[#695951]">
                 {preview.length} / {LIMIT} characters
               </p>
               <div className="flex justify-end gap-2">

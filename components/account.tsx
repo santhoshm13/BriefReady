@@ -68,16 +68,16 @@ export function Account({
       </Button>
       <dialog className="br-drawer-left" ref={panel} aria-label="Freelancer account">
         <div className="flex h-full flex-col gap-5 overflow-y-auto p-5">
-          <div className="flex items-start justify-between gap-3 border-b border-[#D6CCC2] pb-4">
+          <div className="flex items-start justify-between gap-3 border-b border-[#e4d8d0] pb-4">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#7F5539] bg-[#EDE0D4] text-[#7F5539]">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#63371f] bg-[#f8efe7] text-[#63371f]">
                 <UserRound className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-[#2C221B]">
+                <h2 className="text-sm font-semibold text-[#291913]">
                   {user ? name : "Guest workspace"}
                 </h2>
-                <p className="truncate text-xs text-[#6E6158]">
+                <p className="truncate text-xs text-[#695951]">
                   {user ? user.email : "Saved in this browser"}
                 </p>
               </div>
@@ -86,7 +86,7 @@ export function Account({
               type="button"
               aria-label="Close menu"
               onClick={() => panel.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4]"
+              className="br-focus rounded-lg p-1.5 text-[#695951] hover:bg-[#f8efe7]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -97,8 +97,8 @@ export function Account({
               <Pill tone="chestnut" className="self-start">
                 Signed in
               </Pill>
-              <details className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3 text-xs">
-                <summary className="cursor-pointer font-semibold text-[#7F5539]">
+              <details className="rounded-xl border border-[#e4d8d0] bg-[#ffffff] p-3 text-xs">
+                <summary className="cursor-pointer font-semibold text-[#63371f]">
                   Edit profile
                 </summary>
                 <form
@@ -123,11 +123,11 @@ export function Account({
                     }
                   }}
                 >
-                  <label className="flex flex-col gap-1 text-[#56483E]">
+                  <label className="flex flex-col gap-1 text-[#503e36]">
                     Display name
                     <input name="name" defaultValue={name} maxLength={60} required className="br-field" />
                   </label>
-                  <label className="flex flex-col gap-1 text-[#56483E]">
+                  <label className="flex flex-col gap-1 text-[#503e36]">
                     Freelance specialty
                     <input
                       name="specialty"
@@ -147,8 +147,8 @@ export function Account({
           <nav aria-label="Account links" className="flex flex-col gap-1">
             {links.map(({ label, icon: Icon, action }) => (
               <button key={label} type="button" onClick={() => go(action)} disabled={waiting}
-                className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-[#EDE0D4]">
-                <Icon className="size-4 text-[#7F5539]" aria-hidden="true" />
+                className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-[#f8efe7]">
+                <Icon className="size-4 text-[#63371f]" aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -169,7 +169,7 @@ export function Account({
                     setWaiting(false);
                   }
                 }}
-                className="br-focus mt-2 flex min-h-11 items-center gap-3 rounded-xl border border-[#9C6644]/40 px-3 py-2 text-left text-sm font-medium text-[#7F5539] hover:bg-[#E3D5CA]"
+                className="br-focus mt-2 flex min-h-11 items-center gap-3 rounded-xl border border-[#8d4a24]/40 px-3 py-2 text-left text-sm font-medium text-[#63371f] hover:bg-[#f3e9e2]"
               >
                 <LogOut className="size-4" aria-hidden="true" />
                 <span>Sign out</span>
@@ -178,7 +178,7 @@ export function Account({
           </nav>
 
           {status && (
-            <p role="status" className="mt-auto text-xs text-[#7F5539]">
+            <p role="status" className="mt-auto text-xs text-[#63371f]">
               {status}
             </p>
           )}

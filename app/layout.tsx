@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F5EBE0",
+  themeColor: "#fffcfa",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-dvh bg-[#F5EBE0] font-sans text-[#2C221B] antialiased">
+      <body className="min-h-dvh br-canvas font-sans text-[#291913] antialiased">
         <a href="#main-content" className="br-skip-link">
           Skip to content
         </a>

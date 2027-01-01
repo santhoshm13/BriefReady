@@ -22,10 +22,10 @@ export function Pill({
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium [&_svg]:size-3 [&_svg]:shrink-0",
-        tone === "neutral" && "border-[#D6CCC2] bg-[#EDEDE9] text-[#56483E]",
-        tone === "sandal" && "border-[#B08968]/50 bg-[#E6CCB2] text-[#2C221B]",
-        tone === "chestnut" && "border-[#7F5539] bg-[#7F5539] text-[#F5EBE0]",
-        tone === "outline" && "border-[#B08968]/60 bg-transparent text-[#7F5539]",
+        tone === "neutral" && "border-[#e4d8d0] bg-[#f2effb] text-[#503e36]",
+        tone === "sandal" && "border-[#c29b80]/50 bg-[#ffefd3] text-[#291913]",
+        tone === "chestnut" && "border-[#63371f] bg-[#63371f] text-[#fcfaf8]",
+        tone === "outline" && "border-[#c29b80]/60 bg-transparent text-[#63371f]",
         className,
       )}
     >
@@ -66,11 +66,11 @@ export function StatusBadge({
       data-status={status}
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold [&_svg]:size-3 [&_svg]:shrink-0",
-        status === "confirmed" && "border border-solid border-[#7F5539] bg-[#EDE0D4] text-[#2C221B] [&_svg]:text-[#7F5539]",
-        status === "unclear" && "border border-dotted border-[#9C6644] bg-[#E6CCB2] text-[#2C221B] [&_svg]:text-[#9C6644]",
-        status === "excluded" && "border border-solid border-[#B08968] bg-[#D5BDAF] text-[#2C221B] [&_svg]:text-[#56483E]",
-        status === "missing" && "border border-dashed border-[#B08968] bg-[#EDEDE9] text-[#56483E] [&_svg]:text-[#6E6158]",
-        status === "blocked" && "border border-solid border-[#9C6644] border-l-2 bg-[#E3D5CA] text-[#2C221B] [&_svg]:text-[#7F5539]",
+        status === "confirmed" && "border border-solid border-[#63371f] bg-[#f8efe7] text-[#291913] [&_svg]:text-[#63371f]",
+        status === "unclear" && "border border-dotted border-[#8d4a24] bg-[#ffefd3] text-[#291913] [&_svg]:text-[#8d4a24]",
+        status === "excluded" && "border border-solid border-[#c29b80] bg-[#e8edff] text-[#291913] [&_svg]:text-[#503e36]",
+        status === "missing" && "border border-dashed border-[#c29b80] bg-[#f2effb] text-[#503e36] [&_svg]:text-[#695951]",
+        status === "blocked" && "border border-solid border-[#8d4a24] border-l-2 bg-[#f3e9e2] text-[#291913] [&_svg]:text-[#63371f]",
         className,
       )}
     >
@@ -90,7 +90,7 @@ export function LineBadge({
   return (
     <span
       className={cn(
-        "br-mono inline-flex shrink-0 items-center rounded border border-[#D6CCC2] bg-[#E3D5CA] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#56483E]",
+        "br-mono inline-flex shrink-0 items-center rounded border border-[#e4d8d0] bg-[#f3e9e2] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#503e36]",
         className,
       )}
     >

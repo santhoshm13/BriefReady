@@ -56,10 +56,10 @@ export function CopyButton({
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id="br-copy-title" className="text-base font-semibold text-[#2C221B]">
+              <h2 id="br-copy-title" className="text-base font-semibold text-[#291913]">
                 Copy Manually
               </h2>
-              <p className="mt-1 text-sm text-[#56483E]">
+              <p className="mt-1 text-sm text-[#503e36]">
                 Clipboard access is unavailable. Select and copy the text below.
               </p>
             </div>
@@ -67,7 +67,7 @@ export function CopyButton({
               type="button"
               aria-label="Close"
               onClick={() => fallback.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4]"
+              className="br-focus rounded-lg p-1.5 text-[#695951] hover:bg-[#f8efe7]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

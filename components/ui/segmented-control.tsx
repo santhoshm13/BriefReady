@@ -35,7 +35,7 @@ export function SegmentedControl<T extends string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "relative inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-2xl border border-[#D6CCC2] bg-[#E3D5CA] p-1 lg:rounded-full",
+        "relative inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-2xl border border-[#e4d8d0] bg-[#f8f2ed] p-1 lg:rounded-full",
         fullWidth && "flex w-full",
         className,
       )}
@@ -55,14 +55,14 @@ export function SegmentedControl<T extends string>({
               size === "sm"
                 ? "min-h-8 px-2.5 text-xs [&_svg]:size-3.5"
                 : "min-h-9 px-3.5 text-xs sm:text-[13px] [&_svg]:size-3.5",
-              active ? "text-[#F5EBE0]" : "text-[#56483E] hover:text-[#2C221B]",
+              active ? "text-[#fcfaf8]" : "text-[#503e36] hover:text-[#291913]",
             )}
           >
             {active && (
               <motion.span
                 layoutId={`br-sandal-seg-${id}`}
                 transition={{ type: "spring", stiffness: 460, damping: 36, mass: 0.7 }}
-                className="absolute inset-0 -z-10 rounded-full bg-[#7F5539] shadow-[0_2px_8px_rgba(127,85,57,0.22)]"
+                className="absolute inset-0 -z-10 rounded-full bg-[#63371f] shadow-[0_2px_8px_rgba(127,85,57,0.22)]"
               />
             )}
             {Icon && <Icon aria-hidden={true} />}
@@ -71,7 +71,7 @@ export function SegmentedControl<T extends string>({
               <span
                 className={cn(
                   "br-mono rounded-full px-1.5 py-0.5 text-[10px] leading-none",
-                  active ? "bg-[#F5EBE0]/20 text-[#F5EBE0]" : "bg-[#FAF5EF] text-[#56483E]",
+                  active ? "bg-[#fcfaf8]/20 text-[#fcfaf8]" : "bg-[#ffffff] text-[#503e36]",
                 )}
               >
                 {opt.count}
