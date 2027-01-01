@@ -9,7 +9,14 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(process.env.BRIEFREADY_URL || "http://localhost:3000");
-  await page.getByLabel("Client message").fill(
+  await page.getByRole("button", {name: "Continue as guest"}).click();
+  const input = page.getByLabel("Client message");
+  await input.fill("Temporary draft");
+  await page.getByRole("button", {name: "Clear draft"}).click();
+  await page.getByRole("alertdialog").getByRole("button", {name: "Clear draft"}).click();
+  await page.waitForFunction(() => document.querySelector('textarea[aria-label="Client message"]')?.value === "");
+  assert.ok((await input.boundingBox()).y < (await page.getByText("Your review starts here").boundingBox()).y);
+  await input.fill(
     "I need a website with a home page, contact form and photo gallery. No payments. Budget is $800.",
   );
   assert.equal(await page.getByLabel("Analysis mode").count(), 0);
@@ -17,17 +24,18 @@ try {
     const { text } = route.request().postDataJSON();
     return route.fulfill({ json: integratedReview(localReview(text)) });
   });
-  await page.getByText("Analyze Message", { exact: true }).click();
+  await page.getByText("Analyze request", { exact: true }).click();
+  await page.getByText("Edit request", { exact: true }).waitFor();
   for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const tab of ["Workspace", "Brief", "Questions", "Insights"]) {
+    for (const tab of ["Workspace", "Brief", "Questions", "Audit"]) {
       const trigger = page.locator("header,nav").getByText(tab, { exact: true }).filter({visible:true});
       await trigger.click();
       const content = {
         Workspace: '[aria-label="Analysis results"]',
         Brief: '[data-slot="brief-view"]',
-        Questions: '[aria-label="Question message channel"]',
-        Insights: '[data-slot="insights-view"]',
+        Questions: 'h2:text-is("Client questions")',
+        Audit: 'text=Verification audit log',
       };
       await page.locator(content[tab]).waitFor();
       await page.evaluate(() => document.fonts.ready);

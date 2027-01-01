@@ -370,7 +370,7 @@ export function context(findings: VerifiedFinding[], source: string) {
         g.priority,
         g.kind,
         parent.topic,
-        "Gemini inference",
+        "AI inference",
       );
     }
   return {

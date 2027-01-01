@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BriefReady — Evidence-First Client Scope Verification",
+  title: "BriefReady — Client project briefs",
   description:
-    "Convert unstructured client messages into line-indexed scope baselines, deterministic verification audits, editable briefs, and structured client inquiries.",
+    "Turn client messages into project briefs, clarify open questions and agree on scope before quoting.",
 };
 
 export const viewport: Viewport = {

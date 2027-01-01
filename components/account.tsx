@@ -2,11 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ClipboardCheck,
-  FilePlus,
-  FolderOpen,
-  HelpCircle,
-  History,
   LogOut,
   Menu,
   UserRound,
@@ -19,19 +14,9 @@ import { Pill } from "./ui/badge";
 
 export function Account({
   busy,
-  onProjects,
-  onReset,
-  onGuide,
-  onReviews,
-  onHistory,
   onExit,
 }: {
   busy: boolean;
-  onProjects: (signup: boolean) => void;
-  onReset: () => void;
-  onGuide: () => void;
-  onReviews: () => void;
-  onHistory: () => void;
   onExit: () => void;
 }) {
   const panel = useRef<HTMLDialogElement>(null);
@@ -144,48 +129,6 @@ export function Account({
           )}
 
           <nav aria-label="Account links" className="flex flex-col gap-1">
-            <button
-              type="button"
-              onClick={() => go(onReset)}
-              className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#2C221B] hover:bg-[#EDE0D4]"
-            >
-              <FilePlus className="size-4 text-[#7F5539]" aria-hidden="true" />
-              <span>New brief</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => go(() => onProjects(false))}
-              className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#2C221B] hover:bg-[#EDE0D4]"
-            >
-              <FolderOpen className="size-4 text-[#7F5539]" aria-hidden="true" />
-              <span>My projects</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => go(onHistory)}
-              className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#2C221B] hover:bg-[#EDE0D4]"
-            >
-              <History className="size-4 text-[#7F5539]" aria-hidden="true" />
-              <span>Version history</span>
-            </button>
-            {user && (
-              <button
-                type="button"
-                onClick={() => go(onReviews)}
-                className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#2C221B] hover:bg-[#EDE0D4]"
-              >
-                <ClipboardCheck className="size-4 text-[#7F5539]" aria-hidden="true" />
-                <span>Client reviews</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => go(onGuide)}
-              className="br-focus flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#2C221B] hover:bg-[#EDE0D4]"
-            >
-              <HelpCircle className="size-4 text-[#7F5539]" aria-hidden="true" />
-              <span>How it works</span>
-            </button>
             {user && (
               <button
                 type="button"

@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, FlaskConical, RotateCcw, Search, ShieldCheck } from "lucide-react";
+import { RotateCcw, Search, ShieldCheck } from "lucide-react";
 import { auditEvidence } from "@/lib/ai/audit";
 import type { Review } from "@/lib/rules";
-import { benchmark } from "@/lib/ai/benchmark";
 import { formalTopicLabels, formatLineId } from "@/lib/ui/signals";
-import { LiveBenchmark } from "./live-benchmark";
 import { Button } from "./ui/button";
 import { LineBadge, Pill, StatusBadge } from "./ui/badge";
 import { SegmentedControl } from "./ui/segmented-control";
@@ -28,53 +26,6 @@ export function Audit({
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("");
 
-  const benchmarkBlock = (
-    <details className="br-paper rounded-2xl p-5">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-[#2C221B]">
-        <span className="flex items-center gap-2">
-          <FlaskConical className="size-4 text-[#7F5539]" aria-hidden="true" />
-          Extraction benchmark ({benchmark.cases.filter((c) => c.grade === "Pass").length}/
-          {benchmark.cases.length} passed · {benchmark.matched}/{benchmark.total} quotes)
-        </span>
-        <ChevronDown className="size-4 text-[#6E6158]" aria-hidden="true" />
-      </summary>
-      <div className="mt-4 flex flex-col gap-4 border-t border-[#D6CCC2] pt-4">
-        <LiveBenchmark />
-        <div className="flex flex-col gap-2 border-t border-[#D6CCC2] pt-4 text-xs">
-          <h4 className="font-semibold text-[#2C221B]">Saved baseline · {benchmark.date}</h4>
-          <p className="text-[#56483E]">
-            {benchmark.model} · Mean latency {benchmark.mean}. Synthetic test run only.
-          </p>
-          <ol className="flex flex-col gap-1.5">
-            {benchmark.cases.map((c, i) => (
-              <li key={c.label} className="rounded-xl border border-[#D6CCC2] bg-[#F5EBE0] px-3 py-2">
-                <details>
-                  <summary className="flex cursor-pointer items-center justify-between gap-2 font-medium text-[#2C221B]">
-                    <span>
-                      {i + 1}. {c.label}
-                    </span>
-                    <Pill tone={c.grade === "Pass" ? "sandal" : "outline"}>{c.grade}</Pill>
-                  </summary>
-                  <blockquote className="mt-2 rounded bg-[#FAF5EF] p-2 text-[#56483E]">
-                    {c.input}
-                  </blockquote>
-                  {c.findings.map((f, j) => (
-                    <p key={j} className="mt-1 flex items-center gap-2 text-[#2C221B]">
-                      <LineBadge lineId={f.lineId} />
-                      <span className="font-medium">{f.status}</span>
-                      <span>{f.claim}</span>
-                    </p>
-                  ))}
-                </details>
-              </li>
-            ))}
-          </ol>
-          <p className="text-[11px] text-[#6E6158]">{benchmark.note}</p>
-        </div>
-      </div>
-    </details>
-  );
-
   if (!result) {
     return (
       <div className="flex flex-col gap-4">
@@ -87,7 +38,6 @@ export function Audit({
             Analyze a request to inspect each verbatim citation and see which claims were blocked.
           </p>
         </div>
-        {benchmarkBlock}
       </div>
     );
   }
@@ -233,7 +183,6 @@ export function Audit({
           )}
         </div>
       </section>
-      {benchmarkBlock}
     </div>
   );
 }

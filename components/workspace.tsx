@@ -4,8 +4,6 @@ import * as React from "react";
 import { MotionConfig, motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
-  ArrowRight,
-  ChevronRight,
   CircleCheck,
   CircleHelp,
   FolderOpen,
@@ -26,13 +24,13 @@ import type { Decision, Finding, Status, Topic } from "@/lib/contracts";
 import { replay, reviewRows, LIMIT } from "@/lib/workspace/review";
 import { updateDecision, type Review } from "@/lib/rules";
 import { display, formatBrief, formatQuestions } from "@/lib/outputs";
-import { criteria, risks } from "@/lib/rules/guidance";
+import { risks } from "@/lib/rules/guidance";
 import { alignSources, crossSource, split } from "@/lib/workspace/sources";
 import { cloud, type Draft } from "@/lib/workspace/projects";
 import { auditEvidence } from "@/lib/ai/audit";
 import { formatLineId, formalTopicLabels, orderedTopics } from "@/lib/ui/signals";
 import { LandingPage } from "./landing-page";
-import { SmartIntake, type IntakePreset } from "./smart-intake";
+import { SmartIntake } from "./smart-intake";
 import { ReadinessGate, ScopeInstruments } from "./scope-instruments";
 import { ProjectsDashboard } from "./projects-dashboard";
 import { Audit } from "./audit";
@@ -40,7 +38,6 @@ import { Reply } from "./reply";
 import { ImportRequest } from "./import";
 import { DownloadBrief } from "./download";
 import { Account } from "./account";
-import { Illustration } from "./illustration";
 import { BrandMark } from "./ui/brand-mark";
 import { Button } from "./ui/button";
 import { LineBadge, Pill, StatusBadge } from "./ui/badge";
@@ -48,27 +45,6 @@ import { SegmentedControl } from "./ui/segmented-control";
 import { ConfirmDialog, type ConfirmRequest } from "./ui/confirm-dialog";
 import { CopyButton } from "./ui/copy-button";
 import { cn } from "@/lib/ui/cn";
-
-const PRESETS: readonly IntakePreset[] = [
-  {
-    label: "Bakery site",
-    subtitle: "Vague modifiers, deferred online payments, missing fulfilment & budget.",
-    icon: "bakery",
-    text: "Build a modern website for my bakery with a menu page and standard online ordering quickly.\nWe do NOT need online payments yet.",
-  },
-  {
-    label: "Online store",
-    subtitle: "Contradictory 3 vs 5 pages, urgent deadline, login exclusion, future tracking.",
-    icon: "store",
-    text: "I need a store with 3 pages and guest checkout. We need to launch tomorrow.\nActually, we need exactly 5 pages at launch. No customer login.\nMaybe add order tracking later.",
-  },
-  {
-    label: "Portfolio",
-    subtitle: "Clear deliverable, owner, calendar deadline, budget, and acceptance test.",
-    icon: "portfolio",
-    text: "Build a one-page portfolio with a contact form.\nI supply copy and photos. You deploy to my hosting by 10 February 2027.\nBudget ₹8,000. Done when a test message reaches my inbox.",
-  },
-];
 
 // Frozen localStorage key & JSON contract.
 const STORAGE_KEY = "briefready.draft.v1";
@@ -274,12 +250,12 @@ export default function Workspace() {
     setError("");
   }
 
-  function loadPreset(value: string) {
+  function pasteMessage(value: string) {
     if (text.trim() && value !== text) {
       setConfirmReq({
         title: "Replace Current Request?",
-        description: "Loading this starter scenario will replace the current message text.",
-        confirmLabel: "Load Scenario",
+        description: "Pasting will replace your current message.",
+        confirmLabel: "Replace message",
         onConfirm: () => {
           replaceText(value, []);
           inputRef.current?.focus();
@@ -298,7 +274,7 @@ export default function Workspace() {
         setError("Your clipboard is empty. Paste or type a request.");
         return;
       }
-      loadPreset(pasted);
+      pasteMessage(pasted);
     } catch {
       inputRef.current?.focus();
       setError("Clipboard access is unavailable. Paste directly into the message box.");
@@ -322,7 +298,7 @@ export default function Workspace() {
   function requestClear() {
     if (!text && !result) return;
     setConfirmReq({
-      title: "Clear Local Working Draft?",
+      title: "Clear this draft?",
       description: isSignedIn
         ? "This removes the local message and unsaved edits from this browser. Saved versions in your account remain intact."
         : "This removes your current message, verified review, and manual edits from this browser.",
@@ -561,7 +537,7 @@ export default function Workspace() {
             <p className="mt-1 text-xs text-[#56483E]">
               {isClient && cloud
                 ? "Sign in to save projects, version history, and client review links to your account."
-                : "Cloud storage is not configured in this environment. Continue as Guest to use local browser storage."}
+                : "Sign-in is unavailable. You can still work as a guest."}
             </p>
           </div>
           <button
@@ -723,18 +699,10 @@ export default function Workspace() {
               {isSignedIn && (
                 <Account
                   busy={!ready || busy}
-                  onProjects={(signup) => {
-                    if (user) setView("projects");
-                    else openSignIn(signup);
-                  }}
-                  onReset={requestClear}
                   onExit={() => {
                     clearWorkspace();
                     setEntryMode("landing");
                   }}
-                  onGuide={() => helpDialogRef.current?.showModal()}
-                  onReviews={() => setView("projects")}
-                  onHistory={() => setView("projects")}
                 />
               )}
               <button
@@ -771,18 +739,14 @@ export default function Workspace() {
                 <button
                   type="button"
                   onClick={() => openSignIn(false)}
-                  className="br-focus hidden items-center gap-1.5 rounded-full border border-[#B08968]/55 bg-[#EDE0D4] px-3 py-1.5 text-[11px] font-medium text-[#56483E] transition-colors hover:border-[#7F5539] hover:text-[#2C221B] xl:inline-flex"
+                  className="br-focus rounded-lg px-2 py-2 text-sm font-semibold text-[#704027]"
                 >
-                  <span>Guest Session · Sign in to save projects &amp; versions</span>
+                  Sign in
                 </button>
               )}
-              <Button variant="ghost" size="sm" onClick={() => helpDialogRef.current?.showModal()}>
+              <Button aria-label="How it works" variant="ghost" size="sm" onClick={() => helpDialogRef.current?.showModal()}>
                 <CircleHelp aria-hidden="true" />
                 <span className="hidden sm:inline">How it works</span>
-              </Button>
-              <Button variant="secondary" size="sm" disabled={busy || !ready} onClick={requestClear}>
-                <Plus aria-hidden="true" />
-                <span className="hidden sm:inline">New brief</span>
               </Button>
             </div>
           </div>
@@ -800,39 +764,24 @@ export default function Workspace() {
           </div>
         </header>
 
-        <main id="main-content" className="mx-auto flex max-w-[1380px] flex-col gap-5 px-4 pt-5 sm:px-6">
+        <main id="main-content" className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 px-4 pt-6 sm:px-6">
           {/* Header title & persistence strip */}
-          <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className={cn("mx-auto flex w-full flex-wrap items-center justify-between gap-2", view === "workspace" && "max-w-4xl")}>
             <div>
               <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#2C221B] sm:text-3xl">
                 {view === "projects" && isSignedIn
-                  ? "Projects Dashboard"
-                  : isSignedIn && draft.project?.title
-                    ? draft.project.title
-                    : "Scope Verification Workspace"}
+                  ? "Projects"
+                  : view === "workspace" ? (isSignedIn && draft.project?.title || "Client request")
+                  : navOptions.find(option => option.value === view)?.label}
               </h1>
-              <p className="mt-1 text-sm text-[#56483E]">
-                Turn a client request into a line-verified brief, checklist, and prioritized questions.
-              </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#56483E]">
-              {!isSignedIn && (
-                <button
-                  type="button"
-                  onClick={() => openSignIn(false)}
-                  className="br-focus inline-flex items-center rounded-full border border-[#B08968]/60 bg-[#EDE0D4] px-3 py-1 text-[11px] font-medium text-[#56483E] xl:hidden"
-                >
-                  Guest Session · Sign in to save
-                </button>
-              )}
-              <span className="inline-flex items-center gap-1.5" role="status">
+            <div className="flex items-center gap-2">
+              {(text || result || !storageOk) && <span className="inline-flex items-center gap-1.5 text-xs text-[#594335]" role="status">
                 <HardDrive className="size-3.5 text-[#7F5539]" aria-hidden="true" />
                 {!storageOk
                   ? "Storage unavailable · session only"
-                  : isSignedIn && draft.project?.owner === user?.id
-                    ? "Saved to your account"
-                    : "Saved in this browser"}
-              </span>
+                  : "Draft saved in this browser"}
+              </span>}
             </div>
           </div>
 
@@ -876,22 +825,17 @@ export default function Workspace() {
                     setEditing(!!next.result && next.text !== next.source);
                     setView("workspace");
                   }}
-                  onStartNewGuestDraft={() => setView("workspace")}
                 />
               )}
 
               {/* Primary Workspace */}
               {view === "workspace" && (
                 <>
-                  {hasReview && result && (
-                    <ReadinessGate source={source} result={result} onOpenEditor={openEditor} />
-                  )}
-
-                  <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+                  <div className="mx-auto grid w-full max-w-4xl min-w-0 grid-cols-1 gap-5">
                     <section
                       ref={leftRef}
                       aria-label="Client request"
-                      className="min-w-0 lg:sticky lg:top-20 lg:col-span-5"
+                      className="min-w-0 scroll-mt-32"
                     >
                       <SmartIntake
                         text={text}
@@ -908,7 +852,6 @@ export default function Workspace() {
                         inspected={inspected}
                         pulseKey={pulseKey}
                         reviewOrigins={draft.reviewOrigins}
-                        presets={PRESETS}
                         inputRef={inputRef}
                         importSlot={
                           <ImportRequest
@@ -933,7 +876,6 @@ export default function Workspace() {
                         }
                         onReplaceText={replaceText}
                         onPaste={paste}
-                        onLoadPreset={loadPreset}
                         onAnalyze={analyze}
                         onCancelAnalysis={() => controllerRef.current?.abort("cancelled")}
                         onCancelEdit={() => {
@@ -946,8 +888,7 @@ export default function Workspace() {
                         }}
                         onClearHighlight={() => setSelected("")}
                         onSelectFromSource={selectFromSource}
-                        onOpenInstruments={() => setView("instruments")}
-                        onOpenEditor={openEditor}
+                        reply={result && <Reply review={result} onApply={applyReview} />}
                         onClearDraft={requestClear}
                       />
                     </section>
@@ -955,11 +896,11 @@ export default function Workspace() {
                     <section
                       ref={rightRef}
                       aria-label="Analysis results"
-                      className="flex min-w-0 flex-col gap-4 lg:col-span-7"
+                      className="flex min-w-0 scroll-mt-32 flex-col gap-4"
                     >
                       {!hasReview || !result ? (
                         <div
-                          className="br-paper br-paper-grid flex min-h-[420px] flex-col items-center justify-center gap-4 rounded-2xl p-8 text-center"
+                          className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#bfa78e] bg-[#f9f5ef] p-6 text-center"
                           role="status"
                         >
                           {busy ? (
@@ -968,7 +909,7 @@ export default function Workspace() {
                                 Reviewing your request… ({elapsed}s)
                               </h2>
                               <p className="text-xs text-[#56483E]">
-                                Checking verbatim quotes, negation boundaries, and open decisions.
+                                Checking the scope and looking for open questions.
                               </p>
                               <div className="br-skeleton h-12 rounded-xl" />
                               <div className="br-skeleton h-12 rounded-xl" />
@@ -976,21 +917,20 @@ export default function Workspace() {
                             </div>
                           ) : (
                             <>
-                              <Illustration />
                               <h2 className="text-lg font-semibold text-[#2C221B]">
                                 {editing ? "Your last review is safe" : "Your review starts here"}
                               </h2>
                               <p className="max-w-sm text-xs leading-relaxed text-[#56483E]">
                                 {editing
-                                  ? "Analyze the updated request or cancel to return to the active baseline."
-                                  : "Paste a client request, drop a .txt / .md file, or select a starter scenario to inspect verified scope evidence."}
+                                  ? "Analyze your changes or cancel to return to the previous review."
+                                  : "Your scope, exclusions and open questions will appear here."}
                               </p>
                             </>
                           )}
                         </div>
                       ) : (
                         <>
-                          {/* Second review status */}
+                          <ReadinessGate source={source} result={result} onOpenEditor={openEditor} />
                           {result.secondPass && (
                             <p
                               role="status"
@@ -1157,7 +1097,6 @@ export default function Workspace() {
                                       ) : (
                                         <>
                                           <span>Resolve</span>
-                                          <ChevronRight aria-hidden="true" />
                                         </>
                                       )}
                                     </Button>
@@ -1214,29 +1153,7 @@ export default function Workspace() {
                             </details>
                           )}
 
-                          {criteria(result).length > 0 && (
-                            <details className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3.5 text-xs">
-                              <summary className="cursor-pointer font-semibold text-[#7F5539]">
-                                Suggested acceptance criteria
-                              </summary>
-                              <p className="mt-1 text-[#56483E]">
-                                Examples only. Confirm each test with the client before adding it.
-                              </p>
-                              <div className="mt-2 flex flex-col gap-2">
-                                {criteria(result).map((s) => (
-                                  <div
-                                    key={s}
-                                    className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D6CCC2] pt-2"
-                                  >
-                                    <span className="min-w-0 flex-1 text-[#2C221B]">{s}</span>
-                                    <Button variant="secondary" size="xs" onClick={() => addRequirement(s)}>
-                                      Review suggestion
-                                    </Button>
-                                  </div>
-                                ))}
-                              </div>
-                            </details>
-                          )}
+
 
                           {result.decisions.some((d) => d.action === "dismiss") && (
                             <details className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3.5 text-xs">
@@ -1259,16 +1176,6 @@ export default function Workspace() {
                             </details>
                           )}
 
-                          <div className="flex flex-wrap gap-2">
-                            <Button variant="secondary" className="flex-1" onClick={() => setView("brief")}>
-                              <span>View draft brief</span>
-                              <ArrowRight aria-hidden="true" />
-                            </Button>
-                            <Button variant="primary" className="flex-1" onClick={() => setView("instruments")}>
-                              <span>Open Scope Instruments</span>
-                              <ArrowRight aria-hidden="true" />
-                            </Button>
-                          </div>
                         </>
                       )}
                     </section>
@@ -1472,12 +1379,11 @@ export default function Workspace() {
                             Client questions
                           </h2>
                           <p className="text-xs text-[#56483E]">
-                            Example choices only — nothing is agreed until confirmed.
+                            Confirm each answer with your client.
                             {result.remainingQuestions.length > 0 &&
                               ` ${result.remainingQuestions.length} more in queue.`}
                           </p>
                         </div>
-                        <Reply review={result} onApply={applyReview} />
                       </div>
 
                       {!result.questions.length ? (
@@ -1524,7 +1430,6 @@ export default function Workspace() {
                               onClick={() => openEditor(q.findingId)}
                             >
                               <span>Add answer</span>
-                              <ChevronRight aria-hidden="true" />
                             </Button>
                           </article>
                         ))
@@ -1616,25 +1521,11 @@ export default function Workspace() {
                 <X className="size-4" aria-hidden="true" />
               </button>
             </div>
-            <ol className="flex flex-col gap-2.5 text-xs leading-relaxed text-[#56483E]">
-              <li className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3">
-                1. Paste one client message or choose a starter scenario. Remove private details before sending to Gemini.
-              </li>
-              <li className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3">
-                2. Analyze the request. Click any quote to compare the finding with its indexed line (S1, S2, …).
-              </li>
-              <li className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3">
-                3. Resolve open items with confirmed answers or mark non-applicable topics. Edits replay safely against immutable evidence.
-              </li>
-              <li className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] p-3">
-                4. Copy the brief or questions manually. Nothing is ever sent automatically.
-              </li>
+            <ol className="grid gap-4 text-sm leading-relaxed text-[#56483E]">
+              <li><strong>1. Add the request.</strong> Paste a message, upload a file or record a note. Remove sensitive details before analysis.</li>
+              <li><strong>2. Review the scope.</strong> Select a quote to see the original wording. Resolve unclear items or add the client’s reply.</li>
+              <li><strong>3. Share the brief.</strong> Copy open questions or download your brief. Sign in to save versions under Projects.</li>
             </ol>
-            <div className="flex justify-end">
-              <Button variant="primary" onClick={() => helpDialogRef.current?.close()}>
-                Got it
-              </Button>
-            </div>
           </div>
         </dialog>
 
@@ -1694,11 +1585,7 @@ export default function Workspace() {
               )}
 
               <p className="text-sm text-[#2C221B]">{targetQuestion?.question ?? target.claim}</p>
-              {(targetQuestion?.options.length ?? 0) > 0 && targetQuestion && (
-                <p className="rounded-xl border border-dotted border-[#9C6644] bg-[#E6CCB2] px-3 py-2 text-xs text-[#2C221B]">
-                  Examples (not agreed yet): {targetQuestion.options.join(" · ")}
-                </p>
-              )}
+
               {target.quote && (
                 <blockquote className="rounded-xl border border-[#D6CCC2] bg-[#FAF5EF] px-3 py-2 text-xs text-[#56483E]">
                   {target.lineId && <LineBadge lineId={target.lineId} className="mr-2" />}“{target.quote}”

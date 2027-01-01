@@ -6,14 +6,14 @@
   color-scheme: light;
 
   /* Light Sandal-to-Brown Palette */
-  --bg-canvas: #f5ebe0;
+  --bg-canvas: #f4ede4;
   --bg-alabaster: #edede9;
   --bg-card: #ede0d4;
   --bg-recessed: #e3d5ca;
-  --bg-paper: #faf5ef;
+  --bg-paper: #fffefa;
 
   /* Borders & Hairlines */
-  --border-stone: #d6ccc2;
+  --border-stone: #cebdab;
   --border-active: rgba(176, 137, 104, 0.45);
   --border-camel: #b08968;
 
@@ -176,7 +176,7 @@
 }
 
 .br-nav-glass {
-  background-color: rgba(245, 235, 224, 0.90);
+  background-color: rgba(255, 253, 249, 0.97);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-color: var(--border-stone);
@@ -364,3 +364,14 @@ select.br-field {
     background: #ede0d4;
   }
 }
+
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::marker { content: ""; }
+summary:hover { text-decoration: underline; }
+select { appearance: none; }
+
+[data-slot="status-badge"][data-status="confirmed"] { background: #def2e9; color: #134f41; border-color: #91c2af; }
+[data-slot="status-badge"][data-status="unclear"] { background: #fff0cc; color: #6c4305; border-color: #e2bc68; }
+[data-slot="status-badge"][data-status="excluded"] { background: #e8edf5; color: #314866; border-color: #aabbd0; }
+[data-slot="status-badge"][data-status="blocked"] { background: #fce4df; color: #842b22; border-color: #db998e; }

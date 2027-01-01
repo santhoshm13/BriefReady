@@ -22,7 +22,7 @@ function providerError(error: unknown) {
   if (status === 429)
     return new ExtractionError(
       "RATE_LIMIT",
-      "Gemini is busy. Try again shortly.",
+      "AI is busy. Try again shortly.",
       true,
     );
   if (
@@ -40,12 +40,12 @@ function providerError(error: unknown) {
   if (status >= 400 && status < 500) {
     return new ExtractionError(
       "PROVIDER_REJECTED",
-      "Gemini rejected the request. Check the server configuration.",
+      "AI analysis is unavailable. Please try again later.",
     );
   }
   return new ExtractionError(
     "UNAVAILABLE",
-    "Gemini is temporarily unavailable.",
+    "AI is temporarily unavailable.",
     true,
   );
 }
@@ -61,7 +61,7 @@ export const extractRequirements: ExtractRequirements = async (
   try {
     return guardCandidates(parseCandidates(raw), text);
   } catch {
-    throw new ExtractionError("INVALID_RESPONSE", "Gemini returned an unusable response.", true);
+    throw new ExtractionError("INVALID_RESPONSE", "AI returned an unusable response.", true);
   }
 };
 
@@ -71,7 +71,7 @@ export async function generateJson(contents: string | {inlineData:{mimeType:stri
   if (!apiKey)
     throw new ExtractionError(
       "MISSING_KEY",
-      "Gemini is not configured on the server.",
+      "AI analysis is unavailable. Please try again later.",
     );
 
   // The API route owns retry policy. Never log raw SDK errors or client messages.

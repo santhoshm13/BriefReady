@@ -19,7 +19,7 @@ export function Invitations() {
       .select("id,brief,answered_at,expires_at,revoked,response")
       .order("created_at", { ascending: false });
     if (error) {
-      setStatus("Cannot load client reviews. Check your connection or Supabase setup.");
+      setStatus("Cannot load client reviews. Check your connection and try again.");
       return;
     }
     setNow(Date.now());

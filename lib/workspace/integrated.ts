@@ -9,7 +9,7 @@ export function integratedReview(verified: VerificationResult) {
   const insights: AnalysisResult["insights"] = {
     domains:analysis.domains, estimate:analysis.estimate, engagements:analysis.engagements,
     gaps:analysis.open.filter(r => r.id.startsWith("gap-") && r.parentId &&
-      r.method !== "Gemini inference" &&
+      r.method !== "AI inference" &&
       !/^(order fulfilment|design deliverables|payment collection and settlement)$/i.test(r.title))
       .map(({id,parentId,topic,title,question,impact,priority}) =>
         ({id,parentId,topic,title,question,impact,priority})),

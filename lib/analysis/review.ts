@@ -110,7 +110,7 @@ export function summarize(d: Draft) {
       description: reason,
       origin: "Client statement",
       method: f.id.startsWith("ai-")
-        ? "Gemini + verification"
+        ? "AI + verification"
         : "Local verification",
       resolution: status === "unclear" ? "open" : "resolved",
     });
@@ -159,7 +159,7 @@ export function summarize(d: Draft) {
     )
       continue;
     if (
-      g.method === "Gemini inference" &&
+      g.method === "AI inference" &&
       rows.some(
         (r) =>
           words(r.title).some((w) => terms.includes(w)) &&
@@ -484,7 +484,7 @@ export function summarize(d: Draft) {
 export function analyzeReview(
   verified: VerificationResult,
 ): AnalysisResult & { analysis: ReturnType<typeof summarize> } {
-  const a = summarize({ text: "", mode: "Gemini", data: verified, edits: {} });
+  const a = summarize({ text: "", mode: "AI", data: verified, edits: {} });
   return {
     findings: verified.findings,
     blockedClaims: verified.blockedClaims,

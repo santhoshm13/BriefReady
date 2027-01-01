@@ -34,6 +34,15 @@ export async function listProjects(projectId?:string){
     if(data.length<100)return rows;
   }
 }
+export async function deleteSaved(owner:string, projectId:string, revision?:number){
+  if(!cloud) throw Error("Sign in to delete saved work.");
+  let query=cloud.from("briefready_versions").delete({count:"exact"})
+    .eq("owner_id",owner).eq("project_id",projectId);
+  if(revision!==undefined) query=query.eq("revision",revision);
+  const {error,count}=await query;
+  if(error || !count) throw Error("Could not delete this item. Refresh your projects and try again.");
+}
+
 export async function saveVersion(draft:Draft,title:string,owner:string,copy:boolean){
   if(!cloud)throw Error("Supabase is unavailable.");
   const base=!copy && draft.project?.owner===owner ? draft.project : null;

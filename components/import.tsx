@@ -95,7 +95,7 @@ export function ImportRequest({
     } catch {
       stop();
       setState("idle");
-      setError("Microphone unavailable. Allow access on HTTPS/localhost or upload audio.");
+      setError("Microphone unavailable. Allow microphone access or upload audio.");
     }
   }
 
@@ -152,7 +152,7 @@ export function ImportRequest({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="contents">
         <Button variant="ghost" size="xs" disabled={disabled} onClick={() => dialog.current?.showModal()}>
           <Paperclip aria-hidden="true" />
           <span>Upload file</span>
@@ -234,7 +234,7 @@ export function ImportRequest({
             {state === "reading" && (
               <span className="inline-flex items-center gap-2">
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                {local ? "Reading file…" : "Transcribing with Gemini…"}
+                {local ? "Reading file…" : "Transcribing with AI…"}
               </span>
             )}
           </div>
@@ -245,7 +245,7 @@ export function ImportRequest({
           )}
           {file && state === "idle" && (
             <Button variant="primary" onClick={read}>
-              {local ? "Read document" : "Transcribe with Gemini"}
+              {local ? "Read document" : "Transcribe with AI"}
             </Button>
           )}
           {state === "preview" && (

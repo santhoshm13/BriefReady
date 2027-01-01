@@ -100,7 +100,7 @@ export function Reply({ review, onApply }: { review: Review; onApply: (r: Review
           {!rows ? (
             <>
               <p className="text-xs leading-relaxed text-[#56483E]">
-                Paste the client’s response. Gemini receives the reply, questions, and current scope. Remove sensitive details first.
+                Paste the client’s response. AI receives the reply, questions, and current scope. Remove sensitive details first.
               </p>
               <label htmlFor="reply" className="text-xs font-semibold text-[#2C221B]">
                 Client’s message

@@ -35,7 +35,7 @@ export function SegmentedControl<T extends string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        "relative inline-flex items-center gap-0.5 rounded-full border border-[#D6CCC2] bg-[#E3D5CA] p-1",
+        "relative inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-2xl border border-[#D6CCC2] bg-[#E3D5CA] p-1 lg:rounded-full",
         fullWidth && "flex w-full",
         className,
       )}

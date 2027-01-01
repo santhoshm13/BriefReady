@@ -1,4 +1,7 @@
 "use client";
+import { ConfirmDialog, type ConfirmRequest } from "./ui/confirm-dialog";
+import { deleteSaved } from "@/lib/workspace/projects";
+import { Trash2 } from "lucide-react";
 
 import * as React from "react";
 import {
@@ -35,14 +38,12 @@ export function ProjectsDashboard({
   disabled,
   onOpen,
   onSave,
-  onStartNewGuestDraft,
 }: {
   user: User;
   draft: Draft;
   disabled: boolean;
   onOpen: (next: Draft) => void;
   onSave: (project?: ProjectRef) => void;
-  onStartNewGuestDraft: () => void;
 }) {
   const [projects, setProjects] = React.useState<ProjectRow[]>([]);
   const [versions, setVersions] = React.useState<ProjectRow[]>([]);
@@ -58,6 +59,35 @@ export function ProjectsDashboard({
   const [notice, setNotice] = React.useState("");
   const [error, setError] = React.useState("");
   const drawerRef = React.useRef<HTMLDialogElement>(null);
+
+  const [confirmation, setConfirmation] = React.useState<ConfirmRequest | null>(null);
+
+  function requestDelete(row: ProjectRow, whole: boolean) {
+    const label = whole ? "project" : "version";
+    const last = !whole && versions.length === 1;
+    setConfirmation({
+      title: whole ? `Delete “${row.title}”?` : `Delete version ${row.revision} of “${row.title}”?`,
+      description: (whole ? "All saved versions and their client reviews will be deleted."
+        : "This version and its client reviews will be deleted." + (last ? " This is the last version, so the project will also disappear." : ""))
+        + " Related links will stop working. Your browser draft will stay. This cannot be undone.",
+      confirmLabel: "Delete " + label,
+      onConfirm: () => void run(async () => {
+        await deleteSaved(user.id, row.project_id, whole ? undefined : row.revision);
+        const remaining = versions.filter(v => v.revision !== row.revision);
+        setShowCompare(false);
+        if (!whole) {
+          setVersions(remaining);
+          setSelectedProject(remaining[0] ?? null);
+        }
+        if (activeRef?.project_id === row.project_id && (whole || activeRef.revision === row.revision)) {
+          onSave(whole || !remaining.length ? undefined : { ...remaining[0], owner: user.id });
+        }
+        setProjects(rows => rows.filter(p => p.project_id !== row.project_id));
+        setNotice(whole ? "Project deleted." : "Version deleted.");
+        await loadList();
+      }),
+    });
+  }
 
   const activeRef = draft.project?.owner === user.id ? draft.project : undefined;
   const canSave = Boolean(draft.text.trim() || draft.result);
@@ -149,35 +179,11 @@ export function ProjectsDashboard({
 
   return (
     <div className="flex flex-col gap-5" data-slot="projects-dashboard">
-      {/* Guest brief save helper (non-blocking, only when an unsaved draft exists) */}
-      {canSave && !activeRef && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7F5539] bg-[#EDE0D4] px-5 py-3.5 text-xs">
-          <div>
-            <p className="font-semibold text-[#2C221B]">
-              Unsaved draft detected in this browser
-            </p>
-            <p className="text-[#56483E]">
-              Save your current working brief to your account to enable revision history and comparison.
-            </p>
-          </div>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setTitle("");
-              drawerRef.current?.showModal();
-            }}
-          >
-            <CloudUpload aria-hidden="true" />
-            <span>Save current brief as project</span>
-          </Button>
-        </div>
-      )}
-
+      <ConfirmDialog request={confirmation} onClose={() => setConfirmation(null)} />
       {/* Top Control Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[#D6CCC2] bg-[#FAF5EF] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
-          <div className="relative min-w-52 flex-1">
+        {!selectedProject && !showReviews && <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <div className="relative min-w-40 flex-1">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6E6158]"
               aria-hidden="true"
@@ -200,7 +206,7 @@ export function ProjectsDashboard({
             <option value="recent">Recently Updated</option>
             <option value="alpha">Alphabetical</option>
           </select>
-        </div>
+        </div>}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant={showReviews ? "warm" : "secondary"}
@@ -276,20 +282,6 @@ export function ProjectsDashboard({
                 <GitCompare aria-hidden="true" />
                 <span>{showCompare ? "Hide Comparison" : "Compare versions"}</span>
               </Button>
-              {canSave && activeRef?.project_id === selectedProject.project_id && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => {
-                    setTitle(selectedProject.title);
-                    drawerRef.current?.showModal();
-                  }}
-                >
-                  <CloudUpload aria-hidden="true" />
-                  <span>Save new revision</span>
-                </Button>
-              )}
             </div>
           </div>
 
@@ -342,14 +334,9 @@ export function ProjectsDashboard({
                       >
                         Open
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        disabled={busy}
-                        onClick={() => setShowCompare(true)}
-                      >
-                        Compare
-                      </Button>
+                    <Button variant="ghost" size="xs" className="text-[#982f27]" disabled={disabled || busy} onClick={() => requestDelete(row, false)}>
+                      <Trash2 aria-hidden="true" /> Delete version
+                    </Button>
                       <Button
                         variant="ghost"
                         size="xs"
@@ -385,10 +372,6 @@ export function ProjectsDashboard({
                 : "Analyze a client message in the Workspace, then save it as your first project to unlock revision timelines and version comparison."}
             </p>
           </div>
-          <Button variant="primary" size="md" onClick={onStartNewGuestDraft}>
-            <Plus aria-hidden="true" />
-            <span>Open Workspace</span>
-          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -481,6 +464,9 @@ export function ProjectsDashboard({
                   >
                     Share
                   </Button>
+                  <Button variant="ghost" size="xs" className="text-[#982f27]" disabled={disabled || busy} onClick={() => requestDelete(p, true)}>
+                    <Trash2 aria-hidden="true" /> Delete project
+                  </Button>
                 </div>
               </article>
             );
@@ -497,7 +483,7 @@ export function ProjectsDashboard({
                 {activeRef ? "Save New Revision" : "Save Project to Account"}
               </h2>
               <p className="mt-0.5 text-xs text-[#56483E]">
-                Each save creates an immutable version snapshot in Supabase.
+                Each save keeps a separate version you can revisit.
               </p>
             </div>
             <button
@@ -521,7 +507,7 @@ export function ProjectsDashboard({
                   value={title}
                   maxLength={90}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Bakery Website — After Client Reply"
+                  placeholder="Project name"
                   className="br-field"
                 />
               </label>

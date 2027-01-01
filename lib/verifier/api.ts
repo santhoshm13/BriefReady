@@ -30,7 +30,7 @@ const failures = {
   RATE_LIMIT: [429, "Too many requests. Please retry shortly.", true],
   INVALID_RESPONSE: [502, "Unable to read the analysis.", true],
   UNAVAILABLE: [503, "Analysis temporarily unavailable.", true],
-  MISSING_KEY: [503, "Gemini is not configured on the server.", false],
+  MISSING_KEY: [503, "AI analysis is unavailable. Please try again later.", false],
   PROVIDER_REJECTED: [502, "Check server configuration.", false],
   BLOCKED: [422, "Please revise the request.", false],
   TRUNCATED: [422, "Please shorten the request.", false],

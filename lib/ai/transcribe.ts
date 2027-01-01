@@ -46,7 +46,7 @@ export function importHandler(generate=generateJson) {
       return Response.json({text:text.trim(),locations},{headers:{"Cache-Control":"no-store"}});
     } catch(error) {
       const code=(error as {code?:string})?.code;
-      if(code==="RATE_LIMIT") return respond(429,"Gemini is busy. Wait a minute before retrying.");
+      if(code==="RATE_LIMIT") return respond(429,"AI is busy. Wait a minute before retrying.");
       if(code==="TIMEOUT") return respond(504,"Transcription timed out. Try a shorter file.");
       return respond(502,"Could not transcribe this file. Retry, use a different format or paste the text.");
     }
