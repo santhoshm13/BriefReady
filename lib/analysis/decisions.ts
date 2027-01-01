@@ -244,7 +244,7 @@ const rules: Decision[] = [
     "Reporting contract",
     "Which metrics, refresh schedule and viewer permissions are required?",
     /kpis:|metrics are/i,
-    undefined,
+    /analytics|reports?|reporting|metrics?|kpis?|charts?|statistics|data visuali[sz]ation/i,
     "high",
   ],
   [

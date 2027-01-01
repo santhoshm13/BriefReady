@@ -19,12 +19,13 @@ export function replay(result: AnalysisResult, decisions: Decision[] = result.de
 }
 
 export function reviewRows(review: Review) {
+  const conflicts = new Set(review.conflicts.map(c => c.findingId));
   const prompts = new Set([...review.questions, ...review.remainingQuestions].map(q=>q.findingId));
   const facts = new Map(review.dimensions.flatMap(d => [...d.agreed,...d.excluded]).map(f=>[f.id,f]));
   return review.findings.flatMap(item=>{
     const fact = facts.get(item.id);
     if (!fact && !prompts.has(item.id)) return [];
-    const status: Status = fact?.status ?? (item.status === "missing" ? "missing" : "unclear");
+    const status: Status = fact?.status ?? (item.status === "missing" && !conflicts.has(item.id) ? "missing" : "unclear");
     return [{...item, status, claim:fact?.text ?? item.claim, manual:fact?.origin === "user"}];
   });
 }

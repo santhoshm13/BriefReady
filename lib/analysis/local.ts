@@ -1,3 +1,4 @@
+import { reviewQualifiers } from "./qualifiers";
 import { quantities } from "./facts";
 import { exclusions, listItems } from "./segments";
 import {
@@ -566,6 +567,7 @@ export function reconcile(
   const verified = verifyFindings(text, candidates);
   const local = localReview(text);
   for (const f of local.findings) {
+    if (/^(?:(?:we|they)(?:['’]ll| will) )?decide(?: later)?$/i.test(f.quote.trim())) continue;
     const overlap = verified.findings.filter(
       (v) => v.start < f.end && v.end > f.start,
     );
@@ -615,6 +617,9 @@ export function reconcile(
       continue;
     if (
       f.status === "excluded" ||
+      (f.topic === "timeline" && f.status === "unclear") ||
+      (/\b(?:dashboard|panel|console)\b/i.test(f.quote) &&
+        verified.findings.some(v => v.status === "excluded" && /\b(?:dashboard|panel|console)\b/i.test(v.quote))) ||
       f.intent === "service" ||
       f.intent === "defect" ||
       f.intent === "reference" ||
@@ -624,6 +629,7 @@ export function reconcile(
     )
       verified.findings.push(f);
   }
+  reviewQualifiers(text, verified.findings);
   return {
     ...verified,
     source: text,

@@ -242,11 +242,13 @@ export function buildReview(verified: VerificationResult, decisions: readonly De
     }
   }
 
-  const clashes = findConflicts(current());
+  const quotes = new Map(verified.findings.map(f => [f.id, f.quote]));
+  const clashes = findConflicts(current(), quotes);
   for (const issue of clashes) {
     issue.hold.forEach((id) => held.add(id));
     const id = gap(issue.key, issue.topic, issue.label, issue.reason, issue.prompt, !!issue.excludedId);
     if (!pending.has(id)) continue;
+    if (issue.excludedId) held.add(issue.excludedId);
     warnings.push(issue.reason);
     const relatedIds = issue.excludedId ? [...issue.hold, issue.excludedId] : issue.hold;
     conflicts.push({ findingId: id, relatedIds, reason: issue.reason });

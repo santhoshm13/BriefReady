@@ -893,6 +893,7 @@ export default function Workspace() {
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <StatusBadge status={f.status} />
+                                    {conflict && <Badge tone="unclear">Conflict</Badge>}
                                     <Badge tone="neutral">{formalTopicLabels[f.topic]}</Badge>
                                     {"phase" in f && f.phase && (
                                       <Badge tone="excluded">{phaseLabels[f.phase]}</Badge>
@@ -936,7 +937,7 @@ export default function Workspace() {
                                       Suggested translation: {f.english}
                                     </p>
                                   )}
-                                  {!f.manual && (f.status === "unclear" || conflict) && (
+                                  {!f.manual && (f.status === "unclear" || f.status === "missing" || conflict) && (
                                     <p className="text-xs leading-relaxed text-[#bbb9b1]">
                                       {f.reason}
                                     </p>
@@ -955,7 +956,7 @@ export default function Workspace() {
                                     </button>
                                   ) : (
                                     <span className="text-[11px] text-[#98968e]">
-                                      No source citation recorded
+                                      {conflict ? "See conflicting source evidence above" : f.manual ? "Added during review" : "Not specified in the request"}
                                     </span>
                                   )}
                                   <button

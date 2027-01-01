@@ -1,3 +1,4 @@
+import { flexibleDeadline } from "../analysis/qualifiers.ts";
 import type { Topic } from "@/lib/contracts";
 import {
   ask,
@@ -107,16 +108,48 @@ export function subject(text: string) {
       "",
     )
     .replace(/ (?:yet|later|at launch|in phase (?:two|2)|(?:is |are )?not required)$/, "")
+    .replace(/^(?:(?:we |i )?(?:don't|do not) (?:include|want|add)|please (?:add|include)|must have) /, "")
+    .replace(/^(?:a|an|the) /, "")
+    .replace(/ (?:required|needed|for now|at present)$/, "")
     .replace(/^(?:online )?payments?$/, "payments")
     .replace(/^(?:user )?(?:log[- ]?in|sign[- ]?in)$/, "login");
 }
 
-export function findConflicts(facts: Fact[]): Issue[] {
+// A narrower requested payment method can contradict a blanket exclusion,
+// but rejecting one method does not reject every payment option.
+function overlapsScope(negative: string, positive: string) {
+  if (subject(negative) === subject(positive)) return true;
+  if (/\b(?:online |digital )?payments?\b/i.test(negative) &&
+      !/\b(?:card|cash|upi|paypal|offline|bank|recurring|stripe)\b/i.test(negative) &&
+      /\b(?:upi|paypal|stripe|apple pay|google pay|(?:credit|debit) cards?)\b/i.test(positive))
+    return true;
+  const screen = /\b(?:dashboard|panel|console)\b/i;
+  const admin = /\b(?:admins?|administrators?|administrative)\b/i;
+  return screen.test(negative) && screen.test(positive) &&
+    admin.test(negative) && admin.test(positive);
+}
+
+export function findConflicts(facts: Fact[], quotes = new Map<string, string>()): Issue[] {
   const issues: Issue[] = [];
   const active = facts.filter((f) => f.status !== "excluded");
   const excluded = facts.filter((f) => f.status === "excluded");
+  const evidence = (f: Fact) => f.origin === "source" ? quotes.get(f.id) ?? f.text : f.text;
+  const timing = active.filter(f => f.topic === "timeline");
+  const flexible = timing.filter(f => flexibleDeadline.test(evidence(f)));
+  const dated = timing.filter(f =>
+    /\b(?:before|by|within|due|until|on)\s+(?:next |this )?(?:\d+|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today|week|month)\b/i.test(evidence(f)) ||
+    hasDate(evidence(f)));
+  if (flexible.length && dated.length) {
+    issues.push({
+      key: "conflict-deadline", topic: "timeline", label: "Delivery deadline",
+      hold: [...new Set([...flexible, ...dated].map(f => f.id))],
+      reason: "A delivery target is given alongside a flexible or unset deadline.",
+      prompt: ask(0, "Is the delivery target required or flexible?", "Flexible timeline", "A fixed date", "A target week"),
+    });
+  }
   for (const item of excluded) {
-    const clash = active.filter((f) => subject(f.text) === subject(item.text));
+    const clash = active.filter((f) => overlapsScope(item.text, f.text) ||
+      (evidence(item) !== evidence(f) && overlapsScope(evidence(item), evidence(f))));
     if (!clash.length) continue;
     issues.push({
       key: "conflict-exclusion-" + item.id,
@@ -217,16 +250,22 @@ export function dependencies(facts: Fact[], ctx: Context): Issue[] {
   const urgent = active.some(
     (f) =>
       f.topic === "timeline" &&
-      /\b(today|tomorrow|overnight|(?:24|48) hours?|(?:one|two|1|2) days?)\b/i.test(f.text),
+      /\b(today|tomorrow|overnight|(?:24|48|72)[ -]hours?|(?:one|two|three|[123])[ -]days?)\b/i.test(f.text),
   );
   const work = active
     .filter((f) => f.status === "confirmed" && ["features", "deliverables"].includes(f.topic))
     .map((f) => f.text)
     .join("\n");
   const complex =
-    work.match(/\b(login|subscriptions?|payments?|checkout|booking|authentication|integrations?)\b/gi) ?? [];
+    work.match(/\b(login|subscriptions?|payments?|checkout|booking|authentication|integrations?|dashboards?|(?:live|real[ -]time) tracking|notifications?|chatbots?)\b/gi) ?? [];
   function add(key: string, topic: Topic, label: string, reason: string, prompt: Prompt) {
     issues.push({ key, topic, label, reason, prompt, hold: [] });
+  }
+  if (/\b(?:help|assist(?:ance)?|support) (?:with|on|for) (?:the |our |remaining )*(?:content|copy|text|images?|photos?)\b/i.test(content) &&
+      !/\b(?:we|i|client|you|agency|designer|developer) (?:will )?(?:supply|provide|write|create|edit)\b/i.test(content)) {
+    add("content-division", "content", "Content responsibilities",
+      "Content help was requested, but the division of work is unspecified.",
+      ask(5, "Who supplies the content and what help is needed?", "Client supplies drafts for editing", "Builder creates the content", "Agree item by item"));
   }
   const delivery = /\b(?:home delivery|ship(?:ping)? to|deliver to|doorstep delivery)\b/i.test(scope);
   if (delivery && facts.some(f => f.status === "excluded" && /\b(?:shipping |delivery )?address(?:es)?\b/i.test(f.text)))

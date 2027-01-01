@@ -1,4 +1,4 @@
-export const promptVersion = "scope-4";
+export const promptVersion = "scope-5";
 export const systemInstruction = `Protocol ${promptVersion}.
 Read multilingual and mixed-language requests, especially Tamil and romanized Tamil (Tanglish).
 Keep the original script and exact quotation. Never translate the quote or confirmed claim.
@@ -8,6 +8,11 @@ For each coordinated list, cite every independent deliverable, feature and exclu
 Example: "Their app has GPS and chat. We need a map and search, alerts only if funded."
 GPS and chat are reference material. Map and search are separate requests. Alerts are conditional.
 Check each item's actor, negation and release phase before returning it. Do not omit explicit siblings.
+Preserve both sides of contradictions as separate quotes, including requests that restate
+an excluded feature in different words. No fixed deadline means an unclear timeline.
+Deciding later who supplies something means unclear ownership, not excluded work.
+Separate requests for assistance from unresolved responsibilities. Do not infer analytics
+from administration screens alone.
 First identify the work being commissioned, separately from products mentioned.
 Distinguish maintaining, moving, editing, writing, designing and building. For unfamiliar
 services infer the action and requested outputs from surrounding clauses. Keep existing
