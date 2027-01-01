@@ -16,7 +16,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const themeScript = `(function(){try{var t=localStorage.getItem("briefready.theme.v1");if(t==="dark"){document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";}}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem("briefready.theme.v1");if(t==="dark"){document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";}var q=new URLSearchParams(location.search);var p=location.pathname==="/";var seen=sessionStorage.getItem("briefready.intro.seen")==="1";var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(p&&!q.has("tab")&&!seen&&!rm){document.documentElement.dataset.intro="pending";setTimeout(function(){delete document.documentElement.dataset.intro;},4500);}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -36,7 +36,7 @@ export function LandingPage({
   onSignUp: () => void;
 }) {
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-10">
+    <div data-slot="landing-shell" className="mx-auto max-w-6xl px-5 sm:px-10">
       <header className="flex items-center justify-between gap-3 border-b border-[#e9dcd2] py-5">
         <div className="flex items-center gap-2 text-lg font-bold tracking-tight">
           <BrandMark />

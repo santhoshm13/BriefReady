@@ -24,6 +24,7 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
   const finish = React.useCallback(() => {
     if (doneRef.current) return;
     doneRef.current = true;
+    delete document.documentElement.dataset.intro;
     try {
       sessionStorage.setItem(INTRO_SESSION_KEY, "1");
     } catch {
@@ -34,6 +35,8 @@ export function BrandIntro({ onComplete }: { onComplete: () => void }) {
 
   const startExit = React.useCallback(() => {
     if (exiting || doneRef.current) return;
+    // Reveal the landing page underneath right as the intro overlay dissolves out.
+    delete document.documentElement.dataset.intro;
     setExiting(true);
     window.setTimeout(finish, 420);
   }, [exiting, finish]);

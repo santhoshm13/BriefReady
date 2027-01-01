@@ -709,6 +709,25 @@ select { appearance: none; }
 :root[data-theme="dark"] svg [stroke="#246150"] { stroke: #67d1b4; }
 
 /* ===== Brand Intro Magnifier Overlay ===== */
+/* Hide landing page immediately before React hydrates so it never flashes ahead of the intro. */
+:root[data-intro="pending"] [data-slot="landing-shell"] {
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-intro="pending"] body {
+  overflow: hidden;
+  background-color: #fffcfa;
+  background-image:
+    radial-gradient(ellipse 40rem 28rem at 50% 42%, rgba(99, 102, 241, 0.08), transparent 72%),
+    radial-gradient(ellipse 36rem 24rem at 82% 18%, rgba(181, 107, 49, 0.08), transparent 72%);
+}
+:root[data-theme="dark"][data-intro="pending"] body {
+  background-color: #0f0c0a;
+  background-image:
+    radial-gradient(ellipse 42rem 30rem at 50% 42%, rgba(99, 102, 241, 0.16), transparent 72%),
+    radial-gradient(ellipse 36rem 24rem at 80% 18%, rgba(212, 154, 106, 0.12), transparent 72%);
+}
+
 .br-intro-surface {
   background-color: #fffcfa;
   background-image:
