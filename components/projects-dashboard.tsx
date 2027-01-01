@@ -32,15 +32,24 @@ import { Pill, StatusBadge } from "./ui/badge";
 import { relativeTimeLabel } from "@/lib/ui/signals";
 import { cn } from "@/lib/ui/cn";
 
+export type ProjectPanel = {
+  page: "projects" | "history" | "reviews";
+  projectId?: string;
+  compare?: boolean;
+  save?: "project" | "version";
+};
+
 export function ProjectsDashboard({
-  initialPanel,
+  panel,
+  onPanel,
   user,
   draft,
   disabled,
   onOpen,
   onSave,
 }: {
-  initialPanel: "projects" | "reviews" | "history";
+  panel: ProjectPanel;
+  onPanel: (panel: ProjectPanel, replace?: boolean) => void;
   user: User;
   draft: Draft;
   disabled: boolean;
@@ -49,20 +58,26 @@ export function ProjectsDashboard({
 }) {
   const [projects, setProjects] = React.useState<ProjectRow[]>([]);
   const [versions, setVersions] = React.useState<ProjectRow[]>([]);
-  const [selectedProject, setSelectedProject] = React.useState<ProjectRow | null>(null);
-  const [showReviews, setShowReviews] = React.useState(initialPanel === "reviews");
-  const [pickHistory, setPickHistory] = React.useState(initialPanel === "history");
-  const [showCompare, setShowCompare] = React.useState(false);
+  const selectedProject = projects.find(p => p.project_id === panel.projectId);
+  const showReviews = panel.page === "reviews";
+  const pickHistory = panel.page === "history";
+  const showCompare = panel.compare;
   const [search, setSearch] = React.useState("");
   const [sort, setSort] = React.useState<"recent" | "alpha">("recent");
-  const [title, setTitle] = React.useState(
-    draft.project?.owner === user.id ? draft.project.title : "",
-  );
+  const [title, setTitle] = React.useState("");
+  const [destination, setDestination] = React.useState("");
+  const target = projects.find(project => project.project_id === destination);
   const [busy, setBusy] = React.useState(false);
   const [notice, setNotice] = React.useState("");
   const [error, setError] = React.useState("");
   const drawerRef = React.useRef<HTMLDialogElement>(null);
-  const [saveCopy, setSaveCopy] = React.useState(false);
+  const creating = panel.save === "project";
+
+  React.useEffect(() => {
+    const drawer = drawerRef.current;
+    if (panel.save) drawer?.showModal();
+    else drawer?.close();
+  }, [panel.save]);
 
   React.useEffect(() => {
     if (!notice) return;
@@ -84,15 +99,15 @@ export function ProjectsDashboard({
       onConfirm: () => void run(async () => {
         await deleteSaved(user.id, row.project_id, whole ? undefined : row.revision);
         const remaining = versions.filter(v => v.revision !== row.revision);
-        setShowCompare(false);
         if (!whole) {
           setVersions(remaining);
-          setSelectedProject(remaining[0] ?? null);
+          if (!remaining.length) onPanel({page: "projects"}, true);
+          else if (showCompare) onPanel({...panel, compare: false}, true);
         }
         if (activeRef?.project_id === row.project_id && (whole || activeRef.revision === row.revision)) {
           onSave(whole || !remaining.length ? undefined : { ...remaining[0], owner: user.id });
         }
-        setProjects(rows => rows.filter(p => p.project_id !== row.project_id));
+        if (whole || !remaining.length) setProjects(rows => rows.filter(p => p.project_id !== row.project_id));
         setNotice(whole ? "Project deleted." : "Version deleted.");
         await loadList();
       }),
@@ -158,30 +173,25 @@ export function ProjectsDashboard({
     }
   }
 
-  function openSave(copy: boolean) {
-    setSaveCopy(copy);
-    setTitle(copy ? "" : activeRef?.title ?? "");
+  function openSave(save: "project" | "version") {
+    setTitle("");
+    setDestination(selectedProject?.project_id ?? "");
     setError("");
-    drawerRef.current?.showModal();
+    onPanel({...panel, save});
+    if (save === "version") void loadList();
   }
 
   function handleSave() {
+    if (!panel.save || !canSave || (creating ? !title.trim() : !target)) return;
     void run(async () => {
-      const ref = await saveVersion(draft, title, user.id, saveCopy);
+      const destination = creating ? {title} : target;
+      if (!destination) return;
+      const ref = await saveVersion(draft, destination, user.id);
       onSave(ref);
-      setNotice(saveCopy ? "Project created" : "Saved");
-      drawerRef.current?.close();
-      if (saveCopy) {
-        setSelectedProject(null);
-        setShowReviews(false);
-        setPickHistory(false);
-        setShowCompare(false);
-        setSearch("");
-      }
+      setNotice(creating ? "Project created" : "Saved");
+      setSearch("");
+      if (drawerRef.current?.open) window.history.back();
       await loadList();
-      if (selectedProject?.project_id === ref.project_id) {
-        await loadList(ref.project_id);
-      }
     });
   }
 
@@ -235,24 +245,22 @@ export function ProjectsDashboard({
           <Button
             variant={showReviews ? "warm" : "secondary"}
             size="sm"
-            onClick={() => {
-              setShowReviews((v) => !v);
-              setPickHistory(false);
-              setSelectedProject(null);
-              setShowCompare(false);
-            }}
+            onClick={() => onPanel({page: showReviews ? "projects" : "reviews"})}
           >
             <span>{showReviews ? "Back to Projects" : "Client reviews"}</span>
           </Button>
-          {activeRef && (
-            <Button variant="secondary" size="sm" disabled={disabled || busy || !canSave} onClick={() => openSave(true)}>
-              Save as new project
-            </Button>
+          {!showReviews && !pickHistory && (
+            <>
+              <Button variant="secondary" size="sm" disabled={disabled || busy} onClick={() => openSave("version")}>
+                <CloudUpload aria-hidden="true" /> Save version
+              </Button>
+              {!panel.projectId && (
+                <Button variant="primary" size="sm" disabled={disabled || busy} onClick={() => openSave("project")}>
+                  <Plus aria-hidden="true" /> Save project
+                </Button>
+              )}
+            </>
           )}
-          <Button variant="primary" size="sm" disabled={disabled || busy} onClick={() => openSave(false)}>
-            <Plus aria-hidden="true" />
-            <span>{activeRef ? "Save new version" : "Save project"}</span>
-          </Button>
         </div>
       </div>
 
@@ -279,11 +287,7 @@ export function ProjectsDashboard({
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => {
-                  setSelectedProject(null);
-                  setVersions([]);
-                  setShowCompare(false);
-                }}
+                onClick={() => onPanel({page: "projects"})}
               >
                 ← All projects
               </Button>
@@ -299,7 +303,7 @@ export function ProjectsDashboard({
                 variant={showCompare ? "warm" : "secondary"}
                 size="sm"
                 disabled={versions.length < 1}
-                onClick={() => setShowCompare((v) => !v)}
+                onClick={() => onPanel({...panel, compare: !showCompare})}
               >
                 <GitCompare aria-hidden="true" />
                 <span>{showCompare ? "Hide Comparison" : "Compare versions"}</span>
@@ -365,7 +369,7 @@ export function ProjectsDashboard({
                         disabled={busy}
                         onClick={() =>
                           void run(async () => {
-                            if (await createLink(row, user.id)) setShowReviews(true);
+                            if (await createLink(row, user.id)) onPanel({page: "reviews"});
                           })
                         }
                       >
@@ -385,12 +389,12 @@ export function ProjectsDashboard({
           <p className="my-2 text-sm">{filtered.length ? "Select a project to see its saved versions." : search ? "No matching projects." : "No saved projects yet."}</p>
           {filtered.map(project => (
             <button key={project.project_id} type="button" className="br-focus flex w-full items-center justify-between gap-3 border-t border-[#D6CCC2] py-3 text-left text-sm hover:text-[#7F5539]"
-              onClick={() => { setPickHistory(false); setVersions([]); setSelectedProject(project); }}>
+              onClick={() => { setVersions([]); onPanel({page:"projects", projectId: project.project_id}); }}>
               <span className="break-all">{project.title}</span>
               <Pill>v{project.revision}</Pill>
             </button>
           ))}
-          <Button size="sm" onClick={() => setPickHistory(false)}>All projects</Button>
+          <Button size="sm" onClick={() => onPanel({page:"projects"})}>All projects</Button>
         </section>
       ) : filtered.length === 0 ? (
         <div className="br-paper br-paper-grid flex flex-col items-center gap-4 rounded-2xl p-10 text-center">
@@ -480,8 +484,7 @@ export function ProjectsDashboard({
                     disabled={busy}
                     onClick={() => {
                       setVersions([]);
-                      setShowCompare(false);
-                      setSelectedProject(p);
+                      onPanel({page: "projects", projectId: p.project_id});
                     }}
                   >
                     <History aria-hidden="true" />
@@ -493,7 +496,7 @@ export function ProjectsDashboard({
                     disabled={busy}
                     onClick={() =>
                       void run(async () => {
-                        if (await createLink(p, user.id)) setShowReviews(true);
+                        if (await createLink(p, user.id)) onPanel({page: "reviews"});
                       })
                     }
                   >
@@ -510,60 +513,47 @@ export function ProjectsDashboard({
       )}
 
       {/* Save Project / New Version Slide-Over Drawer */}
-      <dialog ref={drawerRef} className="br-drawer" aria-labelledby="br-save-proj-title">
-        <div className="flex h-full flex-col gap-5 p-6">
-          <div className="flex items-start justify-between gap-3 border-b border-[#D6CCC2] pb-4">
-            <div>
-              <h2 id="br-save-proj-title" className="text-base font-semibold text-[#2C221B]">
-                {saveCopy ? "Create a new project" : activeRef ? "Save new version" : "Save project"}
-              </h2>
-              <p className="mt-0.5 text-xs text-[#56483E]">
-                {saveCopy ? "Start a separate project with this draft. The original project and its versions will stay unchanged." : "Each save keeps a separate version you can revisit."}
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={() => drawerRef.current?.close()}
-              className="br-focus rounded-lg p-1.5 text-[#6E6158] hover:bg-[#EDE0D4]"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
+      <dialog ref={drawerRef} data-save-panel className="br-drawer" aria-labelledby="br-save-proj-title"
+        onCancel={event => { event.preventDefault(); if (!busy) window.history.back(); }}>
+        <form className="flex h-full flex-col gap-5 overflow-y-auto p-6"
+          onSubmit={event => { event.preventDefault(); handleSave(); }}>
+          <div className="flex items-center justify-between gap-3 border-b border-[#D6CCC2] pb-4">
+            <h2 id="br-save-proj-title" className="font-semibold">
+              {creating ? "Create a new project" : "Choose a project"}
+            </h2>
+            <Button variant="ghost" size="icon" aria-label="Close" disabled={busy} onClick={() => window.history.back()}>
+              <X aria-hidden="true" />
+            </Button>
           </div>
-          {!canSave ? (
-            <p className="rounded-xl border border-dashed border-[#B08968] bg-[#EDEDE9] p-4 text-xs text-[#56483E]">
-              Enter or analyze a client message in the Workspace before saving a revision.
-            </p>
+          {creating ? (
+            <label className="grid gap-2 text-sm font-medium">
+              Project name
+              <input value={title} maxLength={90} required onChange={e => setTitle(e.target.value)}
+                placeholder="New project name" className="br-field" />
+              <span className="text-xs font-normal">Your current draft will become version 1 of a separate project.</span>
+            </label>
           ) : (
-            <div className="flex flex-col gap-4">
-              <label className="flex flex-col gap-1.5 text-xs font-semibold text-[#2C221B]">
-                {saveCopy ? "New project name" : "Project name"}
-                <input
-                  value={title}
-                  maxLength={90}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Project name"
-                  className="br-field"
-                />
-              </label>
-              <p className="text-[11px] leading-relaxed text-[#56483E]">
-                Later local edits remain saved in this browser until you explicitly save a new revision.
-              </p>
-              {error && <p role="alert" className="text-sm text-[#982f27]">{error}</p>}
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="primary"
-                  size="md"
-                  disabled={busy || !title.trim()}
-                  onClick={handleSave}
-                >
-                  <CloudUpload aria-hidden="true" />
-                  <span>{saveCopy ? "Create project" : activeRef ? "Save version" : "Save project"}</span>
-                </Button>
-              </div>
-            </div>
+            <fieldset className="grid min-w-0 gap-2">
+              <legend className="mb-3 text-sm">Save your current draft as the next version of an existing project.</legend>
+              {!projects.length && !error && <p className="text-sm">No projects yet. Use Save project to create your first one.</p>}
+              {projects.map(project => (
+                <label key={project.project_id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#cebdab] bg-white p-3 has-checked:border-[#20594d] has-checked:bg-[#e2f0eb]">
+                  <input type="radio" name="project" required className="shrink-0 accent-[#20594d]" value={project.project_id}
+                    checked={destination === project.project_id} onChange={() => setDestination(project.project_id)} />
+                  <span className="grid min-w-0 gap-1">
+                    <strong className="break-words text-sm">{project.title}</strong>
+                    <span className="text-xs">v{project.revision} · {new Date(project.saved_at).toLocaleString()}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
           )}
-        </div>
+          {!canSave && <p className="text-sm">Add a client message in Workspace before saving.</p>}
+          {error && <p role="alert" className="text-sm text-[#982f27]">{error}</p>}
+          <Button variant="primary" type="submit" disabled={busy || !canSave || (creating ? !title.trim() : !target)}>
+            {creating ? "Create project" : target ? "Save as version " + (target.revision + 1) : "Save version"}
+          </Button>
+        </form>
       </dialog>
     </div>
   );

@@ -32,7 +32,7 @@ import { formatLineId, formalTopicLabels, orderedTopics } from "@/lib/ui/signals
 import { LandingPage } from "./landing-page";
 import { SmartIntake } from "./smart-intake";
 import { ReadinessGate, ScopeInstruments } from "./scope-instruments";
-import { ProjectsDashboard } from "./projects-dashboard";
+import { ProjectsDashboard, type ProjectPanel } from "./projects-dashboard";
 import { Audit } from "./audit";
 import { Reply } from "./reply";
 import { ImportRequest } from "./import";
@@ -52,6 +52,7 @@ const blank: Draft = { text: "", source: "", result: null };
 
 type EntryMode = "landing" | "guest" | "auth";
 type AppView = "projects" | "workspace" | "instruments" | "brief" | "questions";
+type Screen = { mode: EntryMode; view: AppView; panel: ProjectPanel };
 type FindingFilter = "all" | Status | "blocked";
 type Channel = "plain" | "whatsapp" | "slack" | "email";
 
@@ -67,7 +68,7 @@ function useIsClient() {
 export default function Workspace() {
   const isClient = useIsClient();
   const [entryMode, setEntryMode] = React.useState<EntryMode>("landing");
-  const [dashboard, setDashboard] = React.useState<{panel: "projects" | "history" | "reviews"; key: number}>({panel: "projects", key: 0});
+  const [dashboard, setDashboard] = React.useState<ProjectPanel>({page: "projects"});
   const [user, setUser] = React.useState<User | null>(null);
   const [draft, setDraft] = React.useState<Draft>(blank);
   const [history, setHistory] = React.useState<Decision[][]>([]);
@@ -225,27 +226,51 @@ export default function Workspace() {
   const modified = !!result?.decisions.length;
   const isSignedIn = entryMode === "auth" && !!user;
 
+
+  React.useEffect(() => {
+    function restore(event: PopStateEvent) {
+      const screen: Screen | undefined = event.state?.briefReady;
+      if (!screen) return;
+      const loggedOut = screen.mode === "auth" && !user;
+      setEntryMode(loggedOut ? "landing" : screen.mode);
+      setView(loggedOut ? "workspace" : screen.view);
+      setDashboard(loggedOut ? {page: "projects"} : screen.panel);
+      setConfirmReq(null);
+      document.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(dialog => {
+        if (!dialog.hasAttribute("data-save-panel")) dialog.close();
+      });
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [user]);
+
+  function visit(viewNext: AppView, mode: EntryMode = entryMode, panel: ProjectPanel = {page: "projects"}, replace = false) {
+    const current: Screen = {mode: entryMode, view, panel: dashboard};
+    const next: Screen = {mode, view: viewNext, panel};
+    if (!replace && JSON.stringify(current) === JSON.stringify(next)) return;
+    const browser = window.history;
+    if (!replace) browser.replaceState({briefReady: current}, "");
+    browser[replace ? "replaceState" : "pushState"]({briefReady: next}, "", location.pathname + location.search);
+    setEntryMode(mode);
+    setView(viewNext);
+    setDashboard(panel);
+    if (!panel.save) window.scrollTo({top: 0, behavior: "instant"});
+  }
+
   function enterGuest() {
-    setEntryMode("guest");
-    setView("workspace");
-    window.scrollTo({ top: 0, behavior: "instant" });
+    visit("workspace", "guest");
   }
 
   function showHome() {
-    setEntryMode("landing");
-    window.history.replaceState({}, "", location.pathname);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    visit("workspace", "landing");
   }
 
-  function showProjects(panel: "projects" | "history" | "reviews" = "projects") {
-    setDashboard(previous => ({panel, key: previous.key + 1}));
-    setView("projects");
-    window.scrollTo({ top: 0, behavior: "instant" });
+  function showProjects(page: "projects" | "history" | "reviews" = "projects") {
+    visit("projects", "auth", {page});
   }
 
   function navigate(next: AppView) {
-    if (next === "projects") showProjects();
-    else setView(next);
+    visit(next);
   }
 
   function openSignIn(signup = false) {
@@ -253,9 +278,7 @@ export default function Workspace() {
     setAuthError("");
     setAuthNotice("");
     if (user) {
-      setEntryMode("auth");
-      setView("workspace");
-      window.scrollTo({ top: 0, behavior: "instant" });
+      visit("workspace", "auth");
       return;
     }
     authDialogRef.current?.showModal();
@@ -307,7 +330,7 @@ export default function Workspace() {
     setAnswer("");
     setTarget(undefined);
     setError("");
-    setView("workspace");
+    navigate("workspace");
     setFilter("all");
     setTopicFilter("");
     setSelected("");
@@ -362,7 +385,7 @@ export default function Workspace() {
       setFilter("all");
       setTopicFilter("");
       setEditing(false);
-      setView("workspace");
+      navigate("workspace");
     } catch {
       setError(
         request.signal.reason === "cancelled"
@@ -402,7 +425,7 @@ export default function Workspace() {
   function inspect(id: string) {
     setSelected(id);
     setPulseKey((k) => k + 1);
-    setView("workspace");
+    navigate("workspace");
     requestAnimationFrame(() => {
       const mark = leftRef.current?.querySelector("mark");
       if (mark) mark.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -604,9 +627,7 @@ export default function Workspace() {
                 } else {
                   authDialogRef.current?.close();
                   setUser(res.data.session.user);
-                  setEntryMode("auth");
-                  setView("workspace");
-                  window.scrollTo({ top: 0, behavior: "instant" });
+                  visit("workspace", "auth");
                 }
               } catch (err) {
                 setAuthError(err instanceof Error ? err.message : "Authentication failed.");
@@ -732,7 +753,7 @@ export default function Workspace() {
                   busy={!ready || busy}
                   onExit={() => {
                     clearWorkspace();
-                    showHome();
+                    visit("workspace", "landing", {page:"projects"}, true);
                   }}
                 />
               <button
@@ -835,8 +856,8 @@ export default function Workspace() {
               {/* Signed-In Projects Dashboard (Never rendered in Guest Mode) */}
               {view === "projects" && isSignedIn && user && (
                 <ProjectsDashboard
-                  key={dashboard.key}
-                  initialPanel={dashboard.panel}
+                  panel={dashboard}
+                  onPanel={(panel, replace) => visit("projects", "auth", panel, replace)}
                   user={user}
                   draft={draft}
                   disabled={busy || !ready}
@@ -849,7 +870,7 @@ export default function Workspace() {
                     setFilter("all");
                     setTopicFilter("");
                     setEditing(!!next.result && next.text !== next.source);
-                    setView("workspace");
+                    navigate("workspace");
                   }}
                 />
               )}
@@ -1219,7 +1240,7 @@ export default function Workspace() {
                     onFilterTopic={(topic) => {
                       setTopicFilter(topic);
                       setFilter("all");
-                      setView("workspace");
+                      navigate("workspace");
                     }}
                   />
                   <Audit

@@ -43,10 +43,10 @@ export async function deleteSaved(owner:string, projectId:string, revision?:numb
   if(error || !count) throw Error("Could not delete this item. Refresh your projects and try again.");
 }
 
-export async function saveVersion(draft:Draft,title:string,owner:string,copy:boolean){
+export async function saveVersion(draft:Draft,destination:ProjectRow | {title:string},owner:string){
   if(!cloud)throw Error("Supabase is unavailable.");
-  const base=!copy && draft.project?.owner===owner ? draft.project : null;
-  const entry={project_id:base?.project_id??crypto.randomUUID(),revision:(base?.revision??0)+1,title:title.trim()};
+  const base="project_id" in destination ? destination : null;
+  const entry={project_id:base?.project_id??crypto.randomUUID(),revision:(base?.revision??0)+1,title:destination.title.trim()};
   const {text,source,result,origins,reviewOrigins}=draft;
   const {error}=await cloud.from("briefready_versions").insert({...entry,snapshot:{text,source,result,origins,reviewOrigins}});
   if(error?.code==="23505")throw Error("A newer version exists. Open the latest version or save this draft as a new project.");
