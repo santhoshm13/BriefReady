@@ -20,6 +20,14 @@ try {
   await page.locator("header,nav").getByText("Audit",{exact:true}).filter({visible:true}).first().click();
   const view=page.getByRole("button",{name:"View benchmark results"});
   await view.waitFor();
+  const summary=page.getByRole("region",{name:"AI reliability benchmark"});
+  const quotes=run.cases.flatMap(c=>c.evidence);
+  const mean=run.cases.reduce((sum,c)=>sum+c.ms,0)/run.cases.length;
+  const seconds=ms=>(ms/1000).toFixed(2)+" s";
+  const date=new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(new Date(run.started));
+  await summary.getByText("Recorded "+date+" IST",{exact:false}).waitFor();
+  assert.equal(await summary.locator("strong").innerText(),run.cases.filter(c=>c.passed).length+"/"+run.cases.length);
+  assert.deepEqual(await summary.locator("dd").allTextContents(),[quotes.filter(e=>e.exact).length+"/"+quotes.length,seconds(mean)]);
   const panel=page.getByRole("dialog",{name:"Benchmark results"});
   for(const width of [1366,320,768,390]){
     await page.setViewportSize({width,height:800});
@@ -31,6 +39,11 @@ try {
       await panel.getByRole("heading",{name:c.id+". "+c.label,exact:true}).waitFor();
       const text=await panel.innerText();
       assert.ok(text.includes(c.expect));
+      const detail=panel.locator('[tabindex="0"]');
+      const actual=await detail.textContent();
+      assert.ok(actual.includes(seconds(c.ms)));
+      assert.ok(actual.includes(c.passed ? "Passed" : "Review"));
+      for(const value of [...c.checklist,...c.questions,...c.evidence.map(e=>e.quote)]) assert.ok(actual.includes(value));
       if(c.noProject) assert.match(text,/non-project message/);
       assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.querySelector('[tabindex="0"]').scrollWidth<=el.querySelector('[tabindex="0"]').clientWidth+1));
     }
