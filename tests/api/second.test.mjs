@@ -61,3 +61,15 @@ test("qualification stays attached within a sentence, including quotes without p
     assert.equal(result.findings[0].status,expected,quote+suffix);
   }
 });
+
+test("an assumption about a common feature cannot override a direct exclusion",()=>{
+  const text="Create a store without login but include guest checkout.";
+  for(const quote of ["without login","login"]){
+    const first=verifyFindings(text,[{id:"auth",lineId:1,topic:"features",quote,claim:"login",status:"excluded",reason:"excluded"}]);
+    const result=applyCheck(text,first,JSON.stringify({checks:[
+      {id:"auth",supported:false,reason:"Common feature",english:""}
+    ],missed:[]}));
+    assert.equal(result.findings[0].status,"excluded");
+    assert.equal(result.findings[0].check,"questioned");
+  }
+});
